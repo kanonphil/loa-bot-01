@@ -822,6 +822,11 @@ async def list_pending() -> list[dict]:
     return await store.list_drafts("pending")
 
 
+async def count_pending_drafts() -> int:
+    """대기 중인 초안 수 — 개편 스위치를 켠 뒤 보내는 리포트 DM(part2_watch)이 쓴다."""
+    return len(await store.list_drafts("pending", limit=500))
+
+
 # ── 되돌리기(관리자 활동 기록) ─────────────────────────────────
 
 async def perform_undo(undo: dict) -> tuple[bool, str | None]:

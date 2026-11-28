@@ -335,3 +335,14 @@ def test_non_admin_gets_403_everywhere(client):
 
 def test_requires_webapp_key(client):
     assert client.get(f"/api/internal/admin/raid-drafts?discord_id={ADMIN}").status_code in (401, 403)
+
+
+def test_count_pending_drafts_is_visible_to_part2_report(tmp_path, monkeypatch):
+    import asyncio
+    import bot.database.manager as dbm
+    from bot.services import part2_watch, raid_drafts
+
+    monkeypatch.setattr(dbm, "DB_PATH", str(tmp_path / "c.db"))
+    asyncio.run(dbm.init_db())
+    assert asyncio.run(raid_drafts.count_pending_drafts()) == 0
+    assert asyncio.run(part2_watch._pending_draft_count()) == 0

@@ -135,7 +135,10 @@ async def _append_recent(entries: list[dict]) -> None:
 
 async def _create_drafts(link: str, title: str) -> int:
     try:
-        from bot.services import raid_drafts  # 에이전트 R(레이드 초안) — 없으면 건너뛴다
+        import importlib
+
+        # sys.modules를 보는 import_module — 테스트에서 가짜 모듈로 바꿔 끼울 수 있다
+        raid_drafts = importlib.import_module("bot.services.raid_drafts")
     except ImportError:
         return 0
     fn = getattr(raid_drafts, "create_drafts_from_notice", None)
