@@ -1,0 +1,143 @@
+{#
+  관리 › 레이드 맨 위 — 공지에서 뽑은 레이드 초안 카드 + "공지 링크로 초안 만들기".
+  admin_raids.html이 include하면 raid_drafts가 없어서 자리만 그리고 htmx로 /admin/raids/drafts/panel을 불러와
+  이 파일을 다시 그린 결과로 바꾼다(feat_raid_drafts.py). 칸마다 공지 근거 문장, 못 찾은 칸은 노란 표시.
+#}
+{% import "_ui.html" as ui %}
+{% set loaded = raid_drafts is defined %}
+<section class="mg-card rd-wrap" id="raid-drafts" aria-label="공지에서 찾은 레이드 초안"
+  {%- if not loaded %} hx-get="/admin/raids/drafts/panel" hx-trigger="load" hx-swap="outerHTML"{% endif %}>
+  <div class="rd-head">
+    <h2 class="mg-h">공지 → 레이드 초안</h2>
+    {% if loaded and raid_drafts %}{{ ui.chip("확인 대기 " ~ raid_drafts|length, "warn") }}{% endif %}
+    <form method="post" action="/admin/raids/drafts/from-link" class="rd-link">
+      <input class="field rd-url" type="url" name="link" required maxlength="500" autocomplete="off"
+             placeholder="https://lostark.game.onstove.com/News/Notice/Views/번호" aria-label="공지 링크">
+      <button type="submit" class="btn">초안 만들기</button>
+    </form>
+  </div>
+  {% if not loaded %}
+  <p class="mg-meta rd-empty">초안을 불러오는 중입니다.</p>
+  {% elif drafts_unavailable %}
+  <p class="mg-meta rd-empty">초안을 불러오지 못했습니다. 봇 서버가 아직 이 기능을 지원하지 않을 수 있습니다.</p>
+  {% elif not raid_drafts %}
+  <p class="mg-meta rd-empty">확인할 초안이 없습니다. 레이드 공지가 올라오면 여기에 미리 채운 초안이 뜹니다. 저장은 승인해야만 됩니다.</p>
+  {% else %}
+  <div class="rd-list">
+  {% for d in raid_drafts %}
+  {% set p = d.p %}{% set ev = d.ev %}{% set fid = "rd" ~ d.id %}
+  <article class="rd-card" aria-labelledby="{{ fid }}-t">
+    <div class="rd-top">
+      <div class="rd-title">
+        <b id="{{ fid }}-t">{{ d.label }} · {{ d.raid_name }}</b>
+        <div class="mg-meta rd-src">{{ d.notice_title or "레이드 공지" }} · <a href="{{ d.notice_link }}" target="_blank" rel="noopener noreferrer">원문 보기</a></div>
+      </div>
+      {{ ui.chip("확인 대기", "warn") }}
+    </div>
+    <form method="post" action="/admin/raids/drafts/{{ d.id }}/apply" class="rd-form">
+      <input type="hidden" name="kind" value="{{ d.kind }}">
+      <div class="rd-grid">
+      {% if d.kind == "new" %}
+        <label for="{{ fid }}-name">이름</label>
+        <div class="rd-fld">
+          <input class="field rd-inp" id="{{ fid }}-name" name="name" value="{{ p.name }}" required maxlength="40" autocomplete="off">
+          <span class="rd-ev">근거: {{ ev.name }}</span>
+        </div>
+        <label for="{{ fid }}-short">약칭 · 아이콘</label>
+        <div class="rd-fld">
+          <div class="rd-pair">
+            <input class="field rd-inp" id="{{ fid }}-short" name="short_name" value="{{ p.short_name }}" required maxlength="20" autocomplete="off" aria-label="약칭">
+            <input class="field rd-inp rd-icon" name="icon" value="{{ p.icon or '⚔️' }}" maxlength="8" autocomplete="off" aria-label="아이콘">
+          </div>
+          {% if p.full_name %}<span class="rd-ev">공지 이름: {{ p.full_name }}</span>{% endif %}
+        </div>
+        <label for="{{ fid }}-cat">카테고리</label>
+        <div class="rd-fld{% if d.category_is_new or d.category_missing %} is-miss{% endif %}">
+          <select class="js-themed-select is-block" id="{{ fid }}-cat" name="category" aria-label="카테고리" data-rd-cat="{{ fid }}-newcat" required>
+            {% if d.category_missing %}<option value="" selected>카테고리 고르기</option>{% endif %}
+            <option value="__new__"{% if d.category_is_new %} selected{% endif %}>새 카테고리 만들기</option>
+            {% for c in draft_categories %}<option value="{{ c.name }}"{% if not d.category_is_new and c.name == p.category %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+          </select>
+          <input class="field rd-inp{% if d.category_is_new %} is-miss{% endif %}" id="{{ fid }}-newcat" name="new_category" value="{{ p.category if d.category_is_new else '' }}"
+                 maxlength="30" autocomplete="off" aria-label="새 카테고리 이름" placeholder="새 카테고리 이름"{% if not d.category_is_new %} hidden{% endif %}>
+          {% if d.category_is_new %}
+          <span class="rd-ev rd-ev-warn">지금 카테고리 목록에 없습니다. 승인하면 이 이름으로 카테고리를 같이 만듭니다(익스트림 아님, 순서 맨 뒤). 기존 카테고리로 바꾸려면 목록에서 고르세요.</span>
+          {% elif d.category_missing %}
+          <span class="rd-ev rd-ev-warn">공지에서 카테고리를 찾지 못했습니다. 목록에서 골라주세요.</span>
+          {% else %}
+          <span class="rd-ev">근거: {{ ev.category }}</span>
+          {% endif %}
+        </div>
+        <span class="rd-lbl">난이도 · 레벨 · 골드</span>
+        <div class="rd-fld">
+          <input type="hidden" name="diff_count" value="{{ p.difficulties|length }}">
+          {% for row in p.difficulties %}
+          {% set lv_miss = row.min_level is none %}{% set gd_miss = row.clear_gold is none %}
+          <div class="rd-diff">
+            <label class="rd-check"><input type="checkbox" name="d{{ loop.index0 }}_on" value="1" checked> <span>포함</span></label>
+            <input class="field rd-inp" name="d{{ loop.index0 }}_name" value="{{ row.difficulty }}" maxlength="20" aria-label="난이도 이름">
+            <input class="field rd-inp{% if lv_miss %} is-miss{% endif %}" name="d{{ loop.index0 }}_level" value="{{ row.min_level if not lv_miss else '' }}"
+                   inputmode="numeric" maxlength="6" placeholder="{{ '레벨 못 찾음' if lv_miss else '입장 레벨' }}" aria-label="{{ row.difficulty }} 입장 레벨">
+            <input class="field rd-inp{% if gd_miss %} is-miss{% endif %}" name="d{{ loop.index0 }}_gold" value="{{ '{:,}'.format(row.clear_gold) if not gd_miss else '' }}"
+                   inputmode="numeric" maxlength="12" placeholder="{{ '골드 못 찾음' if gd_miss else '클리어 골드' }}" aria-label="{{ row.difficulty }} 클리어 골드">
+          </div>
+          {% set lv_ev = ev.get("level:" ~ row.difficulty) %}{% set gd_ev = ev.get("gold:" ~ row.difficulty) %}
+          {% if lv_ev %}<span class="rd-ev">레벨 근거: {{ lv_ev }}</span>{% else %}<span class="rd-ev rd-ev-warn">{{ row.difficulty }} 레벨은 공지에서 찾지 못했습니다. 직접 입력하거나 포함을 끄세요.</span>{% endif %}
+          {% if gd_ev and gd_ev != lv_ev %}<span class="rd-ev">골드 근거: {{ gd_ev }}</span>{% elif not gd_ev %}<span class="rd-ev rd-ev-warn">{{ row.difficulty }} 골드는 찾지 못했습니다. 비워 두면 미입력으로 저장됩니다.</span>{% endif %}
+          {% endfor %}
+        </div>
+        <label for="{{ fid }}-gates">관문 · 인원</label>
+        <div class="rd-fld">
+          <div class="rd-trio">
+            <input class="field rd-inp{% if not p.gates %} is-miss{% endif %}" id="{{ fid }}-gates" name="gates" value="{{ p.gates or '' }}" inputmode="numeric" maxlength="3" placeholder="관문" aria-label="관문 수">
+            <input class="field rd-inp" name="total_slots" value="{{ p.total_slots or '' }}" inputmode="numeric" maxlength="3" placeholder="인원" aria-label="인원">
+            <input class="field rd-inp" name="party_split" value="{{ p.party_split or '' }}" inputmode="numeric" maxlength="3" placeholder="분할 없음" aria-label="파티 분할 인원">
+          </div>
+          <span class="rd-ev">{% if ev.gates %}관문 근거: {{ ev.gates }} · {% else %}관문 수를 찾지 못했습니다(비우면 1). {% endif %}인원·분할은 카테고리 기본값</span>
+        </div>
+        {% if p.available_until %}
+        <label for="{{ fid }}-until">운영 종료</label>
+        <div class="rd-fld">
+          <input class="field rd-inp" type="datetime-local" id="{{ fid }}-until" name="available_until" value="{{ d.until_local }}">
+          <span class="rd-ev">근거: {{ ev.until }}</span>
+        </div>
+        {% endif %}
+      {% elif d.kind == "change" %}
+        <input type="hidden" name="change_count" value="{{ p.changes|length }}">
+        <input type="hidden" name="gates" value="{{ p.gates or '' }}">
+        <input type="hidden" name="total_slots" value="{{ p.total_slots or '' }}">
+        <input type="hidden" name="party_split" value="{{ p.party_split or '' }}">
+        {% for c in p.changes %}
+        <span class="rd-lbl">{{ c.difficulty }}{% if c.add %} · 새 난이도{% endif %}</span>
+        <div class="rd-fld">
+          <input type="hidden" name="c{{ loop.index0 }}_name" value="{{ c.difficulty }}">
+          <div class="rd-diff rd-diff-3">
+            <label class="rd-check"><input type="checkbox" name="c{{ loop.index0 }}_on" value="1" checked> <span>반영</span></label>
+            <input class="field rd-inp{% if c.min_level is none %} is-miss{% endif %}" name="c{{ loop.index0 }}_level" value="{{ c.min_level if c.min_level is not none else '' }}" inputmode="numeric" maxlength="6" placeholder="입장 레벨" aria-label="{{ c.difficulty }} 입장 레벨">
+            <input class="field rd-inp" name="c{{ loop.index0 }}_gold" value="{{ '{:,}'.format(c.clear_gold) if c.clear_gold is not none else '' }}" inputmode="numeric" maxlength="12" placeholder="클리어 골드" aria-label="{{ c.difficulty }} 클리어 골드">
+          </div>
+          <span class="rd-ev">지금: {% if c.add %}없음{% else %}입장 {{ c.current_level }} · 골드 {{ '{:,}'.format(c.current_gold) if c.current_gold is not none else '미입력' }}{% endif %}</span>
+          {% set lv_ev = ev.get("level:" ~ c.difficulty) %}{% set gd_ev = ev.get("gold:" ~ c.difficulty) %}
+          {% if lv_ev %}<span class="rd-ev">근거: {{ lv_ev }}</span>{% endif %}
+          {% if gd_ev and gd_ev != lv_ev %}<span class="rd-ev">근거: {{ gd_ev }}</span>{% endif %}
+        </div>
+        {% endfor %}
+      {% elif d.kind == "end" %}
+        <label for="{{ fid }}-until">운영 종료</label>
+        <div class="rd-fld{% if not d.until_local %} is-miss{% endif %}">
+          <input class="field rd-inp{% if not d.until_local %} is-miss{% endif %}" type="datetime-local" id="{{ fid }}-until" name="available_until" value="{{ d.until_local }}" required>
+          {% if ev.until %}<span class="rd-ev">근거: {{ ev.until }}</span>{% else %}<span class="rd-ev rd-ev-warn">종료 시각을 공지에서 찾지 못했습니다. 직접 입력해 주세요.</span>{% endif %}
+          <span class="rd-ev">지금: {{ d.current_until_local.replace("T", " ") if d.current_until_local else "종료 시각 없음" }} · 근거: {{ ev.extreme or ev.name }}</span>
+        </div>
+      {% endif %}
+      </div>
+      <div class="rd-btns">
+        <button type="submit" class="btn sm pri">{{ "레이드 추가" if d.kind == "new" else "저장" }}</button>
+        <button type="submit" class="btn sm ghost" formaction="/admin/raids/drafts/{{ d.id }}/dismiss" formnovalidate>무시</button>
+      </div>
+    </form>
+  </article>
+  {% endfor %}
+  </div>
+  {% endif %}
+</section>

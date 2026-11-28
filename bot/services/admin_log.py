@@ -127,6 +127,10 @@ async def _perform_undo(undo: dict, discord_id: str) -> tuple[bool, str | None]:
             return False, "레이드를 찾을 수 없습니다."
         await raids_module.reload()
         return True, None
+    if isinstance(kind, str) and kind.startswith("raid_draft_"):
+        from bot.services import raid_drafts
+
+        return await raid_drafts.perform_undo(undo)
     if kind == "tracked_items":
         from bot.services import loa_content
 

@@ -2,6 +2,7 @@
 {% import "_ui.html" as ui %}
 {% import "_admin_macros.html" as m %}
 {% block admin_body %}
+{% include "_admin_raid_drafts.html" %}
 <div class="mg-md">
   {# ── 왼쪽: 카테고리별 레이드 목록 ── #}
   <div class="mg-card mg-lst" id="raid-list">
@@ -281,4 +282,5 @@
 <div class="acts"><button type="button" class="btn" data-dlg-close>닫기</button></div>
 {% endcall %}
 <script defer src="/static/admin-reorder.js?v={{ static_version }}"></script>
+<script defer src="/static/admin-raid-drafts.js?v={{ static_version }}"></script>
 {% endblock %}
