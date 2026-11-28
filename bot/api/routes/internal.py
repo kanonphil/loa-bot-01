@@ -324,6 +324,10 @@ async def raid_check_summary(discord_id: str):
   completions_by_char = await db.get_week_completions_by_character(discord_id, week_key)
   selections = await db.get_all_selected_raids(discord_id)
   prefs = await db.get_difficulty_prefs(discord_id)  # 쿼리 1회 — 레이드마다 조회하지 않는다
+  # 골드 캐릭터(원정대 화면에서 지정, 최대 6) — 하나라도 정했으면 그 캐릭터만 이번 주 골드에 센다.
+  # 하나도 안 정했으면 예전처럼 모든 캐릭터. 목록은 저장 순서라 혹시 6개를 넘게 저장돼 있어도 앞 6개만.
+  from bot.database.schema_char_order import GOLD_LIMIT
+  gold_names = set([c["character_name"] for c in characters if c.get("is_gold")][:GOLD_LIMIT])
 
   out = []
   for char in characters:
@@ -344,8 +348,13 @@ async def raid_check_summary(discord_id: str):
     done_raids = {key.rsplit("_", 1)[0] for key in done}
     done_count = sum(1 for r in visible if r in done_raids)
     gold_earned, gold_total = _character_gold(by_raid, visible, done)
+    counts_gold = not gold_names or name in gold_names
+    if not counts_gold:
+      gold_earned = gold_total = 0
     out.append({
       **char,
+      "is_gold": name in gold_names,
+      "counts_gold": counts_gold,
       "is_support": char.get("character_class") in SUPPORT_CLASSES,
       "completions": sorted(done),
       "selection": {"customized": selected is not None, "selected_raids": selected or []},
@@ -361,6 +370,9 @@ async def raid_check_summary(discord_id: str):
     "week_key": week_key,
     "characters": out,
     "gold": {"earned": sum(c["gold_earned"] for c in out), "total": sum(c["gold_total"] for c in out)},
+    # 골드 캐릭터 지정 수 — 0이면 미지정(모든 캐릭터를 센다)
+    "gold_designated": len(gold_names),
+    "gold_limit": GOLD_LIMIT,
     "raids": await db.get_raids_dict(),
     "categories": await db.get_categories(),
     "support_classes": sorted(SUPPORT_CLASSES),

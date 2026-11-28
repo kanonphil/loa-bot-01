@@ -18,5 +18,8 @@
     </table>
   </div>
   <p class="meta">클리어 골드는 관리자가 입력한 값 기준입니다.</p>
+  {% if gold.designated is not none %}
+  <p class="meta">{% if gold.designated %}골드 캐릭터 {{ gold.designated }}개만 계산합니다. <a href="/expedition#order">골드 캐릭터 바꾸기</a>{% else %}지금은 모든 캐릭터를 계산합니다. <a href="/expedition#order">원정대에서 골드 캐릭터를 정하면 그 {{ gold.limit }}개만 계산합니다.</a>{% endif %}</p>
+  {% endif %}
 </section>
 {% endif %}
