@@ -311,3 +311,7 @@ button.hw-dd:focus-visible { outline: none; box-shadow: var(--ring); }
   .inv-form .btn.sm, .hc-todo .btn.sm { height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-body); }
   .hc-todo .btn.pri { flex: 1; }
 }
+
+/* 문지르기(여러 칸 한 번에, home.js) — 끄는 동안 글자가 선택되거나 휴대폰 길게 누르기 메뉴가 뜨지 않게 */
+[data-hw-scrub] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.is-scrubbing [data-hw-scrub] .hw-hit, .is-scrubbing .hw-chip { cursor: crosshair; }

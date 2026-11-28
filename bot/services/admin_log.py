@@ -132,6 +132,16 @@ async def _perform_undo(undo: dict, discord_id: str) -> tuple[bool, str | None]:
 
         await loa_content.set_tracked_items(list(undo.get("names") or []))
         return True, None
+    if kind == "completion_batch":
+        # 관리자 숙제 격자 묶음 저장(internal_homework) — 바뀐 칸을 원래 상태로. 해제 먼저.
+        target, week = undo["target"], undo["week_key"]
+        for it in sorted(undo.get("items") or [], key=lambda x: bool(x.get("done"))):
+            args = (target, it["character_name"], it["raid_name"], it["difficulty"], week)
+            if it.get("done"):
+                await db.add_completion(*args)
+            else:
+                await db.remove_completion(*args)
+        return True, None
     return False, "되돌릴 수 없는 기록입니다."
 
 
