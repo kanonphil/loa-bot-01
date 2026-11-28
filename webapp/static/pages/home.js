@@ -1,4 +1,4 @@
-// 홈(/main) 동작 — 숙제 칸 체크·난이도(▾) 저장·보기 전환·익스트림·공대 탭·골드섬 스위치·초대 수락 보조.
+// 홈(/main) 동작 — 숙제 칸 체크·문지르기(여러 칸)·난이도(▾) 저장·보기 전환·익스트림·공대 탭·골드섬 스위치·초대 수락 보조.
 // 메뉴(난이도·레이드 고르기·익스트림 캐릭터·공대 참여 캐릭터)는 ui.js의 [data-menu-trigger] 위임(↑↓·Esc·포커스 복귀)을 쓴다.
 // 모든 핸들러는 document 위임이다: party-live.js가 SSE로 .page-content를 통째로 바꿔 끼워도 그대로 동작한다.
 // 바꿔 끼우면 이 스크립트가 다시 실행되므로 보기 설정(applyPrefs)은 가드 앞에서 매번 다시 적용한다.
@@ -30,6 +30,17 @@
     var p = readPrefs();
     setView(p.view === "raid" ? "raid" : "char");
     setLeft(!!p.left);
+    bindScrubTouch();
+  }
+  // 휴대폰 문지르기 중에는 화면이 스크롤되지 않게 — 문서 전체가 아니라 숙제표에만 non-passive로 붙인다
+  // (.page-content가 통째로 바뀌면 #hw도 새것이라 그때마다 다시 붙인다).
+  function bindScrubTouch() {
+    var hw = document.getElementById("hw");
+    if (!hw || hw.__scrubTouch) return;
+    hw.__scrubTouch = true;
+    hw.addEventListener("touchmove", function (e) {
+      if (window.__hwScrubbing) e.preventDefault();
+    }, { passive: false });
   }
   window.homeApplyPrefs = applyPrefs;
   applyPrefs();
@@ -264,6 +275,164 @@
     });
   }
 
+  // ── 문지르기(여러 칸 한 번에) ─────────────────────────
+  // PC: 누른 채로 다른 칸까지 지나가면 시작. 휴대폰: 0.35초 길게 누른 뒤에만 시작(그 전에 움직이면 스크롤).
+  // 첫 칸이 꺼져 있었으면 지나간 칸을 모두 켜고, 켜져 있었으면 모두 끈다. 손을 떼면 바뀐 칸을 요청 1번으로 저장.
+  // 한 번 탭(움직이지 않음)은 아래 click 위임의 한 칸 체크(doToggle)가 그대로 처리한다.
+  var LONG_PRESS_MS = 350, MOVE_SLOP = 8;
+  var scrub = null, suppressClick = false, suppressTimer = null;
+
+  function scrubItemAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    return (el && el.closest && el.closest("[data-hw-scrub] [data-hw-item]")) || null;
+  }
+
+  function scrubBegin() {
+    scrub.painting = true;
+    window.__hwScrubbing = true;
+    scrub.val = !scrub.start.dataset.done;
+    var hw = document.getElementById("hw");
+    if (hw) hw.classList.add("is-scrubbing");
+    scrubPaint(scrub.start);
+  }
+
+  function scrubPaint(item) {
+    var char = item.dataset.char, raid = item.dataset.raid, key = char + "\n" + raid;
+    if (scrub.touched[key]) return;
+    scrub.touched[key] = true;
+    if (busy[key]) return;
+    var prev = item.dataset.done || "";
+    if (!!prev === scrub.val) return; // 이미 그 상태
+    var diff = scrub.val ? item.dataset.diff : prev;
+    setDone(char, raid, scrub.val ? diff : "");
+    scrub.changes.push({ char: char, raid: raid, short: item.dataset.short || raid, diff: diff, prev: prev, done: scrub.val });
+  }
+
+  function scrubEnd(save) {
+    if (!scrub) return;
+    var s = scrub;
+    scrub = null;
+    if (s.timer) clearTimeout(s.timer);
+    if (!s.painting) return;
+    window.__hwScrubbing = false;
+    var hw = document.getElementById("hw");
+    if (hw) hw.classList.remove("is-scrubbing");
+    // 손을 뗄 때 따라오는 click이 첫 칸을 한 번 더 토글하지 않게
+    suppressClick = true;
+    clearTimeout(suppressTimer);
+    suppressTimer = setTimeout(function () { suppressClick = false; }, 400);
+    if (save && s.changes.length) saveBatch(s.changes, false);
+    else s.changes.forEach(function (c) { setDone(c.char, c.raid, c.prev); });
+  }
+
+  function batchLabel(changes) {
+    if (changes.length === 1) {
+      var c = changes[0];
+      return c.char + " · " + c.short + " " + c.diff + (c.done ? " 완료" : " 완료 취소");
+    }
+    var on = changes.filter(function (c) { return c.done; }).length;
+    if (on === changes.length) return changes.length + "칸 완료";
+    if (on === 0) return changes.length + "칸 완료 취소";
+    return changes.length + "칸 바꿈";
+  }
+
+  // changes: [{char, raid, short, diff, prev, done}] — 화면은 이미 바꿔 둔 상태. 실패한 칸만 원래대로 + 흔들기.
+  function saveBatch(changes, isUndo) {
+    changes.forEach(function (c) { busy[c.char + "\n" + c.raid] = true; setBusy(c.char, c.raid, true); });
+    var items = changes.map(function (c) {
+      return { character_name: c.char, raid_name: c.raid, difficulty: c.diff, done: c.done };
+    });
+    post("/raid-check/batch", { items: items }, true).then(function (res) {
+      var results = res.results || [];
+      var ok = [], bad = [], reason = null;
+      changes.forEach(function (c, i) {
+        delete busy[c.char + "\n" + c.raid];
+        setBusy(c.char, c.raid, false);
+        var r = results[i];
+        if (r && r.success) ok.push(c);
+        else { bad.push(c); reason = reason || (r && r.reason) || res.reason; }
+      });
+      bad.forEach(function (c) { setDone(c.char, c.raid, c.prev); shake(itemsFor(c.char, c.raid)); });
+      var chars = res.characters || {};
+      ok.forEach(function (c) {
+        var p = chars[c.char];
+        if (p && p.completions) setDone(c.char, c.raid, doneFromCompletions(c.raid, p.completions));
+      });
+      var seen = {};
+      changes.forEach(function (c) {
+        if (seen[c.char]) return;
+        seen[c.char] = true;
+        var p = chars[c.char];
+        updateCounts(c.char, p ? p.done : undefined, p ? p.total : undefined);
+      });
+      if (ok.length) refreshGold();
+      if (!ok.length) { toast("err", reason || "체크하지 못했습니다."); return; }
+      if (isUndo) {
+        if (bad.length) toast("err", ok.length + "칸 되돌림 · " + bad.length + "칸 실패(" + (reason || "오류") + ")");
+        else toast("info", batchLabel(ok) + " 되돌렸습니다.");
+        return;
+      }
+      var msg = batchLabel(ok) + (bad.length ? " · " + bad.length + "칸은 저장하지 못했습니다(" + (reason || "오류") + ")" : "");
+      toast(bad.length ? "err" : (ok.some(function (c) { return c.done; }) ? "ok" : "info"), msg, {
+        actionLabel: "되돌리기",
+        onAction: function () { undoBatch(ok); },
+      });
+    });
+  }
+
+  function undoBatch(saved) {
+    var back = saved.filter(function (c) { return !busy[c.char + "\n" + c.raid]; }).map(function (c) {
+      return { char: c.char, raid: c.raid, short: c.short, diff: c.diff, prev: c.done ? c.diff : "", done: !c.done };
+    });
+    if (!back.length) return;
+    back.forEach(function (c) { setDone(c.char, c.raid, c.done ? c.diff : ""); });
+    saveBatch(back, true);
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var hit = e.target.closest && e.target.closest("[data-hw-hit]");
+    if (!hit || !hit.closest("[data-hw-scrub]")) return;
+    var item = hit.closest("[data-hw-item]");
+    if (!item) return;
+    scrubEnd(false);
+    scrub = { start: item, id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY,
+              painting: false, val: true, touched: {}, changes: [], timer: null };
+    if (e.pointerType !== "mouse") {
+      scrub.timer = setTimeout(function () {
+        if (!scrub || scrub.painting) return;
+        scrub.timer = null;
+        scrubBegin();
+        if (navigator.vibrate) { try { navigator.vibrate(15); } catch (err) { /* 진동 없음 */ } }
+      }, LONG_PRESS_MS);
+    }
+  });
+
+  document.addEventListener("pointermove", function (e) {
+    if (!scrub || e.pointerId !== scrub.id) return;
+    if (!scrub.painting) {
+      if (scrub.type === "mouse") {
+        if (!(e.buttons & 1)) { scrub = null; return; }
+        var first = scrubItemAt(e.clientX, e.clientY);
+        if (first && first !== scrub.start) { scrubBegin(); scrubPaint(first); }
+      } else if (Math.abs(e.clientX - scrub.x) > MOVE_SLOP || Math.abs(e.clientY - scrub.y) > MOVE_SLOP) {
+        scrubEnd(false); // 길게 누르기 전에 움직였다 — 스크롤
+      }
+      return;
+    }
+    if (scrub.type === "mouse" && !(e.buttons & 1)) { scrubEnd(true); return; } // 창 밖에서 뗐다
+    e.preventDefault();
+    var item = scrubItemAt(e.clientX, e.clientY);
+    if (item) scrubPaint(item);
+  });
+
+  document.addEventListener("pointerup", function (e) { if (scrub && e.pointerId === scrub.id) scrubEnd(true); });
+  document.addEventListener("pointercancel", function (e) { if (scrub && e.pointerId === scrub.id) scrubEnd(true); });
+  // 길게 누르는 동안 휴대폰 문맥 메뉴(링크 미리보기·복사)가 뜨지 않게
+  document.addEventListener("contextmenu", function (e) {
+    if (scrub && scrub.type !== "mouse" && e.target.closest && e.target.closest("[data-hw-scrub]")) e.preventDefault();
+  });
+
   // ── 난이도(▾) 고르기 — 바로 바꾸고 저장, 실패하면 되돌린다 ──
   function pickDifficulty(item, diff) {
     var menu = item.closest(".menu");
@@ -340,6 +509,11 @@
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t.closest) return;
+
+    if (suppressClick) {
+      suppressClick = false;
+      if (t.closest("[data-hw-scrub]")) return; // 방금 끝난 문지르기의 click
+    }
 
     var pick = t.closest("[data-hw-pick]");
     if (pick) { pickDifficulty(pick, pick.dataset.hwPick); return; }

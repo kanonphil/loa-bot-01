@@ -8,6 +8,9 @@
 <svg class="hw-car" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 {%- endmacro %}
 
+{# 문지르기: data-hw-scrub 안의 칸·칩은 PC에서 누른 채 지나가면(휴대폰은 0.35초 길게 누른 뒤) 한꺼번에 켜고/끈다 —
+   첫 칸이 켜지면 지나간 칸을 모두 켜고, 꺼지면 모두 끈다. 손을 떼면 요청 1번(POST /raid-check/batch). home.js 참고. #}
+
 {# 레이드 칸 하나. 칸(.hw-hit)을 누르면 보이는 난이도로 완료 체크/해제, ▾(.hw-dd)는 난이도 고르기(저장).
    .hw-hit는 칸 전체를 덮는 빈 버튼이고 글자는 그 위에 겹친 장식(pointer-events: none) — 버튼 안에 링크(모집 N)를 넣지 않으려고. #}
 {% macro tile(row, t) %}
@@ -39,7 +42,7 @@
     <span class="meta">{{ row.cls }} · <span class="num">{{ row.item_level | ilvl }}</span></span>
     <span class="hw-dots" data-hw-dots>{% for t in row.tiles %}<i{% if loop.index <= row.done %} class="on"{% endif %}></i>{% endfor %}<span class="num" data-char-count>{{ row.done }}/{{ row.total }}</span></span>
   </div>
-  <div class="hw-tiles">
+  <div class="hw-tiles" data-hw-scrub>
     {% for t in row.tiles %}{{ tile(row, t) }}{% endfor %}
     {% for _ in range(row.ghosts) %}<a class="hw-tile is-ghost" href="{{ row.select_href }}">+ 레이드 고르기</a>{% endfor %}
   </div>
@@ -57,7 +60,7 @@
       <a class="btn sm hw-create" href="{{ r.create_href }}">+ 공대 열기</a>
     </div>
   </div>
-  <div class="hw-chips">
+  <div class="hw-chips" data-hw-scrub>
     {% for e in r.entries %}
     <button type="button" class="hw-chip{% if e.done %} is-done{% endif %}" data-hw-item data-hw-hit data-char="{{ e.char }}" data-raid="{{ r.raid_name }}" data-short="{{ r.short_name }}" data-diff="{{ e.diff }}" data-done="{{ e.diff if e.done else '' }}" aria-pressed="{{ 'true' if e.done else 'false' }}"><span class="hw-ck" aria-hidden="true">{{ check_icon() }}</span>{{ e.char }}<small data-chip-diff>{{ e.diff }}</small></button>
     {% endfor %}

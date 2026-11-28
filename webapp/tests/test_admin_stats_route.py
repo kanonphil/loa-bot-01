@@ -122,6 +122,9 @@ def test_completions_page_flow_and_toggle(client, monkeypatch):
         respx.get(f"{B}/stats/weeks").mock(return_value=httpx.Response(200, json=WEEKS))
         respx.get("http://bot-server.internal/api/internal/raids").mock(return_value=httpx.Response(200, json=raids))
         respx.get(f"{B}/completions").mock(return_value=httpx.Response(200, json={"week_key": "2026-09-09", "completions": ["아르모체(4막)_노말"]}))
+        # 격자 화면은 그 사람의 모든 캐릭터 기록을 한 번에 받는다(feat_homework)
+        respx.get("http://bot-server.internal/api/internal/homework/admin-week").mock(return_value=httpx.Response(200, json={
+            "success": True, "week_key": "2026-09-09", "completions": {"메인캐릭": ["아르모체(4막)_노말"]}}))
         page = client.get("/admin/completions?target_discord_id=222&character_name=메인캐릭&week_key=2026-09-09")
         set_route = respx.post(f"{B}/completions/set").mock(return_value=httpx.Response(200, json={"success": True, "done": True}))
         frag = client.post("/admin/completions/toggle", data={

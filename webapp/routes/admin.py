@@ -868,30 +868,7 @@ async def _completion_grid(uid: str, target_discord_id: str, character_name: str
     }
 
 
-@router.get("/admin/completions")
-async def admin_completions_page(
-    request: Request, target_discord_id: str | None = None, character_name: str | None = None,
-    week_key: str | None = None, user: dict = Depends(require_admin),
-):
-    uid = user["discord_id"]
-    users = await bot_client.admin_list_users(uid, config.DISCORD_GUILD_ID)
-    ctx: dict = {
-        "users": users,
-        "target_discord_id": target_discord_id, "character_name": character_name,
-        "characters": [], "weeks": [], "week": None, "grid": None,
-    }
-    if target_discord_id:
-        characters, weeks = await asyncio.gather(
-            bot_client.admin_get_user_characters(uid, target_discord_id),
-            bot_client.admin_stats_weeks(uid),
-        )
-        week = week_key if week_key in weeks["weeks"] else weeks["current"]
-        ctx.update(characters=characters, weeks=weeks["weeks"], week=week)
-        if character_name and any(c["character_name"] == character_name for c in characters):
-            ctx["grid"] = await _completion_grid(uid, target_discord_id, character_name, week)
-        else:
-            ctx["character_name"] = None
-    return await _render(request, "admin_completions.html", user, "admin_completions", ctx)
+# GET /admin/completions(사람 → 모든 캐릭터 × 레이드 격자)는 webapp/routes/feat_homework.py로 옮겼다.
 
 
 @router.post("/admin/completions/toggle")

@@ -1,3 +1,37 @@
+{% if grid.chars is defined %}
+{# 관리자 숙제 격자 — 한 사람의 모든 캐릭터 × 레이드. 칸을 누를 때마다 없음 → 난이도1 → 난이도2 … → 없음.
+   바뀐 칸은 점선, "바뀐 칸 저장"으로 한 번에 보낸다(admin-completions.js → POST /admin/completions/batch). #}
+<div class="mg-grid acg" id="completion-grid" data-acg data-target="{{ grid.target_discord_id }}" data-week="{{ grid.week_key }}">
+  <p class="mg-meta"><b class="mg-strong">{{ grid.target_name }}</b> · {{ grid.week_key }} 주{% if grid.is_current %} (이번 주){% endif %} — 칸을 누를 때마다 난이도가 바뀌고(마지막 다음은 비움), 고친 뒤 아래에서 한 번에 저장합니다.</p>
+  <div class="acg-scroll">
+    <table class="acg-table">
+      <thead>
+        <tr>
+          <th scope="col" class="acg-who">캐릭터</th>
+          {% for col in grid.raids %}<th scope="col" title="{{ col.raid_name }}">{{ col.short_name }}{% if col.is_extreme %}<span class="acg-x">원정대 1회</span>{% endif %}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in grid.chars %}
+        <tr>
+          <th scope="row" class="acg-who"><b>{{ row.name }}</b><span class="mg-meta">{{ row.cls }}{% if row.item_level %} · <span class="num">{{ row.item_level | ilvl }}</span>{% endif %}</span></th>
+          {% for cell in row.cells %}
+          {% set on = cell.done | join("|") %}
+          <td><button type="button" class="acg-cell{% if cell.done %} on{% endif %}{% if cell.low %} is-low{% endif %}" data-acg-cell data-char="{{ row.name }}" data-raid="{{ cell.raid_name }}" data-short="{{ cell.short_name }}" data-diffs="{{ cell.diffs | join('|') }}" data-base="{{ on }}" data-cur="{{ on }}" aria-pressed="{{ 'true' if cell.done else 'false' }}" aria-label="{{ row.name }} · {{ cell.short_name }}: {{ cell.done | join('+') if cell.done else '기록 없음' }}"{% if cell.low %} title="입장 레벨 미달"{% endif %}>{{ cell.done | join("+") if cell.done else "—" }}</button></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="acg-foot">
+    <button type="button" class="btn pri" data-acg-save disabled>바뀐 칸 저장</button>
+    <button type="button" class="btn" data-acg-reset disabled>고친 것 취소</button>
+    <span class="mg-meta" data-acg-msg role="status" aria-live="polite"></span>
+  </div>
+</div>
+{% else %}
+{# 예전 한 캐릭터 격자(POST /admin/completions/toggle의 htmx 응답) — 격자 화면이 생긴 뒤로는 쓰는 화면이 없다. #}
 <div class="mg-grid" id="completion-grid">
   <p class="mg-meta"><b class="mg-strong">{{ grid.character_name }}</b> · {{ grid.week_key }} 주 — 난이도를 누르면 완료/취소가 바뀌고 바로 저장됩니다.</p>
   {% for r in grid.rows %}
@@ -20,3 +54,4 @@
   </div>
   {% endfor %}
 </div>
+{% endif %}

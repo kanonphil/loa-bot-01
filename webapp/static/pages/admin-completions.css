@@ -1,0 +1,32 @@
+/* 관리자 숙제 격자(/admin/completions) — 캐릭터 × 레이드. 폭이 좁으면 표만 가로로 넘기고 캐릭터 열은 붙여 둔다. */
+.acg { gap: var(--sp-3, 12px); }
+.acg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 10px; }
+.acg-table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: max-content; font-size: var(--fs-meta, 12.5px); }
+.acg-table th, .acg-table td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.acg-table tbody tr:last-child > * { border-bottom: 0; }
+.acg-table thead th { color: var(--text-muted); font-weight: 600; white-space: nowrap; padding: 8px 6px; }
+.acg-x { display: block; font-weight: 400; font-size: 11px; color: var(--warn); }
+.acg-table .acg-who {
+  position: sticky; left: 0; z-index: 1; background: var(--panel); text-align: left;
+  padding-left: 12px; padding-right: 10px; min-width: 120px; max-width: 180px;
+  border-right: 1px solid var(--line);
+}
+.acg-who b { display: block; font-size: var(--fs-body, 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acg-who .mg-meta { white-space: nowrap; }
+.acg-cell {
+  min-width: 64px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--text-muted); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.acg-cell:hover { border-color: var(--line-in-hover, var(--accent)); }
+.acg-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.acg-cell.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.acg-cell.is-low:not(.on) { opacity: .55; }
+.acg-cell.changed { outline: 2px dashed var(--warn); outline-offset: -4px; }
+.acg-cell.is-err { animation: acg-shake .35s ease-in-out 2; border-color: var(--danger); }
+@keyframes acg-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .acg-cell.is-err { animation: none; } }
+.acg-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .acg-table .acg-who { min-width: 96px; max-width: 120px; padding-left: 8px; }
+  .acg-cell { min-width: 52px; padding: 0 6px; }
+}
