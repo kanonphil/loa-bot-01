@@ -159,6 +159,9 @@ import stub_admin; stub_admin.register(app, globals())  # 관리 화면용 응�
 async def catch_all(rest: str, request: Request):
     return j({"success": True} if request.method == "POST" else {})
 
+# ── 2부 대비(관리 › 2부 대비) — catch_all보다 앞에 끼운다 ──
+__import__("stub_part2").register(app)
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=int(__import__("os").environ.get("SHOT_BOT_PORT", "8765")), log_level="warning")

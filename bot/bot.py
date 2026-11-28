@@ -73,6 +73,9 @@ class LoABot(commands.Bot):
         # 다시 조회) 모든 파티 메시지의 버튼 클릭을 항상 받아낼 수 있게 하는 이중
         # 안전장치 — _restore_party_views의 embed 최신화 자체는 계속 그대로 수행한다.
         self.add_view(PartyView(total_slots=8))
+        # 2부 개편 스위치 확인 DM 버튼(고정 custom_id) — 재시작 뒤에도 예전 DM의 버튼이 동작한다
+        from bot.ui.part2_views import Part2SwitchView
+        self.add_view(Part2SwitchView())
         # 대기 중인 초대 DM의 수락/거절 버튼도 재시작 뒤 살아 있도록 다시 붙인다
         restored = await restore_invite_views(self)
         if restored:
@@ -141,6 +144,8 @@ class LoABot(commands.Bot):
             self.account_sync_task.start()
         if not self.loa_content_task.is_running():
             self.loa_content_task.start()
+        if not self.part2_watch_task.is_running():
+            self.part2_watch_task.start()
         await self.change_presence(
             activity=discord.Activity(
                 type=discord.ActivityType.playing,
@@ -183,6 +188,29 @@ class LoABot(commands.Bot):
         except Exception:
             traceback.print_exc()
             print("[LoABot] 골드 섬 알림 처리 중 오류 — 다음 주기에 재시도")
+        try:
+            from bot.services import part2_watch
+
+            await part2_watch.prompt_tick(self)  # 개편 스위치 확인 DM: '1시간 뒤' 다시 묻기·24시간 만료
+        except Exception:
+            traceback.print_exc()
+            print("[LoABot] 개편 스위치 확인 처리 중 오류 — 다음 주기에 재시도")
+
+    @tasks.loop(time=time(hour=4, minute=10, tzinfo=KST))
+    async def part2_watch_task(self) -> None:
+        """매일 04:10 — 로스트아크 개발자 사이트 변경 기록 확인 + 대기 중인 응답 모양 알림을 DM 1통으로.
+        예외 한 번에 루프가 멈추지 않게 통째로 감싼다."""
+        try:
+            from bot.services import part2_watch
+
+            await part2_watch.daily_watch(self)
+        except Exception:
+            traceback.print_exc()
+            print("[LoABot] 2부 대비 일일 감시 중 오류 — 다음 날 재시도")
+
+    @part2_watch_task.before_loop
+    async def before_part2_watch(self) -> None:
+        await self.wait_until_ready()
 
     @loa_content_task.before_loop
     async def before_loa_content(self) -> None:

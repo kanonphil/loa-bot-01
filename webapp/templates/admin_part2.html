@@ -1,0 +1,134 @@
+{% extends "admin_base.html" %}
+{% import "_ui.html" as ui %}
+{% block head %}{{ super() }}
+<link rel="stylesheet" href="/static/pages/admin_part2.css?v={{ static_version }}">
+{% endblock %}
+{% block admin_body %}
+{% if not data %}
+<p class="mg-note" role="status">2부 대비 정보를 불러오지 못했습니다. 봇 서버가 이 기능을 아직 지원하지 않거나 연결이 불안정합니다. 다른 관리 기능은 그대로 쓸 수 있습니다.</p>
+{% else %}
+{% set before = data.samples.before %}
+{% set after = data.samples.after %}
+<div class="p2-grid">
+  <section class="mg-card" aria-labelledby="p2-mode-h">
+    <div class="mg-row">
+      <h2 class="mg-h" id="p2-mode-h">개편 스위치</h2>
+      {{ ui.chip("켜짐", "ok") if data.mode else ui.chip("꺼짐") }}
+    </div>
+    <p class="mg-meta p2-desc">켜면 2부에서 없어진 항목(어빌리티 스톤·룬 등)을 캐릭터 화면에서 숨깁니다. 켜고 끈 기록은 작업 기록에 남고 되돌릴 수 있습니다.</p>
+    {% if data.prompt %}
+    {% set ps = prompt_status.get(data.prompt.status, (data.prompt.status, "")) %}
+    <div class="p2-prompt">
+      <div class="mg-row"><b>점검 뒤 확인 DM</b>{{ ui.chip(ps[0], ps[1]) }}
+        <span class="mg-meta mg-spacer">{{ data.prompt.created_at|kst_time("%m/%d %H:%M") }}{% if data.prompt.snoozes %} · 미룸 {{ data.prompt.snoozes }}/3{% endif %}</span></div>
+      {% if data.prompt.lines %}<ul class="p2-lines">{% for line in data.prompt.lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
+    <form method="post" action="/admin/part2/mode" class="mg-row"
+          data-confirm-title="{{ '개편 스위치를 끌까요?' if data.mode else '개편 스위치를 켤까요?' }}"
+          data-confirm="{{ '없어진 항목이 캐릭터 화면에 다시 보입니다.' if data.mode else '캐릭터 화면에서 없어진 항목을 숨깁니다.' }}"
+          data-confirm-ok="{{ '끄기' if data.mode else '켜기' }}">
+      <input type="hidden" name="on" value="{{ '0' if data.mode else '1' }}">
+      <button type="submit" class="btn{{ '' if data.mode else ' pri' }}">{{ "끄기" if data.mode else "켜기" }}</button>
+      <a class="btn ghost" href="/admin/actions">작업 기록</a>
+    </form>
+  </section>
+
+  <section class="mg-card" aria-labelledby="p2-samples-h">
+    <div class="mg-row">
+      <h2 class="mg-h" id="p2-samples-h">기준 샘플</h2>
+      <span class="mg-meta mg-spacer">대표 캐릭터 최대 6명 · 1.5초 간격으로 조회</span>
+    </div>
+    <div class="p2-phases">
+      {% for key, label, ph in [("before", "개편 전", before), ("after", "개편 후", after)] %}
+      <div class="p2-phase">
+        <div class="mg-row">
+          <b>{{ label }}</b>
+          {% if ph.count %}<span class="mg-meta">{{ ph.count }}개 · {{ ph.captured_at|kst_time("%m/%d %H:%M") }}</span>{% else %}<span class="mg-meta">없음</span>{% endif %}
+        </div>
+        {% if ph["items"] %}
+        <ul class="p2-chars">
+          {% for s in ph["items"] %}<li><span class="mg-meta">{{ s.label }}</span> {{ s.character_name }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <form method="post" action="/admin/part2/samples"
+              {% if key == "before" and ph.count %}data-confirm-title="개편 전 샘플을 덮어쓸까요?" data-confirm="지금 있는 {{ ph.count }}개를 지우고 새로 저장합니다. 개편 뒤에는 되돌릴 수 없습니다." data-confirm-ok="덮어쓰기" data-confirm-danger{% endif %}>
+          <input type="hidden" name="phase" value="{{ key }}">
+          {% if key == "before" and ph.count %}<input type="hidden" name="confirm" value="1">{% endif %}
+          <button type="submit" class="btn sm{{ ' pri' if key == 'before' and not ph.count else '' }}">{{ "다시 저장" if ph.count else "지금 저장" }}</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="mg-card" aria-labelledby="p2-report-h">
+  <div class="mg-row"><h2 class="mg-h" id="p2-report-h">비교 리포트</h2><span class="mg-meta mg-spacer">개편 전·후 샘플의 응답 모양(키·장비 부위·스탯 이름) 비교</span></div>
+  {% if not data.report.available %}
+  <p class="mg-meta">{{ data.report.reason }}</p>
+  {% elif data.report.same %}
+  <p>차이 없음</p>
+  {% else %}
+  <ul class="p2-lines">{% for line in data.report.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="ui-card table-card mg-tcard" aria-labelledby="p2-alerts-h">
+  <div class="mg-row p2-tablehead"><h2 class="mg-h" id="p2-alerts-h">응답 변화 기록</h2><span class="mg-meta mg-spacer">같은 차이는 한 줄로 묶습니다 · 새 항목은 매일 04:10 DM 1통</span></div>
+  {% if not data.alerts %}
+  <p class="mg-meta p2-pad">기록된 변화가 없습니다.</p>
+  {% else %}
+  <table class="table is-stack mg-t">
+    <thead><tr><th>종류</th><th>내용</th><th>예시</th><th>횟수</th><th>마지막</th><th>DM</th></tr></thead>
+    <tbody>
+      {% for a in data.alerts %}
+      <tr>
+        <td data-label="종류">{{ ui.chip(alert_kind_labels.get(a.kind, a.kind)) }}</td>
+        <td class="mg-what" data-label="내용">{{ a.detail or a.signature }}</td>
+        <td data-label="예시">{{ a.example or "-" }}</td>
+        <td class="num" data-label="횟수">{{ a.count }}</td>
+        <td class="num" data-label="마지막"><time>{{ a.last_seen|kst_time("%m/%d %H:%M") }}</time></td>
+        <td data-label="DM">{{ "보냄" if a.notified_at else "대기" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section class="ui-card table-card mg-tcard" aria-labelledby="p2-notices-h">
+  <div class="mg-row p2-tablehead"><h2 class="mg-h" id="p2-notices-h">최근 감지한 공지</h2>
+    <span class="mg-meta mg-spacer">{% if data.changelog_version %}API 변경 기록 {{ data.changelog_version }} · {% endif %}{{ "감지 중" if data.notices_started else "첫 공지 수집 전" }}</span></div>
+  {% if not data.notices %}
+  <p class="mg-meta p2-pad">{{ "새로 뜬 공지가 아직 없습니다." if data.notices_started else "첫 수집 때 떠 있는 공지는 전부 '봤음'으로 처리하고 DM을 보내지 않습니다." }}</p>
+  {% else %}
+  <table class="table is-stack mg-t">
+    <thead><tr><th>감지</th><th>제목</th><th>분류</th></tr></thead>
+    <tbody>
+      {% for n in data.notices %}
+      {% set cat = notice_category.get(n.category, (n.category, "")) %}
+      <tr>
+        <td class="num" data-label="감지"><time>{{ n.seen_at|kst_time("%m/%d %H:%M") }}</time></td>
+        <td class="mg-what" data-label="제목">{% if n.link %}<a href="{{ n.link }}" target="_blank" rel="noopener noreferrer">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}</td>
+        <td data-label="분류">{{ ui.chip(cat[0], cat[1]) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+
+<section class="mg-card" aria-labelledby="p2-kw-h">
+  <div class="mg-row"><h2 class="mg-h" id="p2-kw-h">공지 키워드</h2><span class="mg-meta mg-spacer">제목에 들어 있으면 분류합니다 · 쉼표로 구분</span></div>
+  <form method="post" action="/admin/part2/keywords" class="p2-kw">
+    <label class="field-label" for="p2-kw-raid">DM + 레이드 초안</label>
+    <input class="field" id="p2-kw-raid" name="raid" maxlength="600" value="{{ data.keywords.raid | join(', ') }}">
+    <label class="field-label" for="p2-kw-alert">DM만</label>
+    <input class="field" id="p2-kw-alert" name="alert" maxlength="600" value="{{ data.keywords.alert | join(', ') }}">
+    <div class="mg-row"><span class="mg-meta">어디에도 안 걸리면 기록만 남깁니다. 제목에 '점검 완료'가 있으면 응답 모양이 바뀌었는지 확인합니다.</span>
+      <span class="mg-spacer"><button type="submit" class="btn pri">저장</button></span></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

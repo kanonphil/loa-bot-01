@@ -132,6 +132,11 @@ async def _perform_undo(undo: dict, discord_id: str) -> tuple[bool, str | None]:
 
         await loa_content.set_tracked_items(list(undo.get("names") or []))
         return True, None
+    if kind == "part2_mode":
+        from bot.database import schema_part2
+
+        await schema_part2.set_part2_mode(bool(undo.get("on")))
+        return True, None
     return False, "되돌릴 수 없는 기록입니다."
 
 
