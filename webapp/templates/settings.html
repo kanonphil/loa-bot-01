@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_ui.html" as ui %}
-{% block head %}<link rel="stylesheet" href="/static/pages/exp.css?v={{ static_version }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/pages/exp.css?v={{ static_version }}">
+<link rel="stylesheet" href="/static/pages/alert-grid.css?v={{ static_version }}">{% endblock %}
 {% block crumb %}알림 설정{% endblock %}
 {% block page_top %}<h1>알림 설정</h1>{% endblock %}
 {% block page_desc %}웹과 디스코드 DM으로 받을 알림을 고릅니다.{% endblock %}
@@ -10,6 +11,32 @@
 <form method="post" action="{{ action }}" class="exp-switchform"{% if json %} data-switch-json{% endif %}>
   {% if field %}<input type="hidden" name="enabled" value="{{ '0' if on else '1' }}">{% endif %}
   {{ ui.switch(on, labelledby=label_id, type="submit") }}
+</form>
+{% endmacro %}
+{# 레이드 × 난이도 알림 격자 — 칸마다 submit 버튼이라 JS 없이도 저장된다(feat_alert_grid.py).
+   alert-grid.js가 fetch로 바꿔 바로 반영하고, 실패하면 되돌린다. #}
+{% macro alert_grid_table(kind, g, caption) %}
+<form method="post" action="/settings/alert-grid/toggle" class="agrid" data-agrid="{{ kind }}" data-count="{{ g.count }}">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <div class="agrid-scroll">
+  <div class="agrid-table" role="group" aria-label="{{ caption }}" style="--agrid-cols: {{ g.columns | length }}">
+    <span class="agrid-hd agrid-corner">레이드 <small>(누르면 줄 전체)</small></span>
+    {% for c in g.columns %}<span class="agrid-hd">{{ c }}</span>{% endfor %}
+    {% for r in g.rows %}
+    <button type="submit" name="cell" value="{{ '0' if r.all_on else '1' }}::{{ r.raid }}" class="agrid-raid{% if r.all_on %} is-on{% endif %}"
+            data-raid="{{ r.raid }}" aria-pressed="{{ 'true' if r.all_on else 'false' }}" aria-label="{{ r.raid }} 전체 켜기·끄기" title="{{ r.raid }}"><span class="agrid-raid-name">{{ r.raid }}</span></button>
+    {% for cell in r.cells %}
+    {% if cell.available %}
+    <button type="submit" name="cell" value="{{ '0' if cell.on else '1' }}:{{ cell.diff }}:{{ r.raid }}" class="agrid-chip{% if cell.on %} is-on{% endif %}"
+            data-raid="{{ r.raid }}" data-diff="{{ cell.diff }}" aria-pressed="{{ 'true' if cell.on else 'false' }}" aria-label="{{ r.raid }} {{ cell.diff }}">{{ cell.diff }}</button>
+    {% else %}
+    <span class="agrid-na" aria-hidden="true"></span>
+    {% endif %}
+    {% endfor %}
+    {% endfor %}
+  </div>
+  </div>
+  <p class="agrid-status" role="status" aria-live="polite"></p>
 </form>
 {% endmacro %}
 <div class="page-content exp-page exp-settings">
@@ -52,7 +79,27 @@
 
 <section class="ui-card exp-card" aria-labelledby="set-filter">
   <h2 class="exp-h" id="set-filter">레이드 필터</h2>
-  <p class="exp-meta">특정 레이드만 골라 웹 알림을 받습니다. 아무것도 추가하지 않으면 전체 레이드의 알림을 받습니다. 디스코드 DM에는 적용되지 않습니다.</p>
+  <p class="exp-meta">특정 레이드만 골라 웹 알림을 받습니다. 아무것도 켜지 않으면 전체 레이드의 알림을 받습니다. 디스코드 DM에는 적용되지 않습니다.</p>
+  {% if raids %}
+  {% set wg = alert_grid(raids, prefs.raid_filters, "web") %}
+  <p class="exp-state agrid-allnote"{% if wg.count %} hidden{% endif %}><span class="ui-chip is-accent">전체</span> 지금은 전체 레이드의 알림을 받고 있습니다.</p>
+  {{ alert_grid_table("web", wg, "웹 알림 레이드 필터") }}
+  {% if wg.others %}
+  <p class="exp-meta">지금 목록에 없는 레이드의 필터</p>
+  <ul class="exp-rows">
+    {% for f in wg.others %}
+    <li class="exp-rowline">
+      <span class="exp-rowline-main"><b class="trunc">{{ f.raid_name }}</b><span class="ui-chip">{{ f.difficulty or "모든 난이도" }}</span></span>
+      <form method="post" action="/notifications/raid-filters/remove" class="exp-push">
+        <input type="hidden" name="raid_name" value="{{ f.raid_name }}">
+        <input type="hidden" name="difficulty" value="{{ f.difficulty or '' }}">
+        <button type="submit" class="btn sm ghost exp-del" aria-label="{{ f.raid_name }} 필터 삭제">삭제</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% else %}
   {% if prefs.raid_filters %}
   <ul class="exp-rows">
     {% for f in prefs.raid_filters %}
@@ -69,22 +116,7 @@
   {% else %}
   <p class="exp-state"><span class="ui-chip is-accent">전체</span> 지금은 전체 레이드의 알림을 받고 있습니다.</p>
   {% endif %}
-  {% if raids %}
-  <form method="post" action="/notifications/raid-filters/add" class="exp-addrow toolbar">
-    <select name="raid_name" id="filter-raid-select" class="js-themed-select" required aria-label="레이드"
-            data-diff-target="#filter-diff-select" data-diff-all-label="모든 난이도" data-diff-all-value="">
-      <option value="" disabled selected>레이드 선택</option>
-      {% for name, info in raids.items() %}{% if info.get("is_active", True) %}
-      <option value="{{ name }}" data-difficulties="{{ (info.get('difficulties') or {}).keys() | list | join(',') }}">{{ name }}</option>
-      {% endif %}{% endfor %}
-    </select>
-    <select name="difficulty" id="filter-diff-select" class="js-themed-select" aria-label="난이도">
-      <option value="">모든 난이도</option>
-    </select>
-    <button type="submit" class="btn pri">추가</button>
-  </form>
-  {% else %}
-  {{ ui.banner("봇 서버에서 레이드 목록을 불러오지 못해 필터 추가는 잠시 쓸 수 없습니다. 새로고침 후 다시 시도해주세요.", "warn") }}
+  {{ ui.banner("봇 서버에서 레이드 목록을 불러오지 못해 필터를 바꿀 수 없습니다. 새로고침 후 다시 시도해주세요.", "warn") }}
   {% endif %}
 </section>
 
@@ -130,6 +162,24 @@
   <p class="exp-meta">디스코드 <code>/레이드구독</code>과 같은 설정입니다. 구독한 레이드의 새 공대가 열리면 디스코드 DM으로 알려줍니다(이미 그 레이드 공대에 참여 중이면 오지 않습니다).</p>
   {% if discord_subscriptions is none %}
   {{ ui.banner("봇 서버에 연결하지 못해 지금은 표시할 수 없습니다.", "err") }}
+  {% elif raids %}
+  {% set dg = alert_grid(raids, discord_subscriptions, "dm") %}
+  {{ alert_grid_table("dm", dg, "디스코드 DM 레이드 구독") }}
+  {% if dg.others %}
+  <p class="exp-meta">지금 목록에 없는 레이드의 구독</p>
+  <ul class="exp-rows">
+    {% for s in dg.others %}
+    <li class="exp-rowline">
+      <span class="exp-rowline-main"><b class="trunc">{{ s.raid_name }}</b><span class="ui-chip">{{ "전체 난이도" if s.difficulty == "전체" else s.difficulty }}</span></span>
+      <form method="post" action="/settings/discord-subscriptions/remove" class="exp-push">
+        <input type="hidden" name="raid_name" value="{{ s.raid_name }}">
+        <input type="hidden" name="difficulty" value="{{ s.difficulty }}">
+        <button type="submit" class="btn sm ghost exp-del" aria-label="{{ s.raid_name }} 구독 취소">구독 취소</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   {% else %}
   {% if discord_subscriptions %}
   <ul class="exp-rows">
@@ -147,23 +197,9 @@
   {% else %}
   <p class="exp-state"><span class="ui-chip">없음</span> 구독 중인 레이드가 없습니다.</p>
   {% endif %}
-  {% if raids %}
-  <form method="post" action="/settings/discord-subscriptions/add" class="exp-addrow toolbar">
-    <select name="raid_name" id="dm-raid-select" class="js-themed-select" required aria-label="레이드"
-            data-diff-target="#dm-diff-select" data-diff-all-label="전체 난이도" data-diff-all-value="전체">
-      <option value="" disabled selected>레이드 선택</option>
-      {% for name, info in raids.items() %}{% if info.get("is_active", True) %}
-      <option value="{{ name }}" data-difficulties="{{ (info.get('difficulties') or {}).keys() | list | join(',') }}">{{ name }}</option>
-      {% endif %}{% endfor %}
-    </select>
-    <select name="difficulty" id="dm-diff-select" class="js-themed-select" aria-label="난이도">
-      <option value="전체">전체 난이도</option>
-    </select>
-    <button type="submit" class="btn pri">구독</button>
-  </form>
-  {% endif %}
   {% endif %}
 </section>
 </div>
 <script src="/static/pages/exp.js?v={{ static_version }}"></script>
+<script src="/static/pages/alert-grid.js?v={{ static_version }}"></script>
 {% endblock %}

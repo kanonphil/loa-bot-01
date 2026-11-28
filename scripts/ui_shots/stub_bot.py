@@ -155,6 +155,24 @@ async def jobs(): return j([{"name": "홀리나이트", "is_support": 1}, {"name
 __import__("stub_party").install(globals())  # 공대 화면용 데이터(여러 상태의 공대·요약·이력)
 import stub_admin; stub_admin.register(app, globals())  # 관리 화면용 응답(새 파일)
 
+# ── ED: 캘린더 일정 옮기기 + 알림 격자 (catch_all보다 앞에 있어야 잡힌다) ──
+@app.get("/api/internal/calendar-move/movable")
+async def ed_movable(guild_id: str, discord_id: str, start: str, end: str):
+    return j([{"message_id": p["message_id"], "scheduled_datetime": p["scheduled_datetime"],
+               "member_count": sum(1 for s in p["slots"] if s["discord_id"] != p["leader_id"])}
+              for p in PARTIES if p["leader_id"] == discord_id and p["status"] not in ("disbanded", "expired")])
+@app.post("/api/internal/parties/{mid}/reschedule")
+async def ed_reschedule(mid: str, request: Request):
+    body = await request.json()
+    dt = datetime.fromisoformat(body["scheduled_datetime"]).replace(tzinfo=KST)
+    if dt < datetime.now(KST):
+        return j({"success": False, "reason": "과거 날짜로는 변경할 수 없습니다."})
+    return j({"success": True, "reason": None, "scheduled_time": dt.strftime("%m/%d %H:%M")})
+@app.post("/api/internal/subscriptions")
+async def ed_sub_add(request: Request): return j({"success": True})
+@app.post("/api/internal/subscriptions/remove")
+async def ed_sub_remove(request: Request): return j({"success": True})
+
 @app.api_route("/api/internal/{rest:path}", methods=["GET", "POST"])
 async def catch_all(rest: str, request: Request):
     return j({"success": True} if request.method == "POST" else {})

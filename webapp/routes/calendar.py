@@ -1,6 +1,7 @@
 """일정 캘린더 — 월간/주간 보기로 공대 일정을 보여준다. 취소된 파티는 봇 서버에서 완전
 삭제되므로 자연히 빠지고, 클리어된 파티(status=disbanded)는 행이 남아있어 그대로 보인다.
 칸은 그날 일정 개수에 맞춰 늘어나며(관리자 앱과 동일), 개수를 잘라서 숨기지 않는다."""
+import asyncio
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Request
@@ -9,6 +10,7 @@ from webapp import config
 from webapp.auth.dependencies import get_current_user
 from webapp.clients import bot_client
 from webapp.format import status_view
+from webapp.routes.feat_calendar_move import annotate_movable, load_movable
 from webapp.templating import templates
 
 router = APIRouter()
@@ -98,10 +100,11 @@ async def calendar_view(
         w_start = _week_start_of(ref)
         w_end = w_start + timedelta(days=7)
 
-        parties = await bot_client.get_calendar_parties(
-            config.DISCORD_GUILD_ID,
-            w_start.strftime("%Y-%m-%dT%H:%M:%S"),
-            w_end.strftime("%Y-%m-%dT%H:%M:%S"),
+        range_args = (w_start.strftime("%Y-%m-%dT%H:%M:%S"), w_end.strftime("%Y-%m-%dT%H:%M:%S"))
+        # 내가 파티장인 공대(캘린더에서 옮기기) — 실패해도 캘린더는 그대로 보인다(feat_calendar_move)
+        parties, movable = await asyncio.gather(
+            bot_client.get_calendar_parties(config.DISCORD_GUILD_ID, *range_args),
+            load_movable(user["discord_id"], *range_args),
         )
 
         parties_by_date: dict[str, list[dict]] = {}
@@ -110,7 +113,7 @@ async def calendar_view(
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=KST)
             key = dt.strftime("%Y-%m-%d")
-            parties_by_date.setdefault(key, []).append(_make_party_entry(p, dt))
+            parties_by_date.setdefault(key, []).append(annotate_movable(_make_party_entry(p, dt), movable))
 
         today_key = now.strftime("%Y-%m-%d")
         week_days = []
@@ -148,6 +151,7 @@ async def calendar_view(
                 "week_label": week_label,
                 "prev_week_start": (w_start - timedelta(days=7)).strftime("%Y-%m-%d"),
                 "next_week_start": (w_start + timedelta(days=7)).strftime("%Y-%m-%d"),
+                "movable_count": len(movable),
             },
         )
 
@@ -160,10 +164,10 @@ async def calendar_view(
         y, m = now.year, now.month
 
     first, next_first = _month_bounds(y, m)
-    parties = await bot_client.get_calendar_parties(
-        config.DISCORD_GUILD_ID,
-        first.strftime("%Y-%m-%dT%H:%M:%S"),
-        next_first.strftime("%Y-%m-%dT%H:%M:%S"),
+    range_args = (first.strftime("%Y-%m-%dT%H:%M:%S"), next_first.strftime("%Y-%m-%dT%H:%M:%S"))
+    parties, movable = await asyncio.gather(
+        bot_client.get_calendar_parties(config.DISCORD_GUILD_ID, *range_args),
+        load_movable(user["discord_id"], *range_args),
     )
 
     parties_by_day: dict[int, list[dict]] = {}
@@ -171,7 +175,7 @@ async def calendar_view(
         dt = datetime.fromisoformat(p["scheduled_datetime"])
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=KST)
-        parties_by_day.setdefault(dt.day, []).append(_make_party_entry(p, dt))
+        parties_by_day.setdefault(dt.day, []).append(annotate_movable(_make_party_entry(p, dt), movable))
 
     prev_last = first - timedelta(days=1)
     today = now.date()
@@ -193,5 +197,6 @@ async def calendar_view(
             "prev_month": prev_last.month,
             "next_year": next_first.year,
             "next_month": next_first.month,
+            "movable_count": len(movable),
         },
     )

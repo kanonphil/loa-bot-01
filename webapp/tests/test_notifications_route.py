@@ -340,8 +340,9 @@ def test_settings_page_shows_discord_subscriptions_and_pre_notify(client):
 
     body = resp.text
     assert "디스코드 DM" in body and "레이드 구독" in body
-    assert "전체 난이도" in body
-    assert 'action="/settings/discord-subscriptions/remove"' in body
+    # 구독 목록+드롭다운이 레이드 × 난이도 격자로 바뀌었다(feat_alert_grid) — "전체" 구독은 줄 전체가 켜진 것으로 보인다
+    assert 'data-agrid="dm"' in body
+    assert 'value="0::아르모체(4막)"' in body and 'aria-pressed="true"' in body
     assert "공대 시작 사전 알림" in body
     assert 'value="2.0" selected' in body
     assert "30분 전" in body and "받지 않음" in body
