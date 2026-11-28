@@ -177,6 +177,15 @@ app.include_router(events.router)
 app.include_router(notifications.router)
 app.include_router(admin.router)
 
+# 기능별 화면 라우트는 webapp/routes/feat_*.py에 따로 둔다(admin.py·party.py가 커서 동시 작업 충돌이 잦았다).
+import importlib as _importlib
+import pkgutil as _pkgutil
+
+import webapp.routes as _routes_pkg
+
+for _m in sorted(m.name for m in _pkgutil.iter_modules(_routes_pkg.__path__) if m.name.startswith("feat_")):
+    app.include_router(_importlib.import_module(f"webapp.routes.{_m}").router)
+
 
 def _login_required_response(request):
     """로그인이 필요할 때의 응답. 페이지 이동만 /login으로 보낸다 — fetch/htmx/EventSource까지

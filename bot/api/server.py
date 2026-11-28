@@ -36,6 +36,16 @@ app.include_router(completions.router,   prefix="/api/completions",   tags=["com
 app.include_router(subscriptions.router, prefix="/api/subscriptions", tags=["subscriptions"])
 app.include_router(internal.router,      prefix="/api/internal",      tags=["internal"])
 
+# 기능별 내부 API는 bot/api/routes/internal_*.py에 따로 둔다(internal.py가 2천 줄이 넘어 여러 작업이
+# 동시에 고치면 충돌이 잦았다). 각 모듈의 router는 internal.router와 같은 X-Webapp-Key 검사를 직접 단다.
+import importlib as _importlib
+import pkgutil as _pkgutil
+
+import bot.api.routes as _routes_pkg
+
+for _m in sorted(m.name for m in _pkgutil.iter_modules(_routes_pkg.__path__) if m.name.startswith("internal_")):
+  app.include_router(_importlib.import_module(f"bot.api.routes.{_m}").router, prefix="/api/internal", tags=["internal"])
+
 
 @app.get("/api/health")
 async def health():
