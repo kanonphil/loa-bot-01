@@ -223,6 +223,8 @@ for _c in CHARS:
     _c["is_gold"] = _c["character_name"] in _ORDER_STATE["gold"]
 for _ in range(2):
     app.router.routes.insert(0, app.router.routes.pop())
+# ── 2부 대비(관리 › 2부 대비) — catch_all보다 앞에 끼운다 ──
+__import__("stub_part2").register(app)
 
 if __name__ == "__main__":
     import uvicorn

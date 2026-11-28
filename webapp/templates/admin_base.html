@@ -24,7 +24,12 @@
 {% endblock %}
 {% block content %}
 <div class="page-content page-mid admin-page">
-{% from "_subtabs.html" import subtabs with context %}{{ subtabs("admin") }}
+{% from "_subtabs.html" import subtabs with context %}
+{#- 관리 메뉴 끝에 '2부 대비'를 붙인다. _subtabs.html의 목록은 여러 작업이 같이 고치는 줄이라 건드리지 않고
+    여기서 </nav> 앞에 끼운다(블록 set은 Markup이라 이스케이프되지 않는다). -#}
+{%- set p2_nav_end %}</nav>{% endset -%}
+{%- set p2_nav_link %}<a href="/admin/part2"{% if request.url.path == "/admin/part2" %} class="on" aria-current="page"{% endif %}>2부 대비</a></nav>{% endset -%}
+{{ subtabs("admin") | replace(p2_nav_end, p2_nav_link) }}
 {% block admin_body %}{% endblock %}
 </div>
 <script defer src="/static/pages/admin.js?v={{ static_version }}"></script>

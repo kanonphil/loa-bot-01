@@ -422,7 +422,21 @@ async def refresh_content(now: datetime | None = None) -> bool:
     }
     _state["content"] = content
     await db.set_content_snapshot(_SNAP_CONTENT, content, content["fetched_at"])
+    if notices is not None:
+        await _watch_notices(notices, now)
     return True
+
+
+async def _watch_notices(notices: list[dict], now: datetime) -> None:
+    """새 공지 감지(bot/services/notice_watch.py) — 실패해도 공지 수집은 그대로 끝난다."""
+    try:
+        from bot.services import notice_watch
+    except ImportError:
+        return
+    try:
+        await notice_watch.on_notices(notices, now=now)
+    except Exception as e:
+        print(f"[loa_content] 새 공지 감지 실패: {type(e).__name__}: {e}")
 
 
 async def get_tracked_items() -> list[str]:
