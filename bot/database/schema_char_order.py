@@ -83,6 +83,13 @@ async def get_order_state(discord_id: str) -> dict:
     }
 
 
+async def is_order_saved(discord_id: str) -> bool:
+    """원정대 화면에서 순서를 한 번이라도 저장했는지 — 저장했으면 공대 참여 캐릭터 목록도 이 순서를 따른다."""
+    async with _connect() as db:
+        cur = await db.execute("SELECT 1 FROM char_order_saved WHERE discord_id=?", (discord_id,))
+        return await cur.fetchone() is not None
+
+
 async def save_order(discord_id: str, order: list[str], gold: list[str]) -> dict:
     """원정대 전체 순서와 골드 캐릭터를 한 번에 저장한다. 요청 목록이 지금 원정대 캐릭터와
     정확히 같아야 한다(빠지거나 남의 캐릭터가 섞이면 거절) — 화면을 연 사이 캐릭터가 바뀐 경우도 막는다."""

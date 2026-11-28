@@ -192,9 +192,14 @@ def character_options(
             "ok": reason is None, "reason": reason, "note": note, "recommended": False,
         })
 
+    # 원정대 화면에서 순서를 저장한 사람은 같은 조건끼리 레벨 대신 그 순서(봇이 내려준 목록 순서)를 따른다.
+    use_saved_order = bool(summary.get("order_saved"))
+    position = {o["name"]: i for i, o in enumerate(options)}
+
     def rank(o: dict):
         support_first = lacks_support and o["is_support"]
-        return (not o["ok"], not support_first, -(o["level"] or 0))
+        tail = position[o["name"]] if use_saved_order else -(o["level"] or 0)
+        return (not o["ok"], not support_first, tail)
 
     options.sort(key=rank)
     for o in options:

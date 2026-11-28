@@ -307,6 +307,11 @@ async def set_raid_difficulty_pref(body: RaidDifficultyPrefBody):
   return {"success": True, "difficulty": body.difficulty}
 
 
+async def _order_saved(discord_id: str) -> bool:
+  from bot.database.schema_char_order import is_order_saved
+  return await is_order_saved(discord_id)
+
+
 @router.get("/raid-check-summary")
 async def raid_check_summary(discord_id: str):
   """웹 레이드 체크 페이지 한 화면에 필요한 데이터를 한 번에 — 예전엔 캐릭터 목록·레이드·
@@ -373,6 +378,8 @@ async def raid_check_summary(discord_id: str):
     # 골드 캐릭터 지정 수 — 0이면 미지정(모든 캐릭터를 센다)
     "gold_designated": len(gold_names),
     "gold_limit": GOLD_LIMIT,
+    # 원정대 순서를 저장했으면 웹의 공대 참여 캐릭터 목록이 레벨 대신 이 순서를 쓴다
+    "order_saved": await _order_saved(discord_id),
     "raids": await db.get_raids_dict(),
     "categories": await db.get_categories(),
     "support_classes": sorted(SUPPORT_CLASSES),

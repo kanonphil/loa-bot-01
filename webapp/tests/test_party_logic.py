@@ -211,3 +211,18 @@ def test_status_labels_include_expired_and_separate_clear_from_disband():
     assert pl.status_view({"status": "disbanded", "cleared_at": None}) == ("종료", "")
     assert pl.status_view({"status": "recruiting"}) == ("모집중", "accent")
     assert pl.is_ended({"status": "expired"}) and pl.is_ended({"status": "disbanded"}) and not pl.is_ended({"status": "closed"})
+
+
+def test_saved_order_replaces_level_sort_within_same_condition():
+    summary = {
+        "order_saved": True,
+        "characters": [
+            {"character_name": "부캐", "item_level": 1720.0, "character_class": "버서커", "completions": []},
+            {"character_name": "본캐", "item_level": 1760.0, "character_class": "소서리스", "completions": []},
+        ],
+    }
+    names = [o["name"] for o in pl.character_options(summary, raid_name="종막", difficulty="노말", min_level=1710, target=NOW, my_slots=[])]
+    assert names == ["부캐", "본캐"]
+    summary["order_saved"] = False
+    names = [o["name"] for o in pl.character_options(summary, raid_name="종막", difficulty="노말", min_level=1710, target=NOW, my_slots=[])]
+    assert names == ["본캐", "부캐"]
