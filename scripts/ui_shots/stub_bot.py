@@ -159,6 +159,47 @@ import stub_admin; stub_admin.register(app, globals())  # 관리 화면용 응�
 async def catch_all(rest: str, request: Request):
     return j({"success": True} if request.method == "POST" else {})
 
+# ── F4 공지 → 레이드 초안(관리 › 레이드 맨 위 카드) ── catch_all보다 먼저 맞도록 맨 앞에 끼운다
+def _f4_drafts():
+    link = "https://lostark.game.onstove.com/News/Notice/Views/13700"
+    return [
+        {"id": 1, "notice_link": link, "notice_title": "12월 2일(수) 업데이트 내역 안내", "kind": "new", "raid_name": "아브렐가",
+         "status": "pending", "created_at": now.isoformat(),
+         "payload": {"name": "아브렐가", "short_name": "아브렐가", "icon": "⚔️", "category": "그림자", "category_is_new": False,
+                     "full_name": "심연의 군주, 아브렐가", "gates": 3, "total_slots": 8, "party_split": 4, "available_until": None,
+                     "difficulties": [{"difficulty": "노말", "min_level": 1720, "clear_gold": 32000},
+                                      {"difficulty": "하드", "min_level": 1740, "clear_gold": 41500},
+                                      {"difficulty": "나이트메어", "min_level": None, "clear_gold": None}]},
+         "evidence": {"name": "그림자 레이드 '심연의 군주, 아브렐가'가 새롭게 오픈됩니다.", "category": "그림자 레이드 '심연의 군주, 아브렐가'가 새롭게 오픈됩니다.",
+                      "level:노말": "입장 가능 아이템 레벨 : 노말 1720, 하드 1740", "level:하드": "입장 가능 아이템 레벨 : 노말 1720, 하드 1740",
+                      "gold:노말": "노말 | 1720 | 32,000 골드", "gold:하드": "하드 | 1740 | 41,500 골드", "gates": "1관문, 2관문, 3관문으로 구성"}},
+        {"id": 2, "notice_link": link, "notice_title": "1월 7일(수) 업데이트 내역 안내", "kind": "new", "raid_name": "잊힌 왕좌 나이트메어 원정 아주 긴 이름",
+         "status": "pending", "created_at": now.isoformat(),
+         "payload": {"name": "잊힌 왕좌 나이트메어 원정 아주 긴 이름", "short_name": "잊힌 왕좌", "icon": "⚔️", "category": "심연", "category_is_new": True,
+                     "gates": None, "total_slots": 8, "party_split": 4, "available_until": None,
+                     "difficulties": [{"difficulty": "노말", "min_level": 1750, "clear_gold": None}]},
+         "evidence": {"name": "심연 레이드 '잊힌 왕좌 나이트메어 원정 아주 긴 이름'이 추가됩니다.", "level:노말": "노말 난이도 입장 아이템 레벨 1750"}},
+        {"id": 3, "notice_link": link, "notice_title": "업데이트 내역 안내", "kind": "change", "raid_name": "종막",
+         "status": "pending", "created_at": now.isoformat(),
+         "payload": {"name": "종막", "gates": None, "total_slots": 8, "party_split": 4,
+                     "changes": [{"difficulty": "하드", "add": False, "min_level": 1730, "clear_gold": 52000, "current_level": 1730, "current_gold": 48000}]},
+         "evidence": {"gold:하드": "하드 | 1730 | 52,000 골드"}},
+        {"id": 4, "notice_link": link, "notice_title": "익스트림 레이드 운영 종료 안내", "kind": "end", "raid_name": "카멘 익스트림",
+         "status": "pending", "created_at": now.isoformat(),
+         "payload": {"name": "카멘 익스트림", "available_from": None, "available_until": "2026-12-10T06:00:00+09:00", "current_until": None},
+         "evidence": {"name": "익스트림 레이드 '카멘 익스트림' 운영이 종료됩니다.", "until": "운영 기간 : 12월 10일(수) 오전 6:00까지"}},
+    ]
+
+
+async def _f4_list(discord_id: str):
+    import os as _os
+    return j({"items": [] if _os.environ.get("STUB_F4_EMPTY") else _f4_drafts()})
+
+
+app.add_api_route("/api/internal/admin/raid-drafts", _f4_list, methods=["GET"])
+app.router.routes.insert(0, app.router.routes.pop())
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=int(__import__("os").environ.get("SHOT_BOT_PORT", "8765")), log_level="warning")
