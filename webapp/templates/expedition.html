@@ -28,6 +28,7 @@
 <div class="exp-listhead">
   <h2 class="exp-h">내 캐릭터</h2><span class="ui-chip">{{ characters|length }}</span>
   {% if character_groups|length == 1 and character_groups[0].last_sync %}<span class="exp-meta">마지막 동기화 <time title="{{ character_groups[0].last_sync_at|kst_time }}">{{ character_groups[0].last_sync }}</time></span>{% endif %}
+  {% if order_edit %}<button type="button" class="btn sm exp-order-open" data-order-open aria-controls="exp-order" aria-expanded="false">순서·골드 캐릭터 정하기</button>{% endif %}
   <form method="post" action="/expedition/sync" class="exp-sync" data-sync-form>
     <span class="exp-meta" data-sync-note role="status" aria-live="polite">아이템 레벨은 매일 04시에 자동으로 갱신됩니다.</span>
     <button type="submit" class="btn" data-busy-text="동기화 중">전체 동기화</button>
@@ -56,7 +57,7 @@
     {% for c in group.characters %}
     <li class="ui-card exp-char">
       <a class="exp-char-main" href="/characters/{{ c.character_name | urlencode }}">
-        <span class="exp-char-name trunc">{{ c.character_name }}</span>
+        <span class="exp-char-name-row"><span class="exp-char-name trunc">{{ c.character_name }}</span>{% if order_edit and order_edit.representative == c.character_name %}<span class="exp-order-tag">대표</span>{% endif %}{% if c.is_gold %}<span class="exp-order-tag is-gold">골드</span>{% endif %}</span>
         <span class="exp-meta">{{ c.character_class or "—" }} &middot; <span class="num">{% if c.item_level is not none %}{{ c.item_level | ilvl }}{% else %}—{% endif %}</span></span>
       </a>
       <dl class="exp-char-stats">
@@ -81,6 +82,35 @@
 {% endfor %}
 </div>
 <p class="raid-picker-noresult" id="expedition-search-noresult" hidden>검색 결과가 없습니다.</p>
+
+{% if order_edit %}
+<section class="ui-card exp-order" id="exp-order" hidden aria-labelledby="exp-order-title" data-gold-limit="{{ order_edit.gold_limit }}">
+  <div class="exp-order-head">
+    <h2 class="exp-h" id="exp-order-title">순서·골드 캐릭터 정하기</h2>
+    <p class="exp-meta" id="exp-order-help">끌어서 순서를 바꾸고, 골드 칸에 넣으면 골드 캐릭터가 됩니다. 휴대폰은 캐릭터를 누른 뒤 놓을 자리(다른 캐릭터나 칸 제목)를 누르세요. 키보드는 Enter로 집고 ↑↓로 옮긴 뒤 Enter로 놓습니다.</p>
+    <p class="exp-meta">맨 위 캐릭터가 대표 캐릭터(랭킹·사용자 목록)가 되고, 이 순서는 숙제표와 공대 참여 캐릭터 목록에도 그대로 쓰입니다. 골드 캐릭터를 하나도 정하지 않으면 이번 주 골드는 지금처럼 모든 캐릭터를 셉니다.</p>
+  </div>
+  <div class="exp-order-zone is-gold" data-zone="gold">
+    <div class="exp-order-zone-head"><span>골드 캐릭터</span><span class="num" data-gold-count>{{ order_edit.gold_count }}/{{ order_edit.gold_limit }}</span></div>
+    <ol class="exp-order-list" data-list="gold" aria-label="골드 캐릭터"></ol>
+    <p class="exp-order-empty" data-empty="gold">여기로 끌어 오면 골드 캐릭터가 됩니다(최대 {{ order_edit.gold_limit }}개).</p>
+  </div>
+  <div class="exp-order-zone" data-zone="rest">
+    <div class="exp-order-zone-head"><span>나머지</span><span class="exp-meta">골드 캐릭터가 없으면 맨 위가 대표</span></div>
+    <ol class="exp-order-list" data-list="rest" aria-label="나머지 캐릭터"></ol>
+    <p class="exp-order-empty" data-empty="rest">모든 캐릭터가 골드 칸에 있습니다.</p>
+  </div>
+  <p class="exp-order-msg" role="status" aria-live="polite" data-order-msg></p>
+  <form method="post" action="/expedition/order" class="exp-order-bar" data-order-form>
+    <input type="hidden" name="order" value="">
+    <input type="hidden" name="gold" value="">
+    <button type="button" class="btn ghost" data-order-close>닫기</button>
+    <button type="button" class="btn" data-order-reset>처음대로</button>
+    <button type="submit" class="btn pri" data-busy-text="저장 중">저장</button>
+  </form>
+  <script type="application/json" id="exp-order-data">{{ order_edit["items"] | tojson }}</script>
+</section>
+{% endif %}
 {% endif %}
 
 <section class="ui-card exp-card" aria-labelledby="exp-acc-title">
@@ -121,4 +151,5 @@
 </section>
 </div>
 <script src="/static/pages/exp.js?v={{ static_version }}"></script>
+{% if order_edit %}<script src="/static/pages/exp-order.js?v={{ static_version }}"></script>{% endif %}
 {% endblock %}

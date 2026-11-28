@@ -272,6 +272,9 @@ def build_gold(summary: dict) -> dict | None:
         "pct": round(earned / total * 100) if total else 0,
         "rows": rows,
         "remaining_raids": remaining_raids,
+        # 골드 캐릭터 지정 수(원정대 화면) — 0이면 모든 캐릭터를 센다. 봇이 안 주면 None(안내 줄 생략)
+        "designated": summary.get("gold_designated"),
+        "limit": summary.get("gold_limit") or 6,
     }
 
 

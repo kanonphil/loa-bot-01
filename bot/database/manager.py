@@ -909,7 +909,8 @@ async def get_characters_by_api_key_id(api_key_id: int) -> list[str]:
     """특정 계정(api_key_id)에 연결된 캐릭터 이름 목록."""
     async with _connect() as db:
         cur = await db.execute(
-            "SELECT character_name FROM user_characters WHERE api_key_id=? ORDER BY added_at",
+            "SELECT character_name FROM user_characters WHERE api_key_id=? "
+            "ORDER BY (sort_order IS NULL), sort_order, added_at",
             (api_key_id,),
         )
         rows = await cur.fetchall()
@@ -1004,7 +1005,8 @@ async def get_active_party_slots_for_character(discord_id: str, character_name: 
 async def get_user_characters(discord_id: str) -> list[str]:
     async with _connect() as db:
         cur = await db.execute(
-            "SELECT character_name FROM user_characters WHERE discord_id=? ORDER BY added_at",
+            "SELECT character_name FROM user_characters WHERE discord_id=? "
+            "ORDER BY (sort_order IS NULL), sort_order, added_at",
             (discord_id,),
         )
         rows = await cur.fetchall()
@@ -1208,7 +1210,8 @@ async def get_cached_characters(discord_id: str, max_age_hours: int = 6) -> list
         cur = await db.execute(
             "SELECT character_name, character_class, "
             "CASE WHEN cached_at >= datetime('now', ?) THEN item_level ELSE NULL END AS item_level "
-            "FROM user_characters WHERE discord_id=? ORDER BY added_at",
+            "FROM user_characters WHERE discord_id=? "
+            "ORDER BY (sort_order IS NULL), sort_order, added_at",
             (f"-{max_age_hours} hours", discord_id),
         )
         rows = await cur.fetchall()
@@ -1223,10 +1226,10 @@ async def get_cached_characters_with_account(discord_id: str, max_age_hours: int
         cur = await db.execute(
             "SELECT uc.character_name, uc.character_class, "
             "CASE WHEN uc.cached_at >= datetime('now', ?) THEN uc.item_level ELSE NULL END AS item_level, "
-            "uc.api_key_id, k.label AS account_label, uc.cached_at "
+            "uc.api_key_id, k.label AS account_label, uc.cached_at, uc.is_gold "
             "FROM user_characters uc "
             "LEFT JOIN user_api_keys k ON k.id = uc.api_key_id "
-            "WHERE uc.discord_id=? ORDER BY uc.added_at",
+            "WHERE uc.discord_id=? ORDER BY (uc.sort_order IS NULL), uc.sort_order, uc.added_at",
             (f"-{max_age_hours} hours", discord_id),
         )
         rows = await cur.fetchall()
@@ -2758,13 +2761,18 @@ async def get_reserved_slots(message_id: str) -> dict[int, str]:
     return {r[0]: r[1] for r in rows}
 
 
-# 대표 캐릭터 선택 우선순위(여러 쿼리가 공유) — ① 그 계정이 최초 등록한 API 키의
+# 대표 캐릭터 선택 우선순위(여러 쿼리가 공유) — ⓪ 원정대 화면에서 순서를 직접 저장했으면 맨 위
+# 캐릭터(schema_char_order — 저장한 적 없는 원정대는 배포 전과 같은 아래 규칙) → ① 그 계정이 최초 등록한 API 키의
 # 인증 캐릭터(user_api_keys.label과 이름이 일치) → ② 없으면 가장 먼저 추가된 캐릭터
 # → ③ 그것도 없으면 최근 참여 슬롯 캐릭터. added_at만으로 정렬하면 "원정대 전체
 # 자동 등록"이 여러 캐릭터를 같은 타임스탬프로 한꺼번에 넣어서 순서가 API 응답
 # 순서에 좌우되고, 인증에 쓴 캐릭터가 아닌 엉뚱한 캐릭터가 뽑히는 문제가 있었다.
 _REPRESENTATIVE_CHARACTER_SQL = (
     "COALESCE("
+    "  (SELECT uc.character_name FROM user_characters uc"
+    "   JOIN char_order_saved cos ON cos.discord_id=uc.discord_id"
+    "   WHERE uc.discord_id={alias}.discord_id"
+    "   ORDER BY (uc.sort_order IS NULL), uc.sort_order, uc.added_at LIMIT 1),"
     "  (SELECT uc.character_name FROM user_characters uc"
     "   JOIN user_api_keys uk ON uk.discord_id=uc.discord_id AND uk.label=uc.character_name"
     "   WHERE uc.discord_id={alias}.discord_id ORDER BY uk.id ASC LIMIT 1),"

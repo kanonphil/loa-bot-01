@@ -159,6 +159,38 @@ import stub_admin; stub_admin.register(app, globals())  # 관리 화면용 응�
 async def catch_all(rest: str, request: Request):
     return j({"success": True} if request.method == "POST" else {})
 
+# ── B: 원정대 순서 + 골드 캐릭터 (order_check.py) ──
+# catch_all보다 먼저 맞도록 맨 앞으로 옮긴다. SHOT_ORDER_MANY=1이면 캐릭터를 8개로 늘린다(6개 한도 확인용).
+if os.environ.get("SHOT_ORDER_MANY") == "1":
+    for _n, _c, _l in (("나이트메어도화가", "도화가", 1690.0), ("기상술사", "기상술사", 1680.0), ("블래스터", "블래스터", 1670.0),
+                       ("데빌헌터", "데빌헌터", 1660.0), ("작은별", "바드", 1640.0)):
+        CHARS.append({"character_name": _n, "character_class": _c, "item_level": _l, "account_label": "부계정", "cached_at": CHARS[0]["cached_at"]})
+_ORDER_STATE = {"saved": False, "gold": {CHARS[0]["character_name"]} if os.environ.get("SHOT_ORDER_MANY") == "1" else set()}
+
+
+@app.get("/api/internal/char-order")
+async def char_order(discord_id: str):
+    return j({"saved": _ORDER_STATE["saved"], "representative": CHARS[0]["character_name"], "gold_count": len(_ORDER_STATE["gold"]), "gold_limit": 6,
+              "characters": [{"character_name": c["character_name"], "is_gold": c["character_name"] in _ORDER_STATE["gold"]} for c in CHARS]})
+
+
+@app.put("/api/internal/char-order")
+async def char_order_save(request: Request):
+    body = await request.json()
+    _ORDER_STATE["saved"] = True
+    _ORDER_STATE["gold"] = set(body.get("gold") or [])
+    order = body.get("order") or []
+    CHARS.sort(key=lambda c: order.index(c["character_name"]) if c["character_name"] in order else 999)
+    for c in CHARS:
+        c["is_gold"] = c["character_name"] in _ORDER_STATE["gold"]
+    return j({"success": True})
+
+
+for _c in CHARS:
+    _c["is_gold"] = _c["character_name"] in _ORDER_STATE["gold"]
+for _ in range(2):
+    app.router.routes.insert(0, app.router.routes.pop())
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=int(__import__("os").environ.get("SHOT_BOT_PORT", "8765")), log_level="warning")

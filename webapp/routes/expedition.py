@@ -8,10 +8,10 @@ from fastapi import APIRouter, Depends, Form, Request
 from starlette.responses import JSONResponse
 
 from webapp.auth.dependencies import get_current_user
-from webapp.clients import bot_client
+from webapp.clients import bot_char_order, bot_client
 from webapp.flash import DEFAULT_FAILURE, redirect_result, redirect_with_toast, with_toast
 from webapp.templating import templates
-from webapp.utils import safe_local_path, time_ago
+from webapp.utils import ilvl, safe_local_path, time_ago
 
 router = APIRouter()
 
@@ -50,10 +50,11 @@ async def _combat_power_map(discord_id: str) -> dict[str, dict]:
 
 
 async def _page_context(discord_id: str) -> dict:
-    characters, accounts, cp_map = await asyncio.gather(
+    characters, accounts, cp_map, char_order = await asyncio.gather(
         bot_client.get_user_characters_grouped(discord_id),
         bot_client.list_accounts(discord_id),
         _combat_power_map(discord_id),
+        bot_char_order.get_char_order(discord_id),
     )
     for c in characters:
         cp = cp_map.get(c.get("character_name"))
@@ -78,7 +79,32 @@ async def _page_context(discord_id: str) -> dict:
         group["last_sync"] = time_ago(latest) if latest else ""
         group["last_sync_at"] = latest  # 올리면 한국 시간 전체(<time title>)
     # 캐릭터 카드 자체는 기존과 동일하게 평탄화된 목록으로도 노출 (기존 템플릿/테스트 호환)
-    return {"characters": characters, "character_groups": groups, "accounts": accounts}
+    return {"characters": characters, "character_groups": groups, "accounts": accounts,
+            "order_edit": order_edit_items(characters, char_order)}
+
+
+def order_edit_items(characters: list[dict], state: dict | None) -> dict | None:
+    """'순서·골드 캐릭터 정하기'의 처음 상태. 봇이 순서 정보를 못 주면 None(버튼을 숨긴다).
+    아직 순서를 저장한 적 없으면 지금 대표 캐릭터를 맨 위에 둔다 — 그대로 저장해도 대표가 안 바뀌게."""
+    if not state or not characters:
+        return None
+    gold = {c.get("character_name") for c in state.get("characters") or [] if c.get("is_gold")}
+    items = [
+        {"name": c["character_name"], "cls": c.get("character_class") or "", "ilvl": ilvl(c.get("item_level")),
+         "gold": c["character_name"] in gold}
+        for c in characters
+    ]
+    rep = state.get("representative")
+    if not state.get("saved") and rep:
+        items.sort(key=lambda i: i["name"] != rep)  # 안정 정렬 — 나머지 순서는 그대로
+    items.sort(key=lambda i: not i["gold"])  # 골드 캐릭터는 앞쪽에 모은다
+    return {
+        "items": items,
+        "saved": bool(state.get("saved")),
+        "representative": rep,
+        "gold_limit": int(state.get("gold_limit") or 6),
+        "gold_count": sum(1 for i in items if i["gold"]),
+    }
 
 
 @router.get("/expedition")
