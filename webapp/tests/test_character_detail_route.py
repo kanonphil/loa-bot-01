@@ -417,3 +417,40 @@ def test_party_member_card_shows_error_message(client):
 
     assert resp.status_code == 200
     assert "API 키가 만료되었습니다." in resp.text
+
+
+# ── 2부 개편 대비(F1) ────────────────────────────────────────────────
+
+def test_stale_sections_banner_and_new_equipment_tag(client):
+    import copy
+
+    detail = copy.deepcopy(DETAIL)
+    detail["stale_sections"] = ["gems", "cards"]
+    detail["stale_since"] = "2026-11-28 01:00:00"
+    detail["extra_equipment"] = list(detail.get("extra_equipment") or []) + [
+        {"type": "완갑", "name": "+20 완갑", "icon": None, "grade": "고대", "sections": [], "is_new": True, "item_level": 1730}
+    ]
+    with respx.mock:
+        log_in(client)
+        respx.get(ARMORY_URL).mock(return_value=httpx.Response(200, json=detail))
+        resp = client.get("/characters/발키리")
+    assert resp.status_code == 200
+    assert "armory-stale-banner" in resp.text
+    assert "보석 · 카드 정보는 2부 개편 내용을 반영하는 중입니다." in resp.text
+    assert "새 부위 · 1730" in resp.text
+
+
+def test_part2_mode_hides_removed_systems(client):
+    import copy
+
+    on = copy.deepcopy(DETAIL)
+    on["part2_mode"] = True
+    with respx.mock:
+        log_in(client)
+        respx.get(ARMORY_URL).mock(return_value=httpx.Response(200, json=on))
+        resp_on = client.get("/characters/발키리")
+        respx.get(ARMORY_URL).mock(return_value=httpx.Response(200, json=DETAIL))
+        resp_off = client.get("/characters/발키리")
+    assert "char-rune-badge" in resp_off.text and "char-rune-badge" not in resp_on.text
+    assert "char-engraving-stone" in resp_off.text and "char-engraving-stone" not in resp_on.text
+    assert "armory-stale-banner" not in resp_off.text

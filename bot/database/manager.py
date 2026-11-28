@@ -483,6 +483,11 @@ async def init_db() -> None:
         # on_message가 메시지마다 channel_id로 파티를 찾는다
         await db.execute("CREATE INDEX IF NOT EXISTS idx_parties_channel ON parties(channel_id)")
         await db.commit()
+        # 기능별 추가 테이블은 bot/database/schema_*.py에 따로 둔다(이 파일이 너무 커서,
+        # 여러 작업이 동시에 SCHEMA 문자열을 고치면 충돌이 잦았다). 이름순으로 적용.
+        from bot.database import extra_schemas
+        await extra_schemas.apply_all(db)
+        await db.commit()
     await seed_game_data()
     await _migrate_encrypt_api_keys()
     await _migrate_backfill_user_api_keys()

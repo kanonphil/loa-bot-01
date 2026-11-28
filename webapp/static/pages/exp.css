@@ -150,3 +150,23 @@
   .exp-grow { max-width: none; }
   .guide-page .guide-step { padding: var(--sp-4); }
 }
+
+/* 2부 개편 대비 — 파싱에 실패한 구역 안내와 처음 보는 장비 부위 표시 */
+.armory-stale-banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.equip-new-tag {
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}

@@ -336,15 +336,42 @@ def _group_bracelet_option_lines(raw_lines: list[str]) -> list[dict]:
     return options
 
 
+# 일부러 화면에서 빼는 장비(전투와 무관). 2부에서 아예 없어진다.
+_IGNORED_EQUIP_TYPES = {"나침반", "부적", "문장"}
+_ITEM_LEVEL_RE = re.compile(r"아이템 레벨\s*(\d{3,4})")
+
+
+def _known_equip_types() -> set[str]:
+    return _ACCESSORY_TYPES | _WEAPON_ARMOR_TYPES | set(_EXTRA_EQUIP_ORDER) | _IGNORED_EQUIP_TYPES
+
+
+def unknown_equipment_types(equipment: list[dict] | None) -> list[str]:
+    """처음 보는 장비 부위 이름 목록(2부의 완갑·성물·인장처럼). 화면은 '기타 장비'로 보여주고,
+    변경 감지(F3-c)는 이 목록을 그대로 기록한다."""
+    known = _known_equip_types()
+    seen: list[str] = []
+    for item in equipment or []:
+        t = item.get("Type") if isinstance(item, dict) else None
+        if t and t not in known and t not in seen:
+            seen.append(t)
+    return seen
+
+
 def parse_extra_equipment(equipment: list[dict] | None) -> list[dict]:
-    """무기/방어구/장신구 외 장착 아이템 중 팔찌/어빌리티 스톤/보주만 정리한다.
+    """무기/방어구/장신구 외 장착 아이템 중 팔찌/어빌리티 스톤/보주를 정리한다.
     아이템 종류마다 Tooltip 구조가 달라서, ItemPartBox 섹션 중 제목에 효과/각인/보너스가
     들어간 것들을 (제목, 줄 목록) 그대로 수집하는 방어적 방식을 쓴다.
-    팔찌 전투특성 줄에는 상/중/하 밴딩(tier)을 함께 붙인다(options)."""
+    팔찌 전투특성 줄에는 상/중/하 밴딩(tier)을 함께 붙인다(options).
+    처음 보는 부위(2부 신규 장비 등)도 버리지 않고 is_new=True로 같은 모양으로 넣는다 —
+    템플릿은 팔찌/스톤이 아닌 기타 장비 칸에 그대로 그린다."""
     result = []
+    known = _known_equip_types()
     for item in equipment or []:
+        if not isinstance(item, dict):
+            continue
         item_type = item.get("Type")
-        if item_type not in _EXTRA_EQUIP_ORDER:
+        is_new = bool(item_type) and item_type not in known
+        if item_type not in _EXTRA_EQUIP_ORDER and not is_new:
             continue
         tooltip = parse_tooltip_json(item.get("Tooltip"))
         sections = []
@@ -369,17 +396,22 @@ def parse_extra_equipment(equipment: list[dict] | None) -> list[dict]:
                 options = [{"text": line, "tier": None} for line in lines]
             sections.append({"header": header, "lines": lines, "options": options})
         quality = find_quality(tooltip)
-        result.append(
-            {
-                "type": item_type,
-                "name": strip_html(item.get("Name")),
-                "icon": item.get("Icon"),
-                "grade": item.get("Grade"),
-                "quality": quality,
-                "quality_tier": quality_tier(quality) if quality is not None else None,
-                "sections": sections,
-            }
-        )
+        entry = {
+            "type": item_type,
+            "name": strip_html(item.get("Name")),
+            "icon": item.get("Icon"),
+            "grade": item.get("Grade"),
+            "quality": quality,
+            "quality_tier": quality_tier(quality) if quality is not None else None,
+            "sections": sections,
+        }
+        if is_new:
+            entry["is_new"] = True
+            # 원본 문자열은 \uXXXX로 이스케이프돼 올 수 있어, 한 번 풀어서 다시 글자로 만든 뒤 찾는다.
+            flat = json.dumps(tooltip, ensure_ascii=False) if tooltip else (item.get("Tooltip") or "")
+            m = _ITEM_LEVEL_RE.search(strip_html(flat))
+            entry["item_level"] = int(m.group(1)) if m else None
+        result.append(entry)
     order = {t: i for i, t in enumerate(_EXTRA_EQUIP_ORDER)}
     result.sort(key=lambda x: order.get(x["type"], len(order)))
     return result
@@ -782,16 +814,57 @@ def _format_combat_power(raw) -> str | None:
     return f"{cp:,.2f}" if cp is not None else None
 
 
+# 구역 이름 → 그 구역이 채우는 detail 키. 한 구역 파싱이 실패하면 이 키들만 이전 캐시 값으로
+# 되돌린다(bot/services/armory.py). 2부 개편처럼 응답 모양이 바뀌어도 나머지 구역은 새로 보인다.
+ARMORY_SECTIONS: dict[str, tuple[str, ...]] = {
+    "equipment": ("equipment",),
+    "accessories": ("accessories",),
+    "extra_equipment": ("extra_equipment",),
+    "engravings": ("engravings",),
+    "gems": ("gems", "gem_summary"),
+    "skills": ("skills",),
+    "ark_passive": ("ark_passive",),
+    "ark_grid": ("ark_grid",),
+    "profile_stats": ("profile_stats", "stat_effects"),
+    "cards": ("cards",),
+    "aggregate_effects": ("aggregate_effects",),
+}
+
+_SECTION_DEFAULTS = {
+    "equipment": list, "accessories": list, "extra_equipment": list, "engravings": list,
+    "gems": list, "gem_summary": dict, "skills": list, "ark_passive": dict, "ark_grid": dict,
+    "profile_stats": dict, "stat_effects": list, "cards": dict, "aggregate_effects": list,
+}
+
+
 def parse_armory_detail(raw: dict) -> dict:
     """아머리 원본 응답(profiles+equipment+combat-skills+engravings+cards+arkpassive+gems+arkgrid
-    필터) 전체를 정리."""
+    필터) 전체를 정리.
+
+    구역(ARMORY_SECTIONS)마다 따로 감싸서, 한 구역이 예외를 내도 나머지는 정상 값으로 채운다.
+    실패한 구역 이름은 failed_sections에 담기고 그 키는 빈 기본값이 된다 — 이전 캐시로
+    되돌리는 건 호출하는 쪽(services/armory.py) 몫이다."""
+    if not isinstance(raw, dict):
+        raise TypeError("armory response is not an object")
+    failed: dict[str, str] = {}
+
+    def safe(section: str, fn, *args):
+        try:
+            return fn(*args)
+        except Exception as e:  # 응답 모양이 바뀌었을 때 구역 하나만 포기한다
+            failed[section] = f"{type(e).__name__}: {e}"[:200]
+            return None
+
     profile = raw.get("ArmoryProfile") or {}
+    if not isinstance(profile, dict):
+        profile = {}
     stats = profile.get("Stats")
-    equipment = parse_weapon_armor(raw.get("ArmoryEquipment"))
-    accessories = parse_accessories(raw.get("ArmoryEquipment"))
-    extra_equipment = parse_extra_equipment(raw.get("ArmoryEquipment"))
-    engravings = parse_engravings(raw.get("ArmoryEngraving"))
-    gems = parse_gems(raw.get("ArmoryGem"))
+    raw_equipment = raw.get("ArmoryEquipment")
+    equipment = safe("equipment", parse_weapon_armor, raw_equipment) or []
+    accessories = safe("accessories", parse_accessories, raw_equipment) or []
+    extra_equipment = safe("extra_equipment", parse_extra_equipment, raw_equipment) or []
+    engravings = safe("engravings", parse_engravings, raw.get("ArmoryEngraving")) or []
+    gems = safe("gems", parse_gems, raw.get("ArmoryGem")) or []
 
     # 어빌리티 스톤 카드에 "어떤 각인이 세공 몇 레벨로 달려있는지" 표시 —
     # 스톤 자체 Tooltip 대신, 이미 파싱된 각인 목록의 AbilityStoneLevel을 재사용한다.
@@ -805,7 +878,7 @@ def parse_armory_detail(raw: dict) -> dict:
             extra["stone_engravings"] = stone_engravings
 
     # 보석이 적용된 스킬에 레벨/분류 배지를 달아주기 위한 스킬명 → 보석 매핑
-    skills = parse_skills(raw.get("ArmorySkills"))
+    skills = safe("skills", parse_skills, raw.get("ArmorySkills")) or []
     gems_by_skill: dict[str, list[dict]] = {}
     for gem in gems:
         if gem.get("skill_name"):
@@ -813,10 +886,23 @@ def parse_armory_detail(raw: dict) -> dict:
     for skill in skills:
         skill["gems"] = [
             {"level": g.get("level"), "kind": g.get("kind"), "name": g.get("name")}
-            for g in gems_by_skill.get(skill["name"], [])
+            for g in gems_by_skill.get(skill.get("name"), [])
         ]
 
-    return {
+    detail = _assemble_detail(
+        raw, profile, stats, equipment, accessories, extra_equipment, engravings, gems, skills, safe
+    )
+    detail["unknown_equipment_types"] = safe("extra_equipment", unknown_equipment_types, raw_equipment) or []
+    detail["failed_sections"] = sorted(failed)
+    detail["failed_reasons"] = failed
+    return detail
+
+
+def _assemble_detail(raw, profile, stats, equipment, accessories, extra_equipment, engravings, gems, skills, safe) -> dict:
+    gem_summary = safe("gems", summarize_gems, gems)
+    profile_stats = safe("profile_stats", parse_profile_stats, stats)
+    stat_effects = safe("profile_stats", parse_stat_effects, stats)
+    detail = {
         "character_name": profile.get("CharacterName"),
         "character_class": profile.get("CharacterClassName"),
         "item_level": profile.get("ItemAvgLevel"),
@@ -832,19 +918,24 @@ def parse_armory_detail(raw: dict) -> dict:
         "server_name": profile.get("ServerName"),
         "using_skill_point": profile.get("UsingSkillPoint"),
         "total_skill_point": profile.get("TotalSkillPoint"),
-        "profile_stats": parse_profile_stats(stats),
+        "profile_stats": profile_stats,
         "skills": skills,
-        "ark_passive": parse_ark_passive(raw.get("ArkPassive")),
+        "ark_passive": safe("ark_passive", parse_ark_passive, raw.get("ArkPassive")),
         "equipment": equipment,
         "accessories": accessories,
         "extra_equipment": extra_equipment,
         "gems": gems,
-        "gem_summary": summarize_gems(gems),
-        "ark_grid": parse_ark_grid(raw.get("ArkGrid")),
-        "stat_effects": parse_stat_effects(stats),
+        "gem_summary": gem_summary,
+        "ark_grid": safe("ark_grid", parse_ark_grid, raw.get("ArkGrid")),
+        "stat_effects": stat_effects,
         "engravings": engravings,
-        "cards": parse_cards(raw.get("ArmoryCard")),
-        "aggregate_effects": parse_aggregate_effects(
-            stats, engravings, equipment, accessories, extra_equipment
+        "cards": safe("cards", parse_cards, raw.get("ArmoryCard")),
+        "aggregate_effects": safe(
+            "aggregate_effects", parse_aggregate_effects,
+            stats, engravings, equipment, accessories, extra_equipment,
         ),
     }
+    for key, default in _SECTION_DEFAULTS.items():
+        if detail.get(key) is None:
+            detail[key] = default()
+    return detail

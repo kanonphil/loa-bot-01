@@ -43,8 +43,9 @@
     <div class="equip-name-line">
       <span class="equip-type-tag">{{ x.type }}</span>
       <span class="equip-icon-name char-grade-text-{{ x.grade }}">{{ x.name }}</span>
+      {% if x.is_new %}<span class="equip-new-tag">새 부위{% if x.item_level %} · {{ x.item_level }}{% endif %}</span>{% endif %}
     </div>
-    {% if x.stone_engravings %}
+    {% if x.stone_engravings and not part2 %}
     {# 어빌리티 스톤 — 어떤 각인이 세공 몇 레벨로 달려있는지 #}
     <div class="acc-effect-lines">
       {% for e in x.stone_engravings %}
@@ -76,6 +77,14 @@
   <p class="party-empty-desc">{{ detail.error }}</p>
 </div>
 {% else %}
+{% set part2 = detail.part2_mode %}
+{% if detail.stale_sections %}
+{% set section_names = {"equipment": "무기·방어구", "accessories": "장신구", "extra_equipment": "팔찌·기타 장비", "engravings": "각인", "gems": "보석", "skills": "스킬", "ark_passive": "아크 패시브", "ark_grid": "아크 그리드", "profile_stats": "전투 특성", "cards": "카드", "aggregate_effects": "효과 영수증"} %}
+<div class="armory-stale-banner" role="status">
+  {% for s in detail.stale_sections %}{{ section_names.get(s, s) }}{% if not loop.last %} · {% endif %}{% endfor %} 정보는 2부 개편 내용을 반영하는 중입니다.
+  {% if detail.stale_since %}{{ detail.stale_since|kst_time }}에 마지막으로 정상 확인된 정보를 보여드립니다.{% else %}아직 정상 확인된 정보가 없어 비워 두었습니다.{% endif %}
+</div>
+{% endif %}
 <div class="armory">
   <aside class="armory-sidebar">
     {% if detail.character_image %}
@@ -170,7 +179,7 @@
             {% endfor %}
 
             {% for x in detail.extra_equipment or [] %}
-            {% if x.type in ("팔찌", "어빌리티 스톤") %}{{ extra_equip_card(x) }}{% endif %}
+            {% if x.type == "팔찌" or (x.type == "어빌리티 스톤" and not part2) %}{{ extra_equip_card(x) }}{% endif %}
             {% endfor %}
           </div>
         </div>
@@ -304,7 +313,7 @@
               <div class="char-engraving-row" data-tip="{{ eng.description }}">
                 <span class="char-engraving-name char-grade-text-{{ eng.grade }}">{{ eng.name }}</span>
                 <span class="char-engraving-meta">
-                  {% if eng.ability_stone_level %}<span class="char-engraving-stone" data-tip="어빌리티 스톤 세공 레벨"><i class="stone-gem"></i>Lv.{{ eng.ability_stone_level }}</span>{% endif %}
+                  {% if eng.ability_stone_level and not part2 %}<span class="char-engraving-stone" data-tip="어빌리티 스톤 세공 레벨"><i class="stone-gem"></i>Lv.{{ eng.ability_stone_level }}</span>{% endif %}
                   <span class="char-engraving-level">Lv.{{ eng.level }}</span>
                 </span>
               </div>
@@ -391,7 +400,7 @@
           <div class="skill-row-main">
             <div class="skill-row-title">
               <span class="char-skill-name">{{ s.name }}</span>
-              {% if s.rune %}
+              {% if s.rune and not part2 %}
               <span class="char-rune-badge char-grade-text-{{ s.rune.grade }}" data-tip="{{ s.rune.effect or '' }}">{{ s.rune.name }}</span>
               {% endif %}
               {% for g in s.gems or [] %}
