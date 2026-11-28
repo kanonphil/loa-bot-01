@@ -1,4 +1,5 @@
-const KOREAN_LOCALE = {
+// var — party-live가 부분 갱신하며 이 파일을 다시 실행해도 "already declared" 오류가 나지 않게.
+var KOREAN_LOCALE = {
   weekdays: {
     shorthand: ["일", "월", "화", "수", "목", "금", "토"],
     longhand: ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"],
