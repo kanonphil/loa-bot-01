@@ -1,0 +1,45 @@
+/* 캘린더에서 일정 옮기기(calendar-move.js) — 내가 파티장인 공대만 굵은 강조 테두리 + 끌기 커서 */
+.cmove-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: -8px 0 12px;
+  font-size: var(--fs-meta); color: var(--text-muted);
+}
+.cmove-bar-text { flex: 1 1 260px; min-width: 0; }
+.cmove-status { flex-basis: 100%; min-height: 0; color: var(--accent); font-weight: 600; }
+.cmove-status:empty { display: none; }
+.cmove-mode-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+.calendar-party.cmove-party {
+  border: 1.5px solid var(--accent);
+  cursor: grab;
+}
+.calendar-party.cmove-party.is-dragging { opacity: 0.5; cursor: grabbing; }
+.calendar-party.cmove-party.is-picked { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+
+/* 옮기는 중: 놓을 수 있는 칸 표시 */
+.cmove-grid.cmove-dragging .calendar-cell[data-date],
+.cmove-grid.cmove-has-pick .calendar-cell[data-date] { cursor: copy; }
+.cmove-grid .calendar-cell.cmove-over,
+.cmove-grid.cmove-has-pick .calendar-cell[data-date]:hover,
+.cmove-grid.cmove-has-pick .calendar-cell[data-date]:focus-visible {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  outline: none;
+}
+/* 눌러서 옮기기 모드: 옮길 수 없는 공대는 흐리게 */
+.cmove-grid.cmove-on .calendar-party:not(.cmove-party) { opacity: 0.45; }
+
+.cmove-sheet .cmove-sheet-line { color: var(--text); }
+.cmove-sheet-new { color: var(--accent); }
+.cmove-sheet-row { display: flex; align-items: center; gap: 10px; }
+.cmove-sheet-label { flex: 0 0 auto; font-size: var(--fs-meta); font-weight: 600; color: var(--text-muted); }
+.cmove-sheet-time { width: 140px; flex: 0 0 auto; }
+.dlg p.cmove-sheet-warn {
+  padding: 8px 10px; border-radius: var(--r-md);
+  background: var(--warn-soft); border: 1px solid var(--warn); color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .cmove-bar { margin-top: 0; }
+  .calendar-party.cmove-party { padding: 6px 8px; }
+}

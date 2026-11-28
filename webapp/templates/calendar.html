@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block head %}<link rel="stylesheet" href="/static/pages/party.css?v={{ static_version }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/pages/party.css?v={{ static_version }}">
+<link rel="stylesheet" href="/static/pages/calendar-move.css?v={{ static_version }}">{% endblock %}
 {% block crumb %}달력{% endblock %}
 {% block page_top %}{% include "_party_top.html" %}{% endblock %}
 {% block content %}
@@ -10,7 +11,13 @@
   <span class="calendar-party-name"><span class="marquee-inner">{{ p.raid_name }} {{ p.difficulty }}</span></span>
   <span class="calendar-party-badge">{{ p.status_label }}</span>
 {% endset %}
-{% if p.is_active %}
+{% if p.is_active and p.movable %}
+{# 내가 파티장인 공대 — 다른 날로 끌어 옮길 수 있다(calendar-move.js). 누르면 평소처럼 공대 상세로 간다. #}
+<a class="calendar-party status-{{ p.status_class or p.status }} cmove-party" href="/parties/{{ p.message_id }}" draggable="true"
+   data-move-id="{{ p.message_id }}" data-move-date="{{ (p.scheduled_datetime or '')[:10] }}" data-move-time="{{ p.time_label }}"
+   data-move-members="{{ p.member_count }}" data-move-title="{{ p.raid_name }} {{ p.difficulty }}"
+   data-tip="{{ p.raid_name }} {{ p.difficulty }} · {{ p.proficiency }} · {{ p.scheduled_time }} · 내가 파티장 · 끌어서 옮기기">{{ inner }}</a>
+{% elif p.is_active %}
 <a class="calendar-party status-{{ p.status_class or p.status }}" href="/parties/{{ p.message_id }}" data-tip="{{ p.raid_name }} {{ p.difficulty }} · {{ p.proficiency }} · {{ p.scheduled_time }}">{{ inner }}</a>
 {% else %}
 <div class="calendar-party status-{{ p.status_class or p.status }}" data-tip="{{ p.raid_name }} {{ p.difficulty }} · {{ p.proficiency }} · {{ p.scheduled_time }}">{{ inner }}</div>
@@ -38,7 +45,14 @@
     </div>
   </div>
 
-  <div class="calendar-grid">
+  {% if movable_count %}
+  <div class="cmove-bar" id="cmove-bar">
+    <span class="cmove-bar-text">테두리가 굵은 공대 {{ movable_count }}개는 내가 파티장입니다. 다른 날로 끌어 놓거나, "눌러서 옮기기"를 켜고 공대와 날짜를 차례로 누르면 일정을 옮깁니다.</span>
+    <button type="button" class="btn sm cmove-mode-btn" id="cmove-mode" aria-pressed="false" hidden>눌러서 옮기기</button>
+    <span class="cmove-status" id="cmove-status" role="status" aria-live="polite"></span>
+  </div>
+  {% endif %}
+  <div class="calendar-grid{% if movable_count %} cmove-grid{% endif %}">
     <div class="calendar-weekdays">
       {% for wd in weekday_labels %}
       <span class="calendar-weekday{% if wd.css_class %} {{ wd.css_class }}{% endif %}">{{ wd.label }}</span>
@@ -48,7 +62,7 @@
     {% if view == "week" %}
     <div class="calendar-week calendar-week-single">
       {% for d in week_days %}
-      <div class="calendar-cell{% if d.is_today %} today{% endif %}{% if not d.parties %} is-empty-day{% endif %}">
+      <div class="calendar-cell{% if d.is_today %} today{% endif %}{% if not d.parties %} is-empty-day{% endif %}" data-date="{{ d.date }}" data-label="{{ d.month }}월 {{ d.day }}일 ({{ weekday_labels[loop.index0].label }})">
         <span class="calendar-day-number" data-wd="{{ weekday_labels[loop.index0].label }}">{% if d.show_month %}{{ d.month }}/{{ d.day }}{% else %}{{ d.day }}{% endif %}</span>
         <div class="calendar-party-list">{{ render_parties(d.parties) }}</div>
       </div>
@@ -62,7 +76,7 @@
       <div class="calendar-cell empty"></div>
       {% else %}
       {% set day_parties = parties_by_day.get(day, []) %}
-      <div class="calendar-cell{% if day == today_day %} today{% endif %}{% if not day_parties %} is-empty-day{% endif %}">
+      <div class="calendar-cell{% if day == today_day %} today{% endif %}{% if not day_parties %} is-empty-day{% endif %}" data-date="{{ '%04d-%02d-%02d' | format(year, month, day) }}" data-label="{{ month }}월 {{ day }}일 ({{ weekday_labels[loop.index0].label }})">
         <span class="calendar-day-number" data-wd="{{ weekday_labels[loop.index0].label }}">{{ day }}</span>
         <div class="calendar-party-list">{{ render_parties(day_parties) }}</div>
       </div>
@@ -74,4 +88,5 @@
   </div>
 </div>
 <script src="/static/calendar-marquee.js?v={{ static_version }}"></script>
+{% if movable_count %}<script src="/static/pages/calendar-move.js?v={{ static_version }}"></script>{% endif %}
 {% endblock %}
