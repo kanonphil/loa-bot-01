@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "_ui.html" as ui %}
-{% block head %}<link rel="stylesheet" href="/static/flatpickr.min.css"><link rel="stylesheet" href="/static/pages/party.css?v={{ static_version }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/flatpickr.min.css"><link rel="stylesheet" href="/static/pages/party.css?v={{ static_version }}"><link rel="stylesheet" href="/static/pages/party-arrange.css?v={{ static_version }}">{% endblock %}
 {% block crumb %}{% if party %}{{ party.raid_name }} {{ party.difficulty }}{% else %}공대{% endif %}{% endblock %}
 {% block page_top %}
 <div class="pt-crumb">
@@ -63,6 +63,7 @@
       <button type="submit" class="btn ok" data-busy-text="처리 중">클리어</button>
     </form>
     <button type="button" class="btn" data-pop-open="reschedule-pop" aria-haspopup="dialog" aria-expanded="false" aria-controls="reschedule-pop">일정 변경</button>
+    <button type="button" class="btn" data-pa-open aria-expanded="false" aria-controls="pa-panel">자리 배치</button>
     {% if viewing_as_admin %}<span class="pt-meta">관리자 권한으로 보는 중</span>{% endif %}
     {% endif %}
     {% if joined %}
@@ -139,7 +140,7 @@
           </div>
           {% for s in g.slots %}
           {% if s.filled %}
-          <div class="pt-slot filled{% if s.discord_id == user.discord_id %} is-me{% endif %}" data-discord-id="{{ s.discord_id }}" data-character-name="{{ s.character_name }}">
+          <div class="pt-slot filled{% if s.discord_id == user.discord_id %} is-me{% endif %}" data-discord-id="{{ s.discord_id }}" data-character-name="{{ s.character_name }}" data-slot="{{ s.slot_number }}" data-class="{{ s.character_class }}" data-role="{{ s.role }}"{% if s.discord_id == party.leader_id %} data-leader{% endif %}{% if s.is_guest %} data-guest{% endif %}>
             <span class="pt-n">{{ s.local_number }}</span>
             <b>{{ s.character_name }}</b>
             {% if s.discord_id == party.leader_id %}{{ ui.chip("파티장") }}{% endif %}
@@ -166,7 +167,7 @@
             {% endif %}
           </div>
           {% else %}
-          <div class="pt-slot is-empty"{% if not is_leader and not joined and multi_group and not ended and g.free %} data-pick-group="{{ g.group_number }}" tabindex="0" role="button" aria-label="{{ g.group_number }}파티 빈 자리 선택"{% endif %}>
+          <div class="pt-slot is-empty" data-slot="{{ s.slot_number }}"{% if not is_leader and not joined and multi_group and not ended and g.free %} data-pick-group="{{ g.group_number }}" tabindex="0" role="button" aria-label="{{ g.group_number }}파티 빈 자리 선택"{% endif %}>
             <span class="pt-n">{{ s.local_number }}</span>빈 자리
             {% if is_leader and s.slot_number in invitable_slots %}
             <button type="button" class="btn sm pt-sp" data-invite-slot="{{ s.slot_number }}" data-invite-label="{% if multi_group %}{{ g.group_number }}파티 {% endif %}{{ s.local_number }}번" aria-haspopup="dialog" aria-expanded="false" aria-controls="invite-pop">초대</button>
@@ -179,6 +180,30 @@
       </div>
 
       {% if is_leader %}
+      {# 자리 배치 모드 — party-arrange.js가 위 자리표(data-slot)와 아래 JSON으로 그린다 #}
+      <form class="pa" id="pa-panel" data-pa data-party="{{ mid }}" hidden aria-label="자리 배치">
+        <div class="pa-top">
+          <span class="pa-chip">자리 배치 중</span>
+          <span class="pt-meta pa-help">카드를 다른 자리로 끌어 놓거나, 두 칸을 차례로 눌러 바꿉니다. 여러 번 옮긴 뒤 한 번에 저장합니다.</span>
+        </div>
+        <div class="pa-body">
+          <div class="pa-board" id="pa-board"></div>
+          <aside class="pa-pool" aria-labelledby="pa-pool-h">
+            <h3 class="pa-pool-h" id="pa-pool-h">초대할 수 있는 길드원</h3>
+            <span class="pt-meta pa-pool-help">빈자리로 끌어 놓거나, 누른 뒤 빈자리를 누르면 그 자리로 초대 DM이 갑니다.</span>
+            <div class="pa-pool-list" id="pa-pool-list"></div>
+          </aside>
+        </div>
+        <div class="pa-bar">
+          <div class="pa-status"><span id="pa-status" role="status">바뀐 자리 없음</span></div>
+          <div class="pa-btns">
+            <button type="button" class="btn" data-pa-close>닫기</button>
+            <button type="button" class="btn" data-pa-reset disabled>처음대로</button>
+            <button type="button" class="btn pri" data-pa-save disabled>배치 저장</button>
+          </div>
+        </div>
+      </form>
+      <script type="application/json" id="pa-data">{{ {"users": invitable_users, "invitable_slots": invitable_slots} | tojson }}</script>
       <details class="pt-set" id="party-settings">
         <summary>공대 설정 <span class="pt-meta">난이도 · 메모 · 게스트 초대 · 공대 취소</span></summary>
         <div class="pt-set-body">
@@ -305,6 +330,7 @@
   <div class="party-member-popover" id="party-member-popover"></div>
   <script src="/static/party-member-card.js?v={{ static_version }}"></script>
   <script src="/static/pages/party.js?v={{ static_version }}"></script>
+  {% if is_leader %}<script src="/static/pages/party-arrange.js?v={{ static_version }}"></script>{% endif %}
 </div>
 {% endif %}
 {% endblock %}

@@ -159,6 +159,39 @@ import stub_admin; stub_admin.register(app, globals())  # 관리 화면용 응�
 async def catch_all(rest: str, request: Request):
     return j({"success": True} if request.method == "POST" else {})
 
+
+# ── 공대 자리 배치(A) — 저장하면 스텁 공대 자리도 실제로 바뀌게(화면 새로 받기 확인용). catch_all보다 앞에 끼운다. ──
+PA_CALLS = {"arrange": [], "invite": []}
+
+
+async def _pa_arrange(mid: str, request: Request):
+    body = await request.json()
+    PA_CALLS["arrange"].append(body)
+    p = next((x for x in PARTIES if x["message_id"] == mid), None)
+    if not p:
+        return j({"success": False, "reason": "파티를 찾을 수 없습니다."})
+    by_id = {s["discord_id"]: s for s in p["slots"]}
+    if {v for v in body["slots"].values() if v} != set(by_id):
+        return j({"success": False, "reason": "공대 인원이 바뀌었습니다. 새로 불러온 뒤 다시 배치해 주세요."})
+    p["slots"] = sorted(({**by_id[v], "slot_number": int(k)} for k, v in body["slots"].items() if v), key=lambda s: s["slot_number"])
+    return j({"success": True, "reason": None, "changed": 1})
+
+
+async def _pa_invite(mid: str, request: Request):
+    PA_CALLS["invite"].append(await request.json())
+    return j({"success": True, "reason": None})
+
+
+async def _pa_calls():
+    return j(PA_CALLS)
+
+
+for _path, _fn, _methods in (("/api/internal/parties/{mid}/arrange", _pa_arrange, ["POST"]),
+                             ("/api/internal/parties/{mid}/invite", _pa_invite, ["POST"]),
+                             ("/api/internal/_pa_calls", _pa_calls, ["GET"])):
+    app.add_api_route(_path, _fn, methods=_methods)
+    app.router.routes.insert(0, app.router.routes.pop())  # catch_all보다 먼저 맞게
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="127.0.0.1", port=int(__import__("os").environ.get("SHOT_BOT_PORT", "8765")), log_level="warning")

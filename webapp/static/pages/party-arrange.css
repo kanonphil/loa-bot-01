@@ -1,0 +1,68 @@
+/* 공대 상세 "자리 배치" 모드(party-arrange.js) — 파티장·관리자 모드에게만 실린다.
+   왼쪽: 파티별 4칸 자리판 · 오른쪽: 초대할 수 있는 길드원 · 아래: 바뀐 칸 수와 저장 버튼. 값은 전부 공용 토큰. */
+.pa { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--accent-dim); border-radius: var(--r-lg); background: var(--panel); min-width: 0; }
+.pa[hidden] { display: none; }
+.pa.is-busy { cursor: progress; }
+.pa-top { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; min-width: 0; }
+.pa-chip { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-meta); font-weight: 650; }
+.pa-help { min-width: 0; }
+
+.pa-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: var(--sp-4); align-items: start; min-width: 0; }
+.pa-board { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.pa-party { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pa-party-h { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-meta); color: var(--text-muted); }
+.pa-party-h b { color: var(--text); font-size: var(--fs-body); font-weight: 650; }
+.pa-warn { color: var(--warn); font-weight: 600; }
+.pa-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+
+.pa-slot { display: flex; min-height: 64px; min-width: 0; border: 1.5px dashed var(--border); border-radius: var(--r-md); }
+.pa-slot.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.pa-slot.is-reserved { border-style: dotted; }
+.pa-card { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; border: 1px solid var(--border); border-radius: calc(var(--r-md) - 1px); background: var(--sunken); color: var(--text); font: inherit; text-align: left; cursor: grab; user-select: none; touch-action: manipulation; }
+.pa-card:focus-visible, .pa-empty:focus-visible, .pa-user:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pa-card.is-moved { border-color: var(--accent); }
+.pa-card.is-picked { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.pa-card.is-dragging, .pa-user.is-dragging { opacity: 0.4; }
+.pa-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); font-weight: 600; }
+.pa-cl { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; min-width: 0; font-size: var(--fs-meta); color: var(--text-muted); }
+.pa-cls { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pa-role, .pa-tag { flex: none; padding: 0 6px; border-radius: 999px; background: var(--hover); color: var(--text-muted); font-size: 11px; line-height: 18px; }
+.pa-role { background: var(--danger-soft); color: var(--danger); }
+.pa-role.is-sup { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pa-empty { flex: 1; display: grid; place-items: center; min-width: 0; padding: 0 6px; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-meta); cursor: pointer; }
+span.pa-empty { cursor: default; }
+/* 길드원을 고른 상태: 초대할 수 있는 빈자리를 강조 */
+.pa.is-picking-user .pa-slot:not(.is-reserved):has(> button.pa-empty) { border-color: var(--accent); border-style: dashed; background: var(--accent-soft); }
+.pa.is-picking-user .pa-slot:not(.is-reserved) > button.pa-empty { color: var(--accent); }
+
+.pa-pool { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-left: var(--sp-4); border-left: 1px solid var(--border-soft); }
+.pa-pool-h { margin: 0; font-size: var(--fs-body); font-weight: 650; }
+.pa-pool-list { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; min-width: 0; }
+.pa-user { min-height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--sunken); color: var(--text); font: inherit; font-size: var(--fs-body); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab; touch-action: manipulation; flex: none; }
+.pa-user[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+@media (hover: hover) {
+  .pa-card:hover, .pa-user:hover { border-color: var(--line-in-hover); }
+  .pa-empty:hover { color: var(--text); }
+}
+
+.pa-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding-top: var(--sp-3); border-top: 1px solid var(--border-soft); }
+.pa-status { font-size: var(--fs-body); }
+.pa-btns { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+[data-pa-open].is-on { border-color: var(--accent); color: var(--accent); }
+
+@media (max-width: 900px) {
+  .pa-body { grid-template-columns: minmax(0, 1fr); }
+  /* 좁은 화면: 길드원을 먼저 누르고 아래 빈자리를 누르도록 목록을 자리판 위로 */
+  .pa-pool { order: -1; padding-left: 0; padding-bottom: var(--sp-3); border-left: 0; border-bottom: 1px solid var(--border-soft); }
+  .pa-pool-list { flex-direction: row; flex-wrap: wrap; max-height: none; }
+  .pa-user { max-width: 100%; }
+}
+@media (max-width: 640px) {
+  .pa { padding: var(--sp-3); }
+  .pa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pa-slot { min-height: 60px; }
+  .pa-user { min-height: 44px; }
+  .pa-btns { width: 100%; }
+  .pa-btns .btn { flex: 1; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .pa * { transition: none !important; } }
