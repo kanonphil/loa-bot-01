@@ -44,7 +44,7 @@ try:
         ("admin-parties", "/admin/parties"), ("admin-classes", "/admin/classes"),
         ("more", "/more"), ("admin-users", "/admin/users"), ("guide", "/guide"), ("auction", "/tools/auction-calculator"),
     ]
-    MOBILE = {"more", "history", "main", "parties", "party-detail", "expedition", "raid-check", "invites", "ranking", "calendar", "settings", "raid-select"}
+    MOBILE = {"more", "history", "main", "parties", "party-detail", "expedition", "raid-check", "invites", "ranking", "calendar", "settings", "raid-select", "party-create"}
     # SHOT_PAGES=main,parties — 이 화면만 찍는다. SHOT_WIDE=1 — 1920 모니터·배율 125%(CSS 1536px, 배율 1.25)도 찍는다.
     only = {p for p in os.environ.get("SHOT_PAGES", "").split(",") if p}
     if only:

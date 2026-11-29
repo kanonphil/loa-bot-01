@@ -34,7 +34,7 @@
             <h3>{{ g.label }}</h3>
             <div class="pt-raid-cards">
               {% for r in g.raids %}
-              <div class="pt-rcard{% if not r.enterable %} is-locked{% endif %}" data-raid-card="{{ r.raid_name }}">
+              <div class="pt-rcard{% if not r.enterable %} is-locked{% endif %}{% if r.difficulties|length >= 3 %} is-wide{% endif %}" data-raid-card="{{ r.raid_name }}">
                 <div class="pt-rcard-top"><b>{{ r.short_name }}</b><span class="pt-meta">{% if r.min_level %}최소 {{ r.min_level }}{% endif %}</span></div>
                 <div class="seg is-fill" role="group" aria-label="{{ r.raid_name }} 난이도">
                   {% for d in r.difficulties %}

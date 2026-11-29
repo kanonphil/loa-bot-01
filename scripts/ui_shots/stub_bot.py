@@ -30,12 +30,18 @@ RAIDS = {
             "difficulties": {"노말": {"min_level": 1710, "total_slots": 8, "party_split": 4, "gates": 2, "sort_order": 0}, "하드": {"min_level": 1730, "total_slots": 8, "party_split": 4, "gates": 2, "sort_order": 1}}},
     "세르카": {"short_name": "세르카", "icon": "🌊", "category": "카제로스", "is_extreme": False, "is_active": True, "is_pinned": False, "sort_order": 2,
              "available_from": None, "available_until": None,
-             "difficulties": {"노말": {"min_level": 1700, "total_slots": 4, "party_split": None, "gates": 2, "sort_order": 0}, "하드": {"min_level": 1730, "total_slots": 4, "party_split": None, "gates": 2, "sort_order": 1}}},
+             "difficulties": {"노말": {"min_level": 1700, "total_slots": 4, "party_split": None, "gates": 2, "sort_order": 0}, "하드": {"min_level": 1730, "total_slots": 4, "party_split": None, "gates": 2, "sort_order": 1},
+                              "나이트메어": {"min_level": 1760, "total_slots": 4, "party_split": None, "gates": 2, "sort_order": 2}}},
+    # 실제 데이터처럼 난이도 이름이 긴(나이트메어)·3단계짜리 레이드 — 공대 열기 난이도 버튼 잘림 검수용
+    "지평의 성당": {"short_name": "지평", "icon": "⛪", "category": "어비스", "is_extreme": False, "is_active": True, "is_pinned": False, "sort_order": 0,
+              "available_from": None, "available_until": None,
+              "difficulties": {"1단계": {"min_level": 1700, "total_slots": 4, "party_split": None, "gates": 1, "sort_order": 0}, "2단계": {"min_level": 1720, "total_slots": 4, "party_split": None, "gates": 1, "sort_order": 1},
+                               "3단계": {"min_level": 1750, "total_slots": 4, "party_split": None, "gates": 1, "sort_order": 2}}},
     "카멘 익스트림": {"short_name": "익스", "icon": "🔥", "category": "익스트림", "is_extreme": True, "is_active": True, "is_pinned": False, "sort_order": 0,
                  "available_from": (now - timedelta(days=2)).isoformat(), "available_until": (now + timedelta(days=12)).isoformat(),
                  "difficulties": {"노말": {"min_level": 1700, "total_slots": 8, "party_split": 4, "gates": 1, "sort_order": 0}, "하드": {"min_level": 1730, "total_slots": 8, "party_split": 4, "gates": 1, "sort_order": 1}}},
 }
-CATEGORIES = [{"name": "카제로스", "sort_order": 0, "is_extreme": 0}, {"name": "익스트림", "sort_order": 1, "is_extreme": 1}]
+CATEGORIES = [{"name": "카제로스", "sort_order": 0, "is_extreme": 0}, {"name": "어비스", "sort_order": 1, "is_extreme": 0}, {"name": "익스트림", "sort_order": 2, "is_extreme": 1}]
 import stub_home; stub_home.register(app, RAIDS, CHARS)  # 홈 화면 스텁(먼저 등록해 같은 경로의 정적 스텁을 덮는다)
 
 def party(mid, raid, diff, leader, start, status="recruiting", slots=None, memo=None):
