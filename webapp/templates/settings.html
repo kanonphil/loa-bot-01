@@ -153,7 +153,7 @@
   {% set dg = alert_grid(raids, discord_subscriptions, "dm") %}
   {{ alert_grid_table("dm", dg, "디스코드 DM 레이드 구독") }}
   {% if dg.others %}
-  <p class="exp-meta">지금 목록에 없는 레이드의 구독</p>
+  <p class="exp-meta">공대가 열리지 않는 레이드·난이도의 구독</p>
   <ul class="exp-rows">
     {% for s in dg.others %}
     <li class="exp-rowline">

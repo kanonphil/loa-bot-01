@@ -1,4 +1,4 @@
-"""원정대·더보기 화면용 스텁 확장 — 새 봇 엔드포인트(골드섬 구독·시세·전투력 기록·7일 성장)와 실패/지연 시나리오.
+"""원정대·더보기 화면용 스텁 확장 — 새 봇 엔드포인트(시세·전투력 기록·7일 성장)와 실패/지연 시나리오.
 stub_bot.py가 catch_all보다 앞에서 register(app)을 한 번 부른다(앞에 등록된 경로가 이긴다)."""
 import asyncio
 from datetime import datetime, timedelta, timezone
@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi.responses import JSONResponse
 
 ME = "111"
-STATE = {"gold": False, "sync_mode": "ok"}  # sync_mode: ok | pending
+STATE = {"sync_mode": "ok"}  # sync_mode: ok | pending
 
 
 def register(app):
@@ -35,12 +35,7 @@ def register(app):
     @app.get("/api/internal/loa/overview")
     async def overview(discord_id: str):
         return j({"available": True, "reason": None, "fetched_at": datetime.now(timezone.utc).isoformat(), "maintenance": None,
-                  "notices": [], "events": [], "today": [], "gold_island_subscribed": STATE["gold"]})
-
-    @app.post("/api/internal/loa/gold-island-subscription")
-    async def gold_sub(body: dict):
-        STATE["gold"] = bool(body.get("enabled"))
-        return j({"success": True, "enabled": STATE["gold"]})
+                  "notices": [], "events": []})
 
     @app.get("/api/internal/loa/prices")
     async def prices():

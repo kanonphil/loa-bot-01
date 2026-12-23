@@ -163,7 +163,7 @@
         {% set when_day, when_time = p.schedule.when.rpartition(' ')[0], p.schedule.when.rpartition(' ')[2] %}
         <div class="hp-row">
           <a class="hp-when" href="/parties/{{ p.message_id }}"><b class="num">{{ when_time }}</b><span>{{ when_day }}</span></a>
-          <a class="hp-what" href="/parties/{{ p.message_id }}"><b>{{ p.raid_name }} {{ p.difficulty }} {{ ui.chip(p.proficiency) }}</b><span><span class="num">{{ p.requirement }}</span> · 참여 가능: {{ p.fits | join(", ") }}</span></a>
+          <a class="hp-what" href="/parties/{{ p.message_id }}"><b>{{ p.raid_name }} {{ p.difficulty }} {{ ui.chip(p.proficiency) }}</b><span>최소 {{ p.requirement }} · 참여 가능: {{ p.fits | join(", ") }}</span></a>
           <span class="hp-fill"><b class="num">{{ p.comp.filled }}/{{ p.comp.total }}</b>딜 {{ p.comp.dps }}/{{ p.comp.dps_total }} · 폿 {{ p.comp.sup }}/{{ p.comp.sup_total }}</span>
           <span class="hp-act">
             {% set opts = p.join.options %}
