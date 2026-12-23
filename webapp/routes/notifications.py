@@ -5,7 +5,7 @@ import json
 from contextlib import aclosing
 
 from fastapi import APIRouter, Depends, Request
-from starlette.responses import JSONResponse, RedirectResponse, StreamingResponse
+from starlette.responses import JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 
 from webapp import notification_store, party_events, sse
 from webapp.auth.dependencies import get_current_user
@@ -32,13 +32,18 @@ async def _stream(request: Request, discord_id: str | None = None):
             return None
         return f"event: notification\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
 
-    async with aclosing(sse.stream(request, queue, party_events.unsubscribe_notifications, render)) as inner:
+    async with aclosing(sse.stream(
+        request, queue, party_events.unsubscribe_notifications, render,
+        slot=("notifications", discord_id) if discord_id else None,
+    )) as inner:
         async for chunk in inner:
             yield chunk
 
 
 @router.get("/events/notifications")
 async def notification_stream(request: Request, user: dict = Depends(get_current_user)):
+    if not sse.has_room("notifications", user["discord_id"]):
+        return PlainTextResponse("실시간 연결이 너무 많습니다. 쓰지 않는 탭을 닫아 주세요.", status_code=429)
     return StreamingResponse(_stream(request, user["discord_id"]), media_type="text/event-stream")
 
 

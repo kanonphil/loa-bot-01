@@ -15,7 +15,7 @@ import logging
 import time
 from datetime import datetime, timedelta, timezone
 
-from webapp import config, notification_store
+from webapp import config, notification_store, sse
 from webapp.clients import bot_client
 
 logger = logging.getLogger("webapp.party_events")
@@ -169,8 +169,7 @@ def _detect_notification_events(
 
 
 def _broadcast(event: dict) -> None:
-    for queue in list(_subscribers):
-        queue.put_nowait(event)
+    sse.publish(_subscribers, event)
 
 
 async def _resolve_vanished(ids: set[str]) -> tuple[list[dict], list[dict]]:
@@ -226,8 +225,7 @@ async def _flush_pending_events() -> None:
             logger.exception("알림 저장 실패 — 다음 폴링에서 다시 시도합니다: %s", event.get("message_id"))
             return
         _pending_events.pop(0)
-        for queue in list(_notification_subscribers):
-            queue.put_nowait(saved)
+        sse.publish(_notification_subscribers, saved)
 
 
 async def _poll_once() -> None:
@@ -313,8 +311,7 @@ async def _ingest_web_notifications() -> None:
         except Exception:
             logger.exception("웹 알림 저장 실패 — 다음 폴링에서 이 알림부터 다시 시도합니다")
             return
-        for queue in list(_notification_subscribers):
-            queue.put_nowait(saved)
+        sse.publish(_notification_subscribers, saved)
         if item.get("id") is not None:
             _last_web_notification_id = max(_last_web_notification_id, int(item["id"]))
             await _persist_cursor()
@@ -333,7 +330,7 @@ async def poll_loop() -> None:
 
 
 def subscribe() -> asyncio.Queue:
-    queue: asyncio.Queue = asyncio.Queue()
+    queue = sse.new_queue()
     _subscribers.add(queue)
     return queue
 
@@ -343,7 +340,7 @@ def unsubscribe(queue: asyncio.Queue) -> None:
 
 
 def subscribe_notifications() -> asyncio.Queue:
-    queue: asyncio.Queue = asyncio.Queue()
+    queue = sse.new_queue()
     _notification_subscribers.add(queue)
     return queue
 
