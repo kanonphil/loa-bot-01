@@ -22,6 +22,7 @@ from webapp import notification_store
 from webapp.auth.dependencies import get_current_user
 from webapp.clients import bot_client
 from webapp.flash import redirect_with_toast
+from webapp.raids import party_difficulties
 from webapp.templating import templates
 
 logger = logging.getLogger("webapp")
@@ -40,7 +41,7 @@ def active_raids(raids: dict | None) -> list[tuple[str, list[str]]]:
     for name, info in (raids or {}).items():
         if not info.get("is_active", True):
             continue
-        diffs = list((info.get("difficulties") or {}).keys())
+        diffs = list(party_difficulties(info))  # 동료 전용(노말)은 공대가 열리지 않아 알림도 없다
         if diffs:
             out.append((name, diffs))
     return out
@@ -78,7 +79,7 @@ def effective_on(stored: set[str], diffs: list[str], kind: str) -> set[str]:
 
 def build_grid(raids: dict | None, entries: list[dict] | None, kind: str) -> dict:
     """템플릿용 — {"columns", "rows": [{"raid", "cells": [{"diff", "available", "on"}], "all_on"}], "others"}.
-    others는 격자에 없는(비활성·삭제된) 레이드의 저장 항목 — 기존 삭제 버튼으로 보여준다."""
+    others는 격자에 없는(비활성·삭제된 레이드, 동료 전용이 된 난이도) 저장 항목 — 기존 삭제 버튼으로 보여준다."""
     rows = active_raids(raids)
     cols = grid_columns(rows)
     stored = stored_by_raid(entries, kind)
@@ -90,8 +91,12 @@ def build_grid(raids: dict | None, entries: list[dict] | None, kind: str) -> dic
             "cells": [{"diff": c, "available": c in diffs, "on": c in on} for c in cols],
             "all_on": len(on) == len(diffs),
         })
-    names = {n for n, _ in rows}
-    others = [e for e in entries or [] if e["raid_name"] not in names]
+    playable = dict(rows)
+    others = [
+        e for e in entries or []
+        if e["raid_name"] not in playable
+        or _norm(e.get("difficulty"), kind) not in (ALL[kind], *playable[e["raid_name"]])
+    ]
     return {"columns": cols, "rows": grid_rows, "others": others, "count": len(entries or [])}
 
 

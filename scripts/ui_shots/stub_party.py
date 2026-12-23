@@ -12,6 +12,8 @@ def install(ns: dict) -> None:
     PARTIES = ns["PARTIES"]
     j = lambda x: JSONResponse(x)  # noqa: E731
 
+    if ns["PART2"]:
+        return  # 2부 상태는 stub_bot·stub_home의 공대·요약을 그대로 쓴다
     p1, p2, p3, p4 = PARTIES[0], PARTIES[1], PARTIES[2], PARTIES[3]
     p5 = party("p5", "종막", "하드", "444", now + timedelta(days=1, hours=5), status="closed", memo="클경 · 마감했어요", slots=[
         slot(1, "444", "바드님", "바드", "support"), slot(2, "222", "리퍼짱", "리퍼", "dps"), slot(3, "555", "건슬", "건슬링어", "dps"),

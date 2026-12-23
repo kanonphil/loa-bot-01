@@ -391,7 +391,7 @@ def test_edit_difficulty_blocks_when_member_under_new_min_level(client, fake_bot
     )
     body = resp.json()
     assert body["success"] is False
-    assert "요구 레벨" in body["reason"]
+    assert "입장 조건" in body["reason"] and "레벨 1720 필요" in body["reason"]
     party = asyncio.run(db.get_party("999"))
     assert party["difficulty"] == "노말"  # 변경 안 됨
 

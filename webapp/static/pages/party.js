@@ -160,7 +160,7 @@
     var submit = $("#party-create-submit"), hint = $("#submit-hint");
     var charList = $("#char-list");
     var picker = window.flatpickr ? window.initPartyDatetimePicker("#scheduled-datetime-input", { static: true }) : null;
-    var state = { slots: 0, split: 0, min: 0, short: "", options: [], userPicked: false, custom: false };
+    var state = { slots: 0, split: 0, req: "", short: "", options: [], userPicked: false, custom: false };
     var checkTimer = null, checkCtl = null;
 
     function pad(n) { return String(n).padStart(2, "0"); }
@@ -182,11 +182,15 @@
       $$(".pt-rcard.is-on").forEach(function (c) { c.classList.remove("is-on"); });
       btn.setAttribute("aria-pressed", "true");
       btn.closest(".pt-rcard").classList.add("is-on");
+      // 카드 제목 옆에 고른 난이도의 입장 조건(전투력 · 레벨)을 보여준다
+      $$("[data-card-req]").forEach(function (s) { s.textContent = s.dataset.default; });
+      var req = btn.closest(".pt-rcard").querySelector("[data-card-req]");
+      if (req && btn.dataset.req) req.textContent = btn.dataset.req;
       raidIn.value = btn.dataset.raid;
       diffIn.value = btn.dataset.diff;
       state.slots = Number(btn.dataset.slots);
       state.split = Number(btn.dataset.split);
-      state.min = Number(btn.dataset.min);
+      state.req = btn.dataset.req || "";
       state.short = btn.dataset.short;
       refresh();
     }
@@ -276,6 +280,11 @@
         name.appendChild(el("b", "", o.name));
         // 서버가 그린 목록과 같은 모양: "직업 · <span class=num>1735.00</span>"
         var meta = el("span", "pt-meta", o.cls + " · ");
+        if (o.combat_power) {
+          meta.appendChild(document.createTextNode("전투력 "));
+          meta.appendChild(el("span", "num", Number(o.combat_power).toLocaleString("ko-KR", { maximumFractionDigits: 0 })));
+          meta.appendChild(document.createTextNode(" · "));
+        }
         meta.appendChild(el("span", "num", o.level != null ? Number(o.level).toFixed(2) : "—"));
         name.appendChild(meta);
         var why;
@@ -365,7 +374,7 @@
       var leader = $("#prev").dataset.leader;
       if (!raidIn.value) {
         title.textContent = "레이드를 고르세요";
-        meta.textContent = "일정 · 최소 레벨 · 파티장";
+        meta.textContent = "일정 · 입장 조건 · 파티장";
         slots.textContent = "";
         $("#prev-comp").textContent = "딜 0/0 · 폿 0/0";
         $("#prev-bal").textContent = "";
@@ -377,7 +386,7 @@
         var d = picker.selectedDates[0];
         when = (d.getMonth() + 1) + "/" + d.getDate() + " (" + "일월화수목금토"[d.getDay()] + ") " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " · ";
       }
-      meta.textContent = when + "최소 " + state.min + " · 파티장 " + leader;
+      meta.textContent = when + (state.req ? "최소 " + state.req + " · " : "") + "파티장 " + leader;
       var choice = charList.querySelector("input:checked");
       var me = choice && choice.value ? { name: choice.value, role: choice.dataset.role || "dps" } : null;
       var total = state.slots, supTotal = Math.max(1, Math.floor(total / 4)), dpsTotal = total - supTotal;

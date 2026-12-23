@@ -6,9 +6,10 @@
     raid  — 레이드·업데이트 내역·익스트림·신규 → DM + 레이드 초안(bot.services.raid_drafts가 있으면)
     alert — 2부·개편·점검 연장·임시 점검·API   → DM만
     log   — 그 외                              → 기록만
+  상점 공지(상품·확률·상점·패키지·판매)는 "신규"가 들어 있어도 raid로 보지 않는다.
 - 한 번에 여러 개면 DM 1통(최대 5개 + '외 N건'). 받는 사람: 관리자 전원 + 웹 알림(admin_notice).
-- 제목에 '점검 완료'가 있으면 개편 스위치 확인(part2_watch.check_after_maintenance) — 응답이 실제로
-  바뀌었을 때만 버튼 DM이 간다.
+- 제목에 '점검 완료'나 '업데이트 내역'이 있으면 개편 스위치 확인(part2_watch.request_check) — 응답이 실제로
+  바뀌었을 때만 버튼 DM이 간다. 점검 완료 공지 없이 업데이트 내역만 올라오는 날이 있다(2026-12-23).
 - '(내용 수정)'으로 제목만 바뀐 공지는 링크가 같아서 다시 오지 않는다.
 """
 from __future__ import annotations
@@ -27,7 +28,8 @@ RECENT_KEY = "notice_recent"
 SEEN_LIMIT = 300
 RECENT_LIMIT = 50
 DM_ITEM_LIMIT = 5
-MAINTENANCE_DONE = "점검 완료"
+UPDATE_SIGNALS = ("점검 완료", "업데이트 내역")
+SHOP_WORDS = ("상품", "확률", "상점", "패키지", "판매")
 
 DEFAULT_KEYWORDS: dict[str, list[str]] = {
     "raid": ["레이드", "업데이트 내역", "익스트림", "신규"],
@@ -43,6 +45,8 @@ def notice_key(n: dict) -> str:
 def classify(title: str, keywords: dict[str, list[str]]) -> str:
     low = (title or "").lower()
     for category in ("raid", "alert"):
+        if category == "raid" and any(w in low for w in SHOP_WORDS):
+            continue
         if any(k and k.lower() in low for k in keywords.get(category) or []):
             return category
     return "log"
@@ -189,11 +193,11 @@ async def on_notices(notices: list[dict], bot=None, now: datetime | None = None)
             bot, build_dm(dm_items, drafts), web_text=build_web_text(dm_items, drafts),
         )
 
-    if any(MAINTENANCE_DONE in (n.get("title") or "") for n in classified):
+    if any(s in (n.get("title") or "") for n in classified for s in UPDATE_SIGNALS):
         try:
             from bot.services import part2_watch
 
-            await part2_watch.check_after_maintenance(bot)
+            await part2_watch.request_check(bot, now)
         except Exception as e:
             print(f"[notice_watch] 개편 스위치 확인 실패: {type(e).__name__}: {e}")
     return {"first_run": False, "new": classified, "dm": bool(dm_items), "drafts": drafts}

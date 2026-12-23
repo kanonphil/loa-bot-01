@@ -304,9 +304,9 @@ def test_outsider_gets_join_row_and_empty_slots_preselect_group(client):
 def test_join_row_lists_reasons_when_no_character_qualifies(client):
     p = party("p1", slots=[slot(1, "222", "파티장")])
     elig = {"can_join": True, "qualifying": [], "party_split": 4, "total_slots": 8, "gold_done": ["완료캐"], "in_other_party": ["다른공대캐"],
-            "level_too_low": [{"name": "낮은캐", "level": 1600.0}], "no_cache": [], "min_level": 1710}
+            "level_too_low": [{"name": "낮은캐", "level": 1600.0, "reason": "전투력 320 부족 · 레벨 1710 필요"}], "no_cache": [], "min_level": 1710}
     body = _detail(client, p, eligibility=elig).text
-    assert "참여할 수 있는 캐릭터가 없습니다" in body and "이번 주 완료: 완료캐" in body and "레벨 1710 필요: 낮은캐" in body
+    assert "참여할 수 있는 캐릭터가 없습니다" in body and "이번 주 완료: 완료캐" in body and "입장 조건 미달(최소 레벨 1710): 낮은캐 (전투력 320 부족 · 레벨 1710 필요)" in body
 
 
 def test_expired_party_shows_status_line_and_no_controls(client):

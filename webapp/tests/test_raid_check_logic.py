@@ -47,7 +47,7 @@ CATEGORIES = [{"name": "카제로스", "sort_order": 0, "is_extreme": 0}]
 
 
 def test_filters_by_min_level():
-    result = applicable_raids(RAIDS, item_level=1710.0)
+    result = applicable_raids(RAIDS, {"item_level": 1710.0})
     names = {(r, d) for r, d, _ in result}
     assert ("아르모체(4막)", "노말") in names
     assert ("종막", "노말") in names
@@ -55,7 +55,7 @@ def test_filters_by_min_level():
 
 
 def test_excludes_inactive_raid_regardless_of_level():
-    result = applicable_raids(RAIDS, item_level=9999.0)
+    result = applicable_raids(RAIDS, {"item_level": 9999.0})
     names = {r for r, _, _ in result}
     assert "비활성 레이드" not in names
 
@@ -74,7 +74,7 @@ def test_extreme_raid_excluded_after_available_until():
             "difficulties": {"노말": {"min_level": 1, "total_slots": 8, "party_split": None, "gates": 1}},
         },
     }
-    result = applicable_raids(raids, item_level=9999.0)
+    result = applicable_raids(raids, {"item_level": 9999.0})
     names = {r for r, _, _ in result}
     assert "익스트림" not in names
 
@@ -93,15 +93,15 @@ def test_extreme_raid_included_before_available_until():
             "difficulties": {"노말": {"min_level": 1, "total_slots": 8, "party_split": None, "gates": 1}},
         },
     }
-    result = applicable_raids(raids, item_level=9999.0, include_extreme=True)
+    result = applicable_raids(raids, {"item_level": 9999.0}, include_extreme=True)
     names = {r for r, _, _ in result}
     assert "익스트림" in names
     # 기본값은 제외 — 익스트림은 원정대당 주 1회라 캐릭터 카드에 넣지 않는다
-    assert "익스트림" not in {r for r, _, _ in applicable_raids(raids, item_level=9999.0)}
+    assert "익스트림" not in {r for r, _, _ in applicable_raids(raids, {"item_level": 9999.0})}
 
 
 def test_group_by_category_groups_and_orders():
-    applicable = applicable_raids(RAIDS, item_level=1720.0)
+    applicable = applicable_raids(RAIDS, {"item_level": 1720.0})
     groups = group_by_category(RAIDS, CATEGORIES, applicable)
 
     assert len(groups) == 1
@@ -114,7 +114,7 @@ def test_group_by_category_groups_and_orders():
 
 def test_group_by_category_skips_category_with_nothing_applicable():
     low_level_raids = {"아르모체(4막)": RAIDS["아르모체(4막)"]}
-    groups = group_by_category(low_level_raids, CATEGORIES, applicable_raids(low_level_raids, item_level=1.0))
+    groups = group_by_category(low_level_raids, CATEGORIES, applicable_raids(low_level_raids, {"item_level": 1.0}))
     assert groups == []
 
 
@@ -138,4 +138,4 @@ def test_extreme_raids_helper_respects_period_and_selection_independence():
     assert extreme_raids(raids)[0]["difficulties"][0][0] == "노말"
 
     chars = [{"character_name": "고렙", "item_level": 1720.0}, {"character_name": "저렙", "item_level": 1650.0}, {"character_name": "미동기화"}]
-    assert [c["character_name"] for c in eligible_characters(chars, 1700)] == ["고렙"]
+    assert [c["character_name"] for c in eligible_characters(chars, {"min_level": 1700})] == ["고렙"]

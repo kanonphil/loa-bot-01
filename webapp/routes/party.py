@@ -12,7 +12,7 @@ from webapp.auth.dependencies import AdminModeOff, get_current_user, require_adm
 from webapp.clients import bot_client, bot_party
 from webapp.flash import redirect_with_toast
 from webapp.format import KST, _parse, party_view, period_view
-from webapp.raids import picker_groups
+from webapp.raids import picker_groups, party_difficulties
 from webapp.templating import templates
 
 logger = logging.getLogger("webapp.party")
@@ -34,10 +34,6 @@ async def _safe(coro, default=None):
     except Exception:
         logger.warning("공대 화면 보조 조회 실패", exc_info=True)
         return default
-
-
-def _max_item_level(characters: list[dict]) -> float:
-    return max((c.get("item_level") or 0) for c in characters) if characters else 0
 
 
 def _history_view(entry: dict) -> dict:
@@ -179,7 +175,7 @@ def recent_openings(entries: list[dict], raids: dict, discord_id: str, now: date
             continue
         key = (e.get("raid_name"), e.get("difficulty"))
         info = raids.get(e.get("raid_name")) or {}
-        if key in seen or not info.get("is_active", True) or e.get("difficulty") not in (info.get("difficulties") or {}):
+        if key in seen or not info.get("is_active", True) or e.get("difficulty") not in party_difficulties(info):
             continue
         try:
             when = datetime.strptime(f"{now.year}/{e['scheduled_time']}", "%Y/%m/%d %H:%M").replace(tzinfo=KST)
@@ -235,7 +231,7 @@ async def _create_check_data(
     if info and diff:
         options = party_logic.character_options(
             summary, raid_name=raid_name, difficulty=difficulty, min_level=diff.get("min_level") or 0,
-            target=target, my_slots=party_logic.my_party_slots(parties, discord_id),
+            min_combat_power=diff.get("min_combat_power"), target=target, my_slots=party_logic.my_party_slots(parties, discord_id),
             lacks_support=True,  # 새 공대는 서포터가 비어 있다
             is_extreme=bool(info.get("is_extreme")), now=now,
         )
@@ -263,7 +259,8 @@ async def create_party_form(
     if summary is not None:
         characters = [
             {"character_name": c["character_name"], "character_class": c.get("character_class"),
-             "item_level": c.get("item_level") or 0, "is_support": bool(c.get("is_support"))}
+             "item_level": c.get("item_level") or 0, "is_support": bool(c.get("is_support")),
+             "combat_power": c.get("combat_power"), "combat_power_at": c.get("combat_power_at")}
             for c in summary.get("characters") or []
         ]
     else:  # 요약 조회가 안 되면 예전처럼 전체 나열(추천·불가 사유는 없음)
@@ -273,11 +270,12 @@ async def create_party_form(
         support_set = set(support_classes)
         characters = [
             {"character_name": c["character_name"], "character_class": c["character_class"],
-             "item_level": c.get("item_level") or 0, "is_support": c["character_class"] in support_set}
+             "item_level": c.get("item_level") or 0, "is_support": c["character_class"] in support_set,
+             "combat_power": c.get("combat_power"), "combat_power_at": c.get("combat_power_at")}
             for c in grouped
         ]
     # 관리자가 정한 순서(카테고리 → sort_order → 상단 고정) 그대로 보여준다.
-    groups = picker_groups(raids, _max_item_level(characters) or None)
+    groups = picker_groups(raids, characters)
     now = datetime.now(KST)
     preset = {k: request.query_params.get(k, "") for k in
               ("raid", "difficulty", "proficiency", "scheduled_datetime", "memo", "character_name", "role")}
@@ -423,7 +421,11 @@ async def _detail_context(
     difficulty_options = []
     proficiency_options = []
     if show_invite:
-        difficulty_options = list((raid_info.get("difficulties") or {}).keys())
+        # 동료 전용(노말)은 공대로 갈 수 없어 뺀다 — 지금 난이도는 선택 칸이 비지 않게 남긴다
+        playable = party_difficulties(raid_info)
+        difficulty_options = [
+            d for d in raid_info.get("difficulties") or {} if d in playable or d == party["difficulty"]
+        ]
         proficiency_options = fetched["proficiency"]
 
     my_seat = None
@@ -455,6 +457,7 @@ async def _detail_context(
         "groups": groups,
         "multi_group": len(groups) > 1,
         "comp": comp,
+        "requirement": party_logic.requirement(party, raids),
         "difficulty_options": difficulty_options,
         "proficiency_options": proficiency_options,
         "period": period,

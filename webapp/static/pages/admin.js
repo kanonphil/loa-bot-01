@@ -153,6 +153,10 @@
       f("party_split").value = edit ? tr.dataset.partySplit : "";
       f("gates").value = edit ? tr.dataset.gates : "1";
       f("clear_gold").value = edit ? tr.dataset.clearGold : "";
+      f("bound_gold").value = edit ? tr.dataset.boundGold : "";
+      f("min_combat_power").value = edit ? tr.dataset.minCombatPower : "";
+      f("party_mode").value = edit ? tr.dataset.partyMode : "1";
+      f("party_mode").dispatchEvent(new Event("change", { bubbles: true })); // themed-select 라벨 갱신
       openModal(dlg, opener);
     };
     document.addEventListener("click", function (e) {

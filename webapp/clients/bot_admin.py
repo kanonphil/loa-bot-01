@@ -65,27 +65,27 @@ async def _post_optional(path: str, discord_id: str, timeout: int = 15, **body) 
         return {"success": False, "reason": "처리하지 못했습니다. 잠시 후 다시 시도해주세요."}
 
 
-# ── 난이도 — 클리어 골드가 늘었다(계약 §2) ─────────────────────────
+# ── 난이도 — part2: min_combat_power · bound_gold · party_mode 중 폼에 있던 것만 ─────────────────────────
 
 async def add_difficulty(
     discord_id: str, raid_name: str, difficulty: str, min_level: int,
-    total_slots: int, party_split: int | None, gates: int, clear_gold: int | None,
+    total_slots: int, party_split: int | None, gates: int, clear_gold: int | None, **part2,
 ) -> dict:
     return await _admin_post(
         "difficulties/add", discord_id, raid_name=raid_name, difficulty=difficulty,
         min_level=min_level, total_slots=total_slots, party_split=party_split, gates=gates,
-        clear_gold=clear_gold,
+        clear_gold=clear_gold, **part2,
     )
 
 
 async def update_difficulty(
     discord_id: str, raid_name: str, difficulty: str, min_level: int,
-    total_slots: int, party_split: int | None, gates: int, clear_gold: int | None,
+    total_slots: int, party_split: int | None, gates: int, clear_gold: int | None, **part2,
 ) -> dict:
     return await _admin_post(
         "difficulties/update", discord_id, raid_name=raid_name, difficulty=difficulty,
         min_level=min_level, total_slots=total_slots, party_split=party_split, gates=gates,
-        clear_gold=clear_gold,
+        clear_gold=clear_gold, **part2,
     )
 
 

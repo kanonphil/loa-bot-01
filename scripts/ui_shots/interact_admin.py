@@ -72,7 +72,7 @@ try:
         page.click("#raid-order-bar [data-reorder-reset]")
         check("되돌리기를 누르면 저장 바가 사라짐", page.is_hidden("#raid-order-bar"))
         # 끌어서 바꾸기도(드래그 이벤트)
-        src = page.locator(".mg-ri[data-key='세르카'] .mg-grip"); dst = page.locator(".mg-ri[data-key='아르모체(4막)']")
+        src = page.locator(".mg-ri[data-key='종막'] .mg-grip"); dst = page.locator(".mg-ri[data-key='아르모체(4막)']")
         src.drag_to(dst, target_position={"x": 40, "y": 4})
         page.wait_for_timeout(150)
         check("끌어서 바꿔도 저장 바가 나타남", page.is_visible("#raid-order-bar"))

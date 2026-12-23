@@ -13,7 +13,7 @@ OUT = ROOT / "webapp" / "static" / "guide"
 SECRET = "shot-secret"
 BOT_PORT = os.environ.get("SHOT_BOT_PORT", "8791")
 WEB_PORT = os.environ.get("SHOT_WEB_PORT", "8792")
-ENV = {**os.environ, "SHOT_BOT_PORT": BOT_PORT, "DISCORD_CLIENT_ID": "x", "DISCORD_CLIENT_SECRET": "x", "DISCORD_REDIRECT_URI": f"http://127.0.0.1:{WEB_PORT}/callback",
+ENV = {**os.environ, "SHOT_PART2": "1", "SHOT_GUIDE": "1", "SHOT_BOT_PORT": BOT_PORT, "DISCORD_CLIENT_ID": "x", "DISCORD_CLIENT_SECRET": "x", "DISCORD_REDIRECT_URI": f"http://127.0.0.1:{WEB_PORT}/callback",
        "BOT_API_BASE_URL": f"http://127.0.0.1:{BOT_PORT}", "BOT_API_WEBAPP_KEY": "k", "DISCORD_GUILD_ID": "1", "SESSION_SECRET": SECRET,
        "SESSION_HTTPS_ONLY": "false", "ADMIN_DISCORD_IDS": "999", "NOTIFICATION_DB_PATH": str(HERE / "out" / "notif-guide.db"), "PYTHONIOENCODING": "utf-8"}
 
@@ -34,11 +34,11 @@ STEPS = {
                              [3, [("h3.exp-sub", "부계정 추가"), ("button.btn.pri", "계정 추가")]]]},
     "homework": {"path": "/main",
                  "pc": {"clip": [90, 605, 1170, 420]}, "m": {"clip": [752, 1268]},
-                 "boxes": [[1, [("button.hw-hit", "워로드부캐 · 아르모체(4막)")]],
+                 "boxes": [[1, [("button.hw-hit", "워로드부캐 · 벨가르딘")]],
                            [2, [("button.btn", "레이드 고르기")]], [3, [("a.btn", "지난 주")]]]},
     "create": {"path": "/parties/create",
                "pc": {"clip": [90, 205, 1170, 950]}, "m": {"clip": [185, 1605]},
-               "boxes": [[1, [("button.chip-btn", "4막 하드 ·"), ("button.chip-btn", "세르카 하드 ·")]],
+               "boxes": [[1, [("button.chip-btn", "세르카 마스터 ·"), ("button.chip-btn", "벨가르딘 하드 ·")]],
                          [2, [("button.chip-btn", "내일("), ("button.chip-btn", "직접 고르기")]],
                          [3, [("label.pt-copt", "발키리"), ("label.pt-copt", "나중에")]],
                          [4, [("h2.pt-h", "미리보기"), ("button.btn.pri", "공대 열기")]]]},
@@ -48,11 +48,11 @@ STEPS = {
                        [2, [("button.themed-select-trigger", "발키리"), ("button.btn.pri", "참여")]],
                        [3, [("a.pt-reason-lnk", "빈자리 알림")]]]},
     "settings": {"path": "/settings",
-                 "pc": {"clip": [205, 200, 935, 1020]}, "m": {"clip": [180, 1632]},
+                 "pc": {"clip": [205, 200, 935, 1110]}, "m": {"clip": [180, 1632]},
                  "boxes": [[1, [("button.switch", "")]],
                            [2, [("label.settings-check", "공대 모집"), ("label.settings-check", "내게 온")]],
                            [3, [("button.themed-select-trigger", "1시간 전")]],
-                           [4, [("h2.exp-h", "레이드 구독"), ("button.btn.pri", "구독")], "last"]]},
+                           [4, [("h2.exp-h", "레이드 구독"), ("form[data-agrid=dm]", "")]]]},
     "auction": {"path": "/tools/auction-calculator",
                 "pc": {"clip": [205, 210, 935, 330]}, "m": {"clip": [210, 800]},
                 "boxes": [[1, [("label.field-label", "템 가격")]], [2, [("button.themed-select-trigger", "아이템 선택")]],

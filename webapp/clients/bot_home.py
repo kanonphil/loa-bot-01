@@ -1,4 +1,4 @@
-"""홈 화면 전용 봇 호출 — 숙제표 요약과 로스트아크 공용 데이터(점검·오늘의 콘텐츠·시세·이벤트).
+"""홈 화면 전용 봇 호출 — 숙제표 요약과 로스트아크 공용 데이터(점검·시세·이벤트).
 
 로아 데이터 엔드포인트는 봇 쪽에 아직 없을 수 있다(404)·느릴 수 있다(타임아웃)·점검 중일 수 있다.
 홈이 그것 때문에 깨지면 안 되므로 로아 데이터 호출은 예외를 던지지 않고 `available: False`를 돌려준다.
@@ -45,24 +45,13 @@ async def _loa_get(path: str, params: dict | None = None) -> dict:
 
 
 async def get_loa_overview(discord_id: str) -> dict:
-    """점검 공지·진행 중 이벤트·오늘의 콘텐츠·골드섬 알림 구독 여부."""
+    """점검 공지·진행 중 이벤트."""
     return await _loa_get("/loa/overview", {"discord_id": discord_id})
 
 
 async def get_loa_prices() -> dict:
     """추적 중인 아이템 시세(관리자가 정한 목록 — 비어 있으면 카드를 안 그린다)."""
     return await _loa_get("/loa/prices")
-
-
-async def set_gold_island_subscription(discord_id: str, enabled: bool) -> dict:
-    resp = await _get_client().post(
-        f"{_base()}/loa/gold-island-subscription",
-        json={"discord_id": discord_id, "enabled": enabled},
-        headers=_headers(),
-        timeout=10,
-    )
-    resp.raise_for_status()
-    return resp.json()
 
 
 async def set_raid_difficulty_pref(discord_id: str, character_name: str, raid_name: str, difficulty: str | None) -> dict:

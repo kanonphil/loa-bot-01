@@ -2,7 +2,6 @@
 //  1) form[data-inline]  — fetch로 보내 실패 사유를 입력칸 아래에 그린다(성공이면 서버가 준 주소로 이동해 토스트).
 //                          JS가 없거나 JSON이 아닌 응답이면 그냥 폼을 제출한다.
 //  2) [data-sync-form]   — 동기화가 6초 넘게 걸리면 안내 문구를 바꾼다(버튼 처리 중 표시는 form-busy.js).
-//  3) form[data-switch-json] — 골드섬 알림처럼 즉시 저장되는 스위치. 실패하면 되돌리고 토스트.
 (function () {
   "use strict";
 
@@ -85,36 +84,6 @@
       var note = form.querySelector("[data-sync-note]");
       if (!note) return;
       setTimeout(function () { note.textContent = "캐릭터가 많으면 시간이 걸립니다. 잠시만 기다려 주세요."; }, 6000);
-    });
-  });
-
-  // ── 3) 즉시 저장 스위치 ──
-  document.querySelectorAll("form[data-switch-json]").forEach(function (form) {
-    var sw = form.querySelector('[role="switch"]');
-    var field = form.querySelector('input[name="enabled"]');
-    if (!sw || !field) return;
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (sw.disabled) return;
-      var next = sw.getAttribute("aria-checked") !== "true";
-      sw.disabled = true;
-      fetch(form.action, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: new URLSearchParams({ enabled: next ? "1" : "0" }),
-        credentials: "same-origin",
-      }).then(function (res) {
-        var type = res.headers.get("content-type") || "";
-        if (type.indexOf("application/json") === -1) throw new Error("not json");
-        return res.json();
-      }).then(function (data) {
-        if (!data.success) { toast("err", data.reason || "저장하지 못했습니다."); return; }
-        window.uiSwitch(sw, next);
-        field.value = next ? "0" : "1";
-        toast("ok", data.message || (next ? "알림을 켰습니다." : "알림을 껐습니다."));
-      }).catch(function () {
-        toast("err", "저장하지 못했습니다. 잠시 후 다시 시도해주세요.");
-      }).then(function () { sw.disabled = false; });
     });
   });
 

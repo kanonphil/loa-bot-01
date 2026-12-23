@@ -32,7 +32,13 @@ _NOTICE_PATH = re.compile(r"^/News/Notice/Views/(\d{1,12})$")
 FETCH_TIMEOUT = 10
 MAX_BYTES = 2 * 1024 * 1024
 
-DIFFICULTIES = ("노말", "하드", "나이트메어", "싱글", "익스트림")  # + 어비스 던전의 "N단계"
+# 입장 조건·골드 표를 공지 본문이 아니라 별도 페이지로 뺄 때가 있다(2026-12-23 공지 13623).
+# 공식 CDN의 업로드 HTML만, 공지 하나에 1개만, 리다이렉트 없이 읽는다.
+CDN_HOST = "cdn-lostark.game.onstove.com"
+_CDN_PATH = re.compile(r"^/uploadfiles/[0-9a-f]{32}\.html$")
+CDN_MAX_BYTES = 512 * 1024
+
+DIFFICULTIES = ("노말", "하드", "마스터", "나이트메어", "싱글", "익스트림")  # + 어비스 던전의 "N단계"
 _DIFF_ORDER = {d: i for i, d in enumerate(DIFFICULTIES)}
 # 기준점 앞말이 이런 말이면 카테고리 후보가 아니다("신규 레이드 '…'").
 NOT_CATEGORY = {"신규", "새로운", "해당", "기존", "이번", "다음", "모든", "일부", "전체", "특정", "추가", "각"}
@@ -42,11 +48,14 @@ _LEVEL_KEY = re.compile(r"입장 ?(가능 ?)?(아이템 ?)?레벨")
 _LEVEL_NUM = re.compile(r"(?<![\d,.])(1\d{3}|2\d{3})(?!\d|,\d)(?!\s*골드)")
 _GOLD = re.compile(r"(?<![\d,])(\d{1,3}(?:,\d{3})+|\d+)\s*골드")
 _GATE = re.compile(r"(\d{1,2})\s*관문")
-_DIFF = re.compile("|".join(DIFFICULTIES) + r"|(?<!\d)[1-9]단계")
+# "마스터"는 배틀마스터 같은 직업 이름의 끝이기도 해서 앞에 한글이 붙으면 난이도로 보지 않는다
+_DIFF = re.compile("|".join(r"(?<![가-힣])마스터" if d == "마스터" else d for d in DIFFICULTIES) + r"|(?<!\d)[1-9]단계")
 
 
 def _found_difficulties(info: dict) -> list[str]:
     """문단에서 본 난이도 — 노말 → 하드 → 나이트메어 … → 1단계 → 2단계 순."""
+    if info["party_modes"]:  # 입장 조건 표를 읽었다 — 본문에서 스친 이름은 버린다
+        return sorted(info["party_modes"], key=lambda d: (_DIFF_ORDER.get(d, 10), d))
     names = set(info["difficulties"]) | set(info["levels"]) | set(info["golds"])
     return sorted(names, key=lambda d: (_DIFF_ORDER.get(d, 10), d))
 _BUGFIX = re.compile(r"현상[을이]?\s*수정(하였|했|되었|됐)습니다")
@@ -91,7 +100,25 @@ class FetchError(Exception):
     pass
 
 
-async def _http_get(url: str) -> str:
+def linked_table_url(html: str) -> str | None:
+    """공지 본문에서 입장 조건·골드 보상 안내로 연결되는 공식 CDN 페이지 주소. 없으면 None."""
+    for m in re.finditer(r'<a\b[^>]*?\bhref="([^"]{1,300})"[^>]*>(.*?)</a>', html, re.S | re.I):
+        text = re.sub(r"<[^>]+>|\s+", " ", m.group(2))
+        if "골드 보상" not in text and "입장 조건" not in text:
+            continue
+        link = "https:" + m.group(1) if m.group(1).startswith("//") else m.group(1)
+        try:
+            parts = urlsplit(link)
+            port = parts.port
+        except ValueError:
+            continue
+        if (parts.scheme == "https" and parts.netloc in (CDN_HOST, f"{CDN_HOST}:443") and port in (None, 443)
+                and _CDN_PATH.match(parts.path)):
+            return f"https://{CDN_HOST}{parts.path}"
+    return None
+
+
+async def _http_get(url: str, max_bytes: int = MAX_BYTES) -> str:
     """본문 1회 GET. 리다이렉트는 따라가지 않는다(다른 주소로 새지 않게). 2MB 넘으면 중단."""
     import aiohttp
 
@@ -101,13 +128,13 @@ async def _http_get(url: str) -> str:
         async with session.get(url, headers=headers, allow_redirects=False) as resp:
             if resp.status != 200:
                 raise FetchError(f"공지 페이지가 응답하지 않았습니다 (HTTP {resp.status}).")
-            if resp.content_length and resp.content_length > MAX_BYTES:
+            if resp.content_length and resp.content_length > max_bytes:
                 raise FetchError("공지 본문이 너무 큽니다.")
             chunks: list[bytes] = []
             total = 0
             async for chunk in resp.content.iter_chunked(64 * 1024):
                 total += len(chunk)
-                if total > MAX_BYTES:
+                if total > max_bytes:
                     raise FetchError("공지 본문이 너무 큽니다.")
                 chunks.append(chunk)
             charset = resp.charset or "utf-8"
@@ -263,6 +290,66 @@ def _is_bugfix_segment(seg: dict) -> bool:
     return bool(_BUGFIX.search(sentence))
 
 
+def _is_table_header(line: str) -> bool:
+    return " | " in line and "난이도" in line and "레벨" in line and not _LEVEL_NUM.search(line)
+
+
+def _parse_table_row(header: str, line: str) -> dict | None:
+    """입장 조건·골드 표의 한 줄. 열은 머리글로 찾고, 관문별 골드는 더한다("더보기 소모 골드" 열은 뺀다).
+    "13,500 귀속 골드" = 전액 귀속, "16,500 골드(12,375 귀속 골드)" = 괄호 안이 귀속분."""
+    heads = [h.strip() for h in header.split("|")]
+    cells = [c.strip() for c in line.split("|")]
+    if len(cells) != len(heads):
+        return None
+    diff = _DIFF.search(cells[0])
+    if not diff:
+        return None
+    row = {"difficulty": diff.group(0), "mode": next((m for m in ("동료", "파티") if m in cells[0]), None), "level": None, "power": None,
+           "gold": None, "bound": None, "gates": 0}
+    for head, cell in zip(heads, cells):
+        num = re.match(r"\s*([\d,]+)", cell)
+        value = int(num.group(1).replace(",", "")) if num and num.group(1).strip(",") else None
+        if value is None:
+            continue
+        if "전투력" in head:
+            row["power"] = value
+        elif "레벨" in head:
+            row["level"] = value
+        elif ("골드" in head or "골드" in cell) and "더보기" not in head and "소모" not in head:
+            inner = re.search(r"\(\s*([\d,]+)\s*귀속", cell)
+            bound = int(inner.group(1).replace(",", "")) if inner else (value if "귀속" in cell else 0)
+            row["gold"] = (row["gold"] or 0) + value
+            row["bound"] = (row["bound"] or 0) + bound
+            row["gates"] += 1
+    return row
+
+
+def _take_table_row(out: dict, row: dict, line: str) -> None:
+    """같은 난이도가 동료·파티 두 줄로 나온다 — 합계는 같고, 귀속분은 파티 모드 줄을 쓴다.
+    파티 줄이 없는 난이도는 동료 전용(party_mode False)."""
+    d, ev = row["difficulty"], out["evidence"]
+    if d not in out["difficulties"]:
+        out["difficulties"].append(d)
+        ev.setdefault(f"diff:{d}", _clip(line))
+    if row["level"] is not None and d not in out["levels"]:
+        out["levels"][d] = row["level"]
+        ev[f"level:{d}"] = _clip(line)
+    if row["power"] is not None:
+        out["powers"].setdefault(d, row["power"])
+    if row["gold"] is not None:
+        if d not in out["golds"]:
+            out["golds"][d] = row["gold"]
+            ev[f"gold:{d}"] = _clip(line)
+        if row["mode"] is None:  # 모드를 나누지 않은 표 — 귀속·파티 여부는 모른다
+            return
+        if row["mode"] == "동료":
+            out["bounds"].setdefault(d, None)
+            out["party_modes"].setdefault(d, False)
+        else:
+            out["bounds"][d] = row["bound"]
+            out["party_modes"][d] = True
+
+
 def _clip(line: str) -> str:
     return line if len(line) <= 200 else line[:197] + "…"
 
@@ -297,7 +384,7 @@ def extract_segment(seg: dict, now: datetime | None = None) -> dict:
     category = None if prefix in NOT_CATEGORY else prefix
     out: dict = {
         "quoted": seg["name"], "category": category, "kind_word": seg["kind_word"],
-        "levels": {}, "golds": {}, "gates": None, "difficulties": [],
+        "levels": {}, "golds": {}, "powers": {}, "bounds": {}, "party_modes": {}, "gates": None, "difficulties": [],
         "extreme": None, "until": None, "has_numbers": False,
         "evidence": {"name": _clip(seg["lines"][0])},
     }
@@ -311,8 +398,21 @@ def extract_segment(seg: dict, now: datetime | None = None) -> dict:
             ev.setdefault(f"diff:{d}", _clip(line))
 
     gate_max = 0
+    header = None
     for line in lines:
         is_row = " | " in line
+        if _is_table_header(line):
+            header = line
+            continue
+        row = _parse_table_row(header, line) if header and is_row else None
+        if row:
+            _take_table_row(out, row, line)
+            if row["gates"] > gate_max:
+                gate_max = row["gates"]
+                ev["gates"] = _clip(header)
+            continue
+        if not is_row:
+            header = None
         diffs = [(m.start(), m.group(0)) for m in _DIFF.finditer(line)]
         # 익스트림은 난이도로도 쓰이지만 "익스트림 레이드 '…' 종료"처럼 종류 말로도 쓰인다 — 숫자와 짝일 때만 난이도
         for _, d in diffs:
@@ -372,6 +472,7 @@ def extract_segment(seg: dict, now: datetime | None = None) -> dict:
             ev.pop("level:", None)
     out["gates"] = gate_max or None
     out["has_numbers"] = bool(out["levels"] or out["golds"])
+    out["lines"] = lines
     out["text"] = " ".join(lines)
     return out
 
@@ -379,11 +480,13 @@ def extract_segment(seg: dict, now: datetime | None = None) -> dict:
 def parse_notice(html: str, now: datetime | None = None) -> tuple[list[dict], str]:
     """공지 HTML → (레이드별 뽑은 값 목록, 제목). 같은 레이드가 여러 문단에 나오면 합친다."""
     lines, title = html_to_lines(html)
+    return merge_infos(extract_segment(seg, now) for seg in _segments(lines) if not _is_bugfix_segment(seg)), title
+
+
+def merge_infos(infos) -> list[dict]:
+    """같은 레이드끼리 합친다. 값이 겹치면 먼저 나온 쪽."""
     merged: dict[str, dict] = {}
-    for seg in _segments(lines):
-        if _is_bugfix_segment(seg):
-            continue
-        info = extract_segment(seg, now)
+    for info in infos:
         prev = merged.get(info["quoted"])
         if prev is None:
             merged[info["quoted"]] = info
@@ -393,6 +496,9 @@ def parse_notice(html: str, now: datetime | None = None) -> tuple[list[dict], st
                 if d not in prev[key]:
                     prev[key][d] = v
                     prev["evidence"][f"{key[:-1]}:{d}"] = info["evidence"].get(f"{key[:-1]}:{d}")
+        for key in ("powers", "bounds", "party_modes"):
+            for d, v in info[key].items():
+                prev[key].setdefault(d, v)
         for d in info["difficulties"]:
             if d not in prev["difficulties"]:
                 prev["difficulties"].append(d)
@@ -405,8 +511,9 @@ def parse_notice(html: str, now: datetime | None = None) -> tuple[list[dict], st
                 if key in info["evidence"]:
                     prev["evidence"][key] = info["evidence"][key]
         prev["has_numbers"] = prev["has_numbers"] or info["has_numbers"]
+        prev["lines"] = prev["lines"] + info["lines"]
         prev["text"] += " " + info["text"]
-    return list(merged.values()), title
+    return list(merged.values())
 
 
 # ── 지금 레이드와 비교 ─────────────────────────────────────────
@@ -463,6 +570,29 @@ def _category_slots(category: str | None, kind_word: str, raids: dict) -> tuple[
     return (4, None) if kind_word == "던전" else (8, 4)
 
 
+def _part2_fields(info: dict, d: str) -> dict:
+    """표에서 읽은 최소 전투력·귀속 골드·파티 모드 — 읽은 것만."""
+    out = {}
+    if info["powers"].get(d) is not None:
+        out["min_combat_power"] = info["powers"][d]
+    if d in info["party_modes"]:
+        out["bound_gold"] = info["bounds"].get(d)
+        out["party_mode"] = info["party_modes"][d]
+    return out
+
+
+def _announces_new_raid(info: dict, raids: dict) -> bool:
+    """정말 새 레이드를 알리는 글인가. 업데이트 공지의 보상·개편 문단은 옛 콘텐츠 이름을 부르고 그 뒤로 다른
+    소식이 길게 이어진다(2026-12-23 '카양겔' 오인) — "신규/오픈" 같은 말은 그 이름이 든 줄에서만 찾는다."""
+    if info["has_numbers"]:
+        # 지금 있는 어떤 레이드보다도 낮은 레벨이면 옛 콘텐츠 이야기다
+        now_levels = [d["min_level"] for r in raids.values() for d in (r.get("difficulties") or {}).values()]
+        levels = info["levels"].values()
+        return not (levels and now_levels and max(levels) < min(now_levels))
+    name = _core_name(info["quoted"])
+    return any(name in s and _NEW_SIGNAL.search(s) for s in info["lines"])
+
+
 def build_drafts(infos: list[dict], raids: dict, categories: list[dict]) -> list[dict]:
     """뽑은 값 → 초안 목록 [{kind, raid_name, payload, evidence}]."""
     drafts = []
@@ -494,17 +624,19 @@ def build_drafts(infos: list[dict], raids: dict, categories: list[dict]) -> list
                 if lv is None and gd is None:
                     continue
                 now_d = diffs_now.get(d)
+                extra = _part2_fields(info, d)
                 if now_d is None:
                     changes.append({"difficulty": d, "add": True, "min_level": lv, "clear_gold": gd,
-                                    "current_level": None, "current_gold": None})
+                                    "current_level": None, "current_gold": None, **extra})
                     continue
                 cur_gold = now_d.get("clear_gold", gold_now.get(d))
-                if (lv is not None and lv != now_d.get("min_level")) or (gd is not None and gd != cur_gold):
+                if (lv is not None and lv != now_d.get("min_level")) or (gd is not None and gd != cur_gold) \
+                        or any(k in now_d and now_d[k] != v for k, v in extra.items()):
                     changes.append({
                         "difficulty": d, "add": False,
                         "min_level": lv if lv is not None else now_d.get("min_level"),
                         "clear_gold": gd if gd is not None else cur_gold,
-                        "current_level": now_d.get("min_level"), "current_gold": cur_gold,
+                        "current_level": now_d.get("min_level"), "current_gold": cur_gold, **extra,
                     })
             if changes:
                 total, split = _category_slots(cur.get("category"), info["kind_word"], raids)
@@ -518,7 +650,7 @@ def build_drafts(infos: list[dict], raids: dict, categories: list[dict]) -> list
         # 새 레이드 — 숫자나 "신규/오픈" 같은 말이 없으면 단순 언급일 수 있어 만들지 않는다
         if info["extreme"] == "end":
             continue
-        if not (info["has_numbers"] or _NEW_SIGNAL.search(info["text"])):
+        if not _announces_new_raid(info, raids):
             continue
         cat_existing = match_category(info["category"], categories)
         category_is_new = bool(info["category"]) and cat_existing is None
@@ -539,7 +671,8 @@ def build_drafts(infos: list[dict], raids: dict, categories: list[dict]) -> list
             "total_slots": total,
             "party_split": split,
             "difficulties": [
-                {"difficulty": d, "min_level": info["levels"].get(d), "clear_gold": info["golds"].get(d)}
+                {"difficulty": d, "min_level": info["levels"].get(d), "clear_gold": info["golds"].get(d),
+                 **_part2_fields(info, d)}
                 for d in diff_names
             ],
             "available_until": info["until"] if info["extreme"] == "open" else None,
@@ -556,8 +689,11 @@ async def _current_state() -> tuple[dict, list[dict]]:
     return await db.get_raids_dict(), await db.get_categories()
 
 
-async def drafts_from_html(link: str, title: str, html: str) -> dict:
+async def drafts_from_html(link: str, title: str, html: str, table_html: str | None = None) -> dict:
     infos, page_title = parse_notice(html)
+    if table_html:
+        # 표 쪽 숫자가 본문 문장보다 정확하다 — 먼저 넣어 우선하게 한다
+        infos = merge_infos(parse_notice(table_html)[0] + infos)
     raids, categories = await _current_state()
     drafts = build_drafts(infos, raids, categories)
     created = 0
@@ -580,7 +716,14 @@ async def build_from_link(link: str, title: str = "") -> dict:
     except Exception as e:
         log.warning("raid draft fetch failed: %s: %s", type(e).__name__, e)
         return {"success": False, "found": 0, "created": 0, "reason": "공지 페이지를 읽지 못했습니다. 잠시 후 다시 시도해주세요."}
-    return await drafts_from_html(canonical, title, html)
+    table_html = None
+    table_url = linked_table_url(html)
+    if table_url:
+        try:
+            table_html = await _http_get(table_url, CDN_MAX_BYTES)
+        except Exception as e:  # 표를 못 읽어도 본문으로 계속한다
+            log.warning("raid draft table fetch failed: %s: %s", type(e).__name__, e)
+    return await drafts_from_html(canonical, title, html, table_html)
 
 
 async def create_drafts_from_notice(link: str, title: str) -> int:
@@ -619,6 +762,13 @@ def _validation_error(min_level, total_slots, party_split, gates, clear_gold) ->
     return None
 
 
+_EXTRA_KEYS = ("min_combat_power", "bound_gold", "party_mode")
+
+
+def _extra_args(d: dict) -> dict:
+    return {k: d[k] for k in _EXTRA_KEYS if k in d}
+
+
 async def _log(discord_id: str, action: str, summary: str, **kw) -> None:
     from bot.services.admin_log import record_admin_action
 
@@ -653,7 +803,7 @@ async def _apply_new(draft: dict, p: dict, discord_id: str) -> dict:
         err = _validation_error(lv, total, split, gates, gold)
         if err:
             return {"success": False, "reason": err}
-        diffs.append((dn, lv, gold))
+        diffs.append((dn, lv, gold, _extra_args(d)))
     if not diffs:
         return {"success": False, "reason": "난이도를 하나 이상 넣어주세요."}
     if len({d[0] for d in diffs}) != len(diffs):
@@ -680,9 +830,9 @@ async def _apply_new(draft: dict, p: dict, discord_id: str) -> dict:
     try:
         if not await db.add_raid(name, short, icon, category):
             raise RuntimeError(f'"{name}" 레이드를 추가하지 못했습니다. (이미 있는 이름일 수 있어요)')
-        for dn, lv, gold in diffs:
+        for dn, lv, gold, extra in diffs:
             next_sort = await db.get_next_difficulty_sort_order(name)
-            if not await db.add_difficulty(name, dn, lv, total, split, gates, next_sort, gold):
+            if not await db.add_difficulty(name, dn, lv, total, split, gates, next_sort, gold, **extra):
                 raise RuntimeError(f"{dn} 난이도를 추가하지 못했습니다.")
         if until:
             await db.set_raid_period(name, None, until)
@@ -694,7 +844,7 @@ async def _apply_new(draft: dict, p: dict, discord_id: str) -> dict:
         await raids_module.reload()
         return {"success": False, "reason": str(e) if isinstance(e, RuntimeError) else "레이드를 추가하지 못했습니다."}
     await raids_module.reload()
-    diff_text = ", ".join(f"{dn} {lv}" for dn, lv, _ in diffs)
+    diff_text = ", ".join(f"{dn} {lv}" for dn, lv, *_ in diffs)
     summary = f'공지 초안 승인: 레이드 "{name}" 추가 ({category}{" · 새 카테고리" if created_category else ""}, {diff_text})'
     await _log(
         discord_id, "raid.create", summary, target=name,
@@ -729,31 +879,32 @@ async def _apply_change(draft: dict, p: dict, discord_id: str) -> dict:
             err = _validation_error(lv, total, split, gates, gold)
             if err:
                 return {"success": False, "reason": err}
-            plan.append(("add", dn, lv, total, split, gates, gold))
+            plan.append(("add", dn, lv, total, split, gates, gold, _extra_args(c)))
             continue
         lv = lv if lv is not None else now_d.get("min_level")
         err = _validation_error(lv, now_d["total_slots"], now_d.get("party_split"), now_d.get("gates") or 1, gold)
         if err:
             return {"success": False, "reason": err}
-        plan.append(("update", dn, lv, now_d["total_slots"], now_d.get("party_split"), now_d.get("gates") or 1, gold))
+        plan.append(("update", dn, lv, now_d["total_slots"], now_d.get("party_split"), now_d.get("gates") or 1, gold, _extra_args(c)))
         before.append({
             "difficulty": dn, "min_level": now_d.get("min_level"), "total_slots": now_d["total_slots"],
             "party_split": now_d.get("party_split"), "gates": now_d.get("gates") or 1,
             "clear_gold": now_d.get("clear_gold", gold_now.get(dn)),
+            "extra": {k: now_d[k] for k in _EXTRA_KEYS if k in now_d},
         })
     if not plan:
         return {"success": False, "reason": "바꿀 난이도가 없습니다."}
     texts = []
-    for op, dn, lv, total, split, gates, gold in plan:
+    for op, dn, lv, total, split, gates, gold, extra in plan:
         if op == "add":
             next_sort = await db.get_next_difficulty_sort_order(name)
-            if not await db.add_difficulty(name, dn, lv, total, split, gates, next_sort, gold):
+            if not await db.add_difficulty(name, dn, lv, total, split, gates, next_sort, gold, **extra):
                 await raids_module.reload()
                 return {"success": False, "reason": f"{dn} 난이도를 추가하지 못했습니다."}
             added.append(dn)
             texts.append(f"{dn} 추가 {lv}")
         else:
-            await db.update_difficulty(name, dn, lv, total, split, gates, clear_gold=gold)
+            await db.update_difficulty(name, dn, lv, total, split, gates, clear_gold=gold, **extra)
             texts.append(f"{dn} 입장 {lv} · 골드 {gold if gold is not None else '미입력'}")
     await raids_module.reload()
     await _log(
@@ -799,6 +950,14 @@ async def apply_draft(draft_id: int, discord_id: str, payload: dict | None) -> d
     if not await store.claim_draft(draft_id, "applied", discord_id):
         return {"success": False, "reason": "이미 처리한 초안입니다."}
     p = {**draft["payload"], **(payload or {})}
+    # 화면 폼은 이름·레벨·골드만 보낸다 — 공지 표에서 읽은 전투력·귀속·파티 모드는 초안 값을 이어 쓴다
+    for key in ("difficulties", "changes"):
+        stored = {d.get("difficulty"): d for d in draft["payload"].get(key) or []}
+        if payload and payload.get(key):
+            p[key] = [
+                {**{k: v for k, v in stored.get(d.get("difficulty"), {}).items() if k in _EXTRA_KEYS}, **d}
+                for d in payload[key]
+            ]
     handler = {"new": _apply_new, "change": _apply_change, "end": _apply_end}.get(draft["kind"])
     try:
         result = await handler(draft, p, discord_id) if handler else {"success": False, "reason": "알 수 없는 초안입니다."}
@@ -856,7 +1015,7 @@ async def perform_undo(undo: dict) -> tuple[bool, str | None]:
         for b in undo.get("before") or []:
             await db.update_difficulty(
                 name, b["difficulty"], b["min_level"], b["total_slots"], b.get("party_split"), b.get("gates") or 1,
-                clear_gold=b.get("clear_gold"),
+                clear_gold=b.get("clear_gold"), **(b.get("extra") or {}),
             )
         await raids_module.reload()
         return True, None

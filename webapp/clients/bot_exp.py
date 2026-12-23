@@ -26,30 +26,6 @@ async def _get(path: str, params: dict, timeout: float = 8) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-async def get_loa_overview(discord_id: str) -> dict | None:
-    """공용 로스트아크 개요. 설정 화면은 gold_island_subscribed(내 구독 여부)만 쓴다."""
-    return await _get("/loa/overview", {"discord_id": discord_id})
-
-
-async def set_gold_island_subscription(discord_id: str, enabled: bool) -> dict:
-    """골드섬 10분 전 DM 구독 켜기/끄기. 실패하면 {"success": False, "reason": ...}."""
-    try:
-        resp = await _get_client().post(
-            f"{config.BOT_API_BASE_URL}{_BASE}/loa/gold-island-subscription",
-            json={"discord_id": discord_id, "enabled": enabled},
-            headers=_headers(),
-            timeout=10,
-        )
-        if resp.status_code == 404:
-            return {"success": False, "reason": "봇 서버가 아직 이 기능을 지원하지 않습니다."}
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:  # noqa: BLE001
-        log.info("골드섬 구독 변경 실패: %s", exc)
-        return {"success": False, "reason": "봇 서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요."}
-    return data if isinstance(data, dict) else {"success": False}
-
-
 async def get_loa_prices() -> dict | None:
     """시세 추적 아이템. {"available", "fetched_at", "items": [...]} 또는 None."""
     return await _get("/loa/prices", {})

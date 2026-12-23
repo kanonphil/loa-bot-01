@@ -163,7 +163,7 @@
         {% set when_day, when_time = p.schedule.when.rpartition(' ')[0], p.schedule.when.rpartition(' ')[2] %}
         <div class="hp-row">
           <a class="hp-when" href="/parties/{{ p.message_id }}"><b class="num">{{ when_time }}</b><span>{{ when_day }}</span></a>
-          <a class="hp-what" href="/parties/{{ p.message_id }}"><b>{{ p.raid_name }} {{ p.difficulty }} {{ ui.chip(p.proficiency) }}</b><span>최소 <span class="num">{{ p.min_level }}</span> · 참여 가능: {{ p.fits | join(", ") }}</span></a>
+          <a class="hp-what" href="/parties/{{ p.message_id }}"><b>{{ p.raid_name }} {{ p.difficulty }} {{ ui.chip(p.proficiency) }}</b><span>최소 {{ p.requirement }} · 참여 가능: {{ p.fits | join(", ") }}</span></a>
           <span class="hp-fill"><b class="num">{{ p.comp.filled }}/{{ p.comp.total }}</b>딜 {{ p.comp.dps }}/{{ p.comp.dps_total }} · 폿 {{ p.comp.sup }}/{{ p.comp.sup_total }}</span>
           <span class="hp-act">
             {% set opts = p.join.options %}
@@ -212,29 +212,8 @@
     </section>
   </div>
 
-  {# ══ 작은 칸: 오늘의 콘텐츠 → 진행 중 이벤트 → 시세 → 이번 주 골드 ══ #}
+  {# ══ 작은 칸: 진행 중 이벤트 → 시세 → 이번 주 골드 ══ #}
   <div class="home-side">
-
-    {% if today %}
-    <section class="ui-card hc-side hc-today" aria-labelledby="today-title">
-      <div class="hc-head"><h2 class="ui-card-title" id="today-title">오늘의 콘텐츠</h2><span class="meta">{{ today.date }}</span></div>
-      <div class="hc-list">
-        {% for r in today.rows %}
-        <div class="hc-cl{% if r.ended %} is-ended{% endif %}">
-          <span class="k">{{ r.label }}</span>
-          <span class="v">{{ r.name }}{% if r.more %} <span class="meta">외 {{ r.more }}</span>{% endif %}{% if r.gold %} {{ ui.chip("골드", "warn") }}{% endif %}</span>
-          <span class="t num"{% if r.rel %} title="{{ r.rel }}"{% endif %}>{{ r.time }}</span>
-        </div>
-        {% endfor %}
-      </div>
-      <div class="hc-switch-row">
-        <span class="hc-switch-label" id="gold-sw-label">골드섬 10분 전 디스코드 알림</span>
-        {{ ui.switch(gold_island_subscribed, labelledby="gold-sw-label", attrs="data-gold-switch") }}
-      </div>
-    </section>
-    {% elif loa_note %}
-    <section class="ui-card hc-side hc-today"><h2 class="ui-card-title">오늘의 콘텐츠</h2><p class="hc-muted">{{ loa_note }}</p></section>
-    {% endif %}
 
     {% if events %}
     <section class="ui-card hc-side hc-event" aria-labelledby="event-title">

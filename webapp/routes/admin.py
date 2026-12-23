@@ -68,6 +68,21 @@ def _parse_gold(raw: str) -> tuple[int | None, str | None]:
     return int(raw), None
 
 
+def _part2_fields(min_combat_power: str | None, bound_gold: str | None, party_mode: str | None) -> tuple[dict, str | None]:
+    """난이도 폼의 2부 칸 — 비우면 null, 칸 자체가 없으면(예전 화면) 보내지 않아 기존 값이 남는다.
+    party_mode는 "1"(공대 가능)/"0"(동료 전용)."""
+    out: dict = {}
+    for key, raw, label in (("min_combat_power", min_combat_power, "최소 전투력"), ("bound_gold", bound_gold, "귀속 골드")):
+        if raw is None:
+            continue
+        out[key], error = _parse_gold(raw)
+        if error:
+            return {}, f"{label}은(는) 0 이상의 숫자로 입력해주세요."
+    if party_mode is not None:
+        out["party_mode"] = party_mode != "0"
+    return out, None
+
+
 def _parse_order(raw: str) -> list[str]:
     """순서 저장 폼의 hidden input — 드래그/↑↓로 만든 최종 배열을 JSON으로 받는다."""
     try:
@@ -382,14 +397,17 @@ async def add_difficulty(
     raid_name: str = Form(...), difficulty: str = Form(...),
     min_level: int = Form(...), total_slots: int = Form(...),
     party_split: str = Form(""), gates: int = Form(1), clear_gold: str = Form(""),
+    min_combat_power: str | None = Form(None), bound_gold: str | None = Form(None), party_mode: str | None = Form(None),
     user: dict = Depends(require_admin),
 ):
     split, split_error = _parse_split(party_split)
     gold, gold_error = _parse_gold(clear_gold)
-    if split_error or gold_error:
-        return redirect_with_toast(_raids_path(raid_name), split_error or gold_error, "error")
+    part2, part2_error = _part2_fields(min_combat_power, bound_gold, party_mode)
+    error = split_error or gold_error or part2_error
+    if error:
+        return redirect_with_toast(_raids_path(raid_name), error, "error")
     result = await bot_admin.add_difficulty(
-        user["discord_id"], raid_name, difficulty.strip(), min_level, total_slots, split, gates, gold,
+        user["discord_id"], raid_name, difficulty.strip(), min_level, total_slots, split, gates, gold, **part2,
     )
     return _redirect(
         "난이도를 추가하지 못했습니다. (이미 있는 이름일 수 있어요)", result, _raids_path(raid_name),
@@ -402,14 +420,17 @@ async def update_difficulty(
     raid_name: str = Form(...), difficulty: str = Form(...),
     min_level: int = Form(...), total_slots: int = Form(...),
     party_split: str = Form(""), gates: int = Form(1), clear_gold: str = Form(""),
+    min_combat_power: str | None = Form(None), bound_gold: str | None = Form(None), party_mode: str | None = Form(None),
     user: dict = Depends(require_admin),
 ):
     split, split_error = _parse_split(party_split)
     gold, gold_error = _parse_gold(clear_gold)
-    if split_error or gold_error:
-        return redirect_with_toast(_raids_path(raid_name), split_error or gold_error, "error")
+    part2, part2_error = _part2_fields(min_combat_power, bound_gold, party_mode)
+    error = split_error or gold_error or part2_error
+    if error:
+        return redirect_with_toast(_raids_path(raid_name), error, "error")
     result = await bot_admin.update_difficulty(
-        user["discord_id"], raid_name, difficulty, min_level, total_slots, split, gates, gold,
+        user["discord_id"], raid_name, difficulty, min_level, total_slots, split, gates, gold, **part2,
     )
     return _redirect("난이도를 수정하지 못했습니다.", result, _raids_path(raid_name), "난이도를 저장했습니다. 이미 개설된 공대에는 적용되지 않습니다.")
 
@@ -419,14 +440,17 @@ async def save_difficulty(
     raid_name: str = Form(...), old_difficulty: str = Form(...), difficulty: str = Form(...),
     min_level: int = Form(...), total_slots: int = Form(...),
     party_split: str = Form(""), gates: int = Form(1), clear_gold: str = Form(""),
+    min_combat_power: str | None = Form(None), bound_gold: str | None = Form(None), party_mode: str | None = Form(None),
     user: dict = Depends(require_admin),
 ):
     """난이도 수정 대화상자 — 이름이 바뀌었으면 연쇄 변경을 먼저 하고, 수치를 저장한다."""
     uid = user["discord_id"]
     split, split_error = _parse_split(party_split)
     gold, gold_error = _parse_gold(clear_gold)
-    if split_error or gold_error:
-        return redirect_with_toast(_raids_path(raid_name), split_error or gold_error, "error")
+    part2, part2_error = _part2_fields(min_combat_power, bound_gold, party_mode)
+    error = split_error or gold_error or part2_error
+    if error:
+        return redirect_with_toast(_raids_path(raid_name), error, "error")
     difficulty = difficulty.strip()
     current = old_difficulty
     if difficulty and difficulty != old_difficulty:
@@ -436,7 +460,7 @@ async def save_difficulty(
         if not result.get("unchanged"):
             await notification_store.rename_difficulty(raid_name, old_difficulty, difficulty)
         current = difficulty
-    result = await bot_admin.update_difficulty(uid, raid_name, current, min_level, total_slots, split, gates, gold)
+    result = await bot_admin.update_difficulty(uid, raid_name, current, min_level, total_slots, split, gates, gold, **part2)
     return _redirect("난이도를 수정하지 못했습니다.", result, _raids_path(raid_name), "난이도를 저장했습니다. 이미 개설된 공대에는 적용되지 않습니다.")
 
 
