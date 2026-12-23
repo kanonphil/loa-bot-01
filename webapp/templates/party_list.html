@@ -32,7 +32,7 @@
   {% else %}
   <div class="ui-card table-card pt-tablecard">
     <table class="table pt-table" id="party-list">
-      <thead><tr><th scope="col">레이드</th><th scope="col">일정</th><th scope="col">구성</th><th scope="col" class="n">인원</th><th scope="col">참여</th></tr></thead>
+      <thead><tr><th scope="col">레이드</th><th scope="col">일정</th><th scope="col">입장 조건 · 골드</th><th scope="col">구성</th><th scope="col" class="n">인원</th><th scope="col">참여</th></tr></thead>
       <tbody>
       {% for p in parties %}
       {% set j = p.join %}
@@ -51,6 +51,7 @@
           {% if p.overdue %}{{ ui.chip("일정 지남", "danger") }}
           {% elif p.schedule.countdown %}{{ ui.chip(p.schedule.countdown, p.schedule.tone) }}{% endif %}
         </td>
+        <td class="pt-cell-need"><span>{{ p.requirement }}</span>{% if p.gold %}<span class="pt-sub">{% if p.gold.normal %}일반 {{ '{:,}'.format(p.gold.normal) }}{% if p.gold.bound %} · {% endif %}{% endif %}{% if p.gold.bound %}귀속 {{ '{:,}'.format(p.gold.bound) }}{% endif %}</span>{% endif %}</td>
         <td class="pt-cell-comp">딜 <span class="num">{{ p.comp.dps }}/{{ p.comp.dps_total }}</span> · <span class="{% if p.comp.lacks_support and p.status == 'recruiting' %}pt-warn{% endif %}">폿 <span class="num">{{ p.comp.sup }}/{{ p.comp.sup_total }}</span></span></td>
         <td class="pt-cell-count n">{{ p.comp.filled }}/{{ p.comp.total }}</td>
         <td class="pt-cell-join">

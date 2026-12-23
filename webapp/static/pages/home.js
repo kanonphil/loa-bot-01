@@ -121,6 +121,7 @@
       var lbl = el.querySelector("[data-done-label]");
       if (lbl) lbl.textContent = diff + " 클리어";
       syncDiffLabels(el, diff);
+      if (el.classList.contains("hw-tile")) renderTileGold(el);
     });
     syncRaidRow(raid);
   }
@@ -146,6 +147,7 @@
     itemsFor(char, raid).forEach(function (el) {
       el.dataset.diff = diff;
       syncDiffLabels(el, diff);
+      if (el.classList.contains("hw-tile")) renderTileGold(el);
     });
   }
 
@@ -209,6 +211,43 @@
     }
   }
 
+  // 칸의 골드 글자 — 고른 난이도의 일반/귀속, 주 2회를 넘는 칸은 "골드 없음"
+  function renderTileGold(tile) {
+    var label = tile.querySelector("[data-gold-label]");
+    if (!label) return;
+    var map = {};
+    try { map = JSON.parse(tile.dataset.gold || "{}"); } catch (e) { map = {}; }
+    var g = map[tile.dataset.diff];
+    label.textContent = "";
+    function add(text, cls) {
+      var span = document.createElement("span");
+      if (cls) span.className = cls;
+      span.textContent = text;
+      label.appendChild(span);
+    }
+    if (tile.hasAttribute("data-unpaid")) add("골드 없음");
+    else if (g) {
+      if (g[0]) add("일반 " + g[0].toLocaleString("ko-KR"), "hw-g");
+      if (g[1]) add("귀속 " + g[1].toLocaleString("ko-KR"));
+    }
+  }
+
+  function applyGold(part) {
+    all("[data-gold-char]", part).forEach(function (li) {
+      var name = li.dataset.goldChar, unpaid = li.dataset.unpaid.split("|");
+      all("[data-row-gold]").forEach(function (el) {
+        if (el.dataset.rowGold !== name) return;
+        el.querySelector("[data-row-earned]").textContent = Number(li.dataset.earned).toLocaleString("ko-KR");
+        el.querySelector("[data-row-total]").textContent = Number(li.dataset.total).toLocaleString("ko-KR");
+      });
+      all(".hw-tile[data-hw-item]").forEach(function (tile) {
+        if (tile.dataset.char !== name) return;
+        tile.toggleAttribute("data-unpaid", unpaid.indexOf(tile.dataset.raid) >= 0);
+        renderTileGold(tile);
+      });
+    });
+  }
+
   function refreshGold() {
     if (!document.getElementById("home-gold")) return;
     fetch("/main/gold", { credentials: "same-origin" })
@@ -219,7 +258,7 @@
         tpl.innerHTML = html.trim();
         var fresh = tpl.content.firstElementChild;
         var cur = document.getElementById("home-gold");
-        if (fresh && cur) cur.replaceWith(fresh);
+        if (fresh && cur) { cur.replaceWith(fresh); applyGold(fresh); }
       })
       .catch(function () { /* 골드 카드는 부가 정보 — 실패해도 체크 결과는 그대로 */ });
   }
@@ -452,7 +491,9 @@
         setDiff(char, raid, prev);
         shake(itemsFor(char, raid));
         toast("err", res.reason || "난이도를 저장하지 못했습니다.");
+        return;
       }
+      refreshGold();
     });
   }
 

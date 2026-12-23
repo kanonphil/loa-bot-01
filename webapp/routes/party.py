@@ -68,6 +68,8 @@ def _row_view(party: dict, raids: dict, summary: dict | None, parties: list[dict
         "leader_name": _leader_name(party),
         "overdue": bool(sched.get("is_past") and active),
         "join": party_logic.list_row_join(party, summary, parties, discord_id, raids),
+        "requirement": party_logic.requirement(party, raids),
+        "gold": party_logic.party_gold(party, raids),
     })
     return view
 
@@ -416,6 +418,7 @@ async def _detail_context(
     period = period_view(raid_info["available_until"]) if raid_info.get("available_until") else None
     diff_info = (raid_info.get("difficulties") or {}).get(party["difficulty"], {})
     groups = party_logic.group_layout(party, diff_info.get("party_split"))
+    party_logic.mark_power(groups, party, diff_info)
     comp = party_logic.composition(party)
 
     difficulty_options = []
@@ -458,6 +461,7 @@ async def _detail_context(
         "multi_group": len(groups) > 1,
         "comp": comp,
         "requirement": party_logic.requirement(party, raids),
+        "gold": party_logic.party_gold(party, raids),
         "difficulty_options": difficulty_options,
         "proficiency_options": proficiency_options,
         "period": period,

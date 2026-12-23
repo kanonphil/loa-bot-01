@@ -542,7 +542,23 @@ async def party_detail(message_id: str):
     return None
   slots = await db.get_party_slots(message_id)
   waitlist = await db.get_waitlist(message_id)
-  return {**party, "slots": slots, "waitlist_count": len(waitlist)}
+  return {**party, "slots": await _slots_with_power(slots), "waitlist_count": len(waitlist)}
+
+
+async def _slots_with_power(slots: list[dict]) -> list[dict]:
+  """자리마다 저장해 둔 아이템 레벨·전투력·받은 시각을 붙인다(API 호출 없음). 게스트·못 찾은 캐릭터는 그대로."""
+  by_user: dict[str, dict] = {}
+  for s in slots:
+    uid = s.get("discord_id")
+    if uid and uid not in by_user:
+      chars = await db.get_cached_characters(uid, max_age_hours=99999)
+      by_user[uid] = {c["character_name"]: c for c in chars}
+  out = []
+  for s in slots:
+    c = by_user.get(s.get("discord_id"), {}).get(s.get("character_name"))
+    out.append({**s, "item_level": c.get("item_level"), "combat_power": c.get("combat_power"),
+                "combat_power_at": c.get("combat_power_at")} if c else s)
+  return out
 
 
 @router.get("/parties/{message_id}/eligibility")

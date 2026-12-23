@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from webapp.raid_entry import check_entry, requirement_text
+from webapp.raid_entry import check_entry, difficulty_gold, requirement_text
 from webapp.format import KST, STATUS_LABELS, _parse, next_reset, status_view  # noqa: F401 — 상태 표기는 format 한 곳
 
 # 같은 캐릭터가 이 간격 안의 다른 공대에 있으면 같은 시간으로 본다
@@ -26,6 +26,24 @@ def party_difficulty(party: dict, raids: dict) -> dict:
 def requirement(party: dict, raids: dict) -> str:
     """"전투력 2,650 · 레벨 1715" — 레벨은 공대를 열 때 값, 전투력은 지금 레이드 설정."""
     return requirement_text(party.get("min_level"), party_difficulty(party, raids).get("min_combat_power"))
+
+
+def party_gold(party: dict, raids: dict) -> dict | None:
+    """공대 난이도의 골드 {"normal", "bound"} — 골드가 없으면 None."""
+    total, bound = difficulty_gold(party_difficulty(party, raids))
+    return {"normal": total - bound, "bound": bound} if total else None
+
+
+def mark_power(groups: list[dict], party: dict, diff: dict) -> None:
+    """자리마다 전투력이 입장 조건에 못 미치는지(power_short)·확인이 필요한지(power_note) 표시한다."""
+    for g in groups:
+        for s in g["slots"]:
+            if not s.get("filled") or s.get("item_level") is None:
+                continue
+            entry = check_entry(s["item_level"], s.get("combat_power"), s.get("combat_power_at"),
+                                party.get("min_level"), diff.get("min_combat_power"))
+            s["power_short"] = bool(entry["cp_short"])
+            s["power_note"] = entry["note"]
 
 
 def is_ended(party: dict) -> bool:

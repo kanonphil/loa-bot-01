@@ -267,3 +267,14 @@
 /* 장비 열이 길어진 만큼 영수증은 안쪽 스크롤 없이 다 보이게. 1열 아래 보주는 바로 붙인다. */
 .equip-grid.is-v11 .equip-receipt { max-height: none; }
 @media (min-width: 901px) { .equip-grid.is-v11 { grid-template-rows: auto 1fr; } }
+
+/* ── 주간 골드 · 전투력 확인 · 접어 둔 관리 ── */
+.exp-page .exp-char-stats { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+.exp-gold { color: var(--gold); }
+.exp-stale { margin: 0; font-size: var(--fs-meta); color: var(--warn); }
+.exp-manage > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--text-muted); font-weight: 600; }
+.exp-manage > summary::before { content: "\25B8"; font-size: 11px; }
+.exp-manage[open] > summary::before { content: "\25BE"; }
+.exp-manage > summary::-webkit-details-marker { display: none; }
+.exp-manage > summary { list-style: none; }
+.exp-manage > section { margin-bottom: var(--sp-4); }

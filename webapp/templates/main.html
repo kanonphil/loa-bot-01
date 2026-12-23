@@ -3,7 +3,6 @@
 {% import "_home_macros.html" as hm %}
 {% block head %}<link rel="stylesheet" href="/static/pages/home.css?v={{ static_version }}">{% endblock %}
 {% block page_top %}<h1>이번 주</h1>{% endblock %}
-{% block page_desc %}이번 주 숙제와 공대 일정을 한 곳에서 체크합니다.{% endblock %}
 {% block above_top %}
 {% if maintenance %}
 <div class="banner {{ 'warn' if maintenance.active else 'info' }}" role="status">
@@ -20,21 +19,78 @@
 {{ ui.banner("숙제표를 불러오지 못했습니다. 봇 서버가 응답하지 않습니다.", "err", "새로고침", "home-reload") }}
 {% endif %}
 
-{# ══ 숫자 카드 4장 ══ #}
-<div class="hs-stats">
-  {% for s in stats %}
-  <div class="hs-stat{% if s.tone %} is-{{ s.tone }}{% endif %}" data-stat="{{ s.key }}">
-    <div class="hs-k">{{ hm.stat_icon(s.icon) }}<span>{{ s.label }}</span></div>
-    <div class="hs-v num"><span data-stat-value>{{ s.value }}</span><small data-stat-unit>{{ s.unit }}</small></div>
-  </div>
-  {% endfor %}
+{# ══ 한 줄 요약: 골드 + 숙제·공대·초기화 ══ #}
+<div class="hs-strip">
+  {% include "_home_gold.html" %}
+  <dl class="hs-nums hs-stats">
+    {% for s in stats %}
+    <div class="hs-stat{% if s.tone %} is-{{ s.tone }}{% endif %}" data-stat="{{ s.key }}">
+      <dt>{{ s.label }}</dt>
+      <dd class="num"><span data-stat-value>{{ s.value }}</span><small data-stat-unit>{{ s.unit }}</small></dd>
+    </div>
+    {% endfor %}
+  </dl>
 </div>
 
 <div class="home-grid">
 
-  {# ══ 큰 칸: 할 일 → 숙제 → 공대 ══ #}
+  {# ══ 큰 칸: 숙제 ══ #}
   <div class="home-main">
 
+    {% if has_characters %}
+    {% set hw = homework %}
+    <section class="ui-card hc-hw" id="hw" aria-labelledby="hw-title" data-hw>
+      <div class="hc-head hw-head">
+        <h2 class="ui-card-title" id="hw-title">숙제</h2>
+        <span class="hw-count"><b class="num"><span data-hw-done>{{ hw.done }}</span>/<span data-hw-total>{{ hw.total }}</span></b> <span class="meta">완료</span></span>
+        <span class="hc-sp"></span>
+        <button type="button" class="btn hw-left" data-hw-left aria-pressed="false">남은 것만</button>
+        <span class="hc-brk"></span>
+        <div class="hc-seg" role="group" aria-label="숙제 보기">
+          <button type="button" data-hw-view="char" aria-pressed="true">캐릭터별</button><button type="button" data-hw-view="raid" aria-pressed="false">레이드별</button>
+        </div>
+        {% set sel = hw.select_characters %}
+        {% if sel | length > 1 %}
+        <button type="button" class="btn" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="hw-select-menu">레이드 고르기</button>
+        <div class="menu hw-select-menu" id="hw-select-menu" data-float="end" role="menu" aria-label="레이드를 고를 캐릭터" hidden>
+          {% for c in sel %}
+          <a class="menu-item" role="menuitem" href="/raid-check/select/{{ c.name | urlencode }}">{{ c.name }}<span class="menu-state">{{ c.cls }}</span></a>
+          {% endfor %}
+        </div>
+        {% elif sel %}
+        <a class="btn" href="/raid-check/select/{{ sel[0].name | urlencode }}">레이드 고르기</a>
+        {% endif %}
+        <a class="btn" href="/raid-check/history">지난 주</a>
+      </div>
+      {{ ui.gauge(hw.pct, "ok" if hw.total and hw.done >= hw.total else "") }}
+
+      <div class="hw-panel" data-hw-panel="char">
+        {% for row in hw.active %}{{ hm.crow(row) }}{% endfor %}
+        {% if not hw.active and hw.finished %}<p class="hc-muted hw-all">이번 주 숙제를 모두 끝냈습니다.</p>{% endif %}
+        {% if hw.finished %}
+        <details class="hw-fin">
+          <summary>이번 주 다 끝낸 캐릭터 <b class="num">{{ hw.finished | length }}</b>명</summary>
+          {% for row in hw.finished %}{{ hm.crow(row) }}{% endfor %}
+        </details>
+        {% endif %}
+        {% for x in extreme %}{{ hm.extreme_row(x, loop.index0) }}{% endfor %}
+      </div>
+
+      <div class="hw-panel" data-hw-panel="raid" hidden>
+        {% for r in hw.raids %}{{ hm.rrow(r) }}{% endfor %}
+        {% for x in extreme %}{{ hm.extreme_row(x, "r" ~ loop.index0) }}{% endfor %}
+      </div>
+    </section>
+    {% elif not summary_failed %}
+    <section class="ui-card hc-hw">
+      {{ ui.empty("등록된 캐릭터가 없습니다", "로스트아크 API 키를 넣으면 원정대 캐릭터가 한 번에 들어옵니다.", "원정대 연결", "/expedition", "🧭") }}
+    </section>
+    {% endif %}
+
+  </div>
+
+  {# ══ 옆 칸: 할 일 → 공대 ══ #}
+  <div class="home-rail">
     {% if todo_count %}
     <section class="ui-card has-stripe is-warn hc-todo" id="todo" aria-labelledby="todo-title">
       <div class="hc-head"><h2 class="ui-card-title" id="todo-title">할 일</h2>{{ ui.chip(todo_count ~ "건", "warn") }}</div>
@@ -89,56 +145,6 @@
         </div>
       </div>
       {% endfor %}
-    </section>
-    {% endif %}
-
-    {% if has_characters %}
-    {% set hw = homework %}
-    <section class="ui-card hc-hw" id="hw" aria-labelledby="hw-title" data-hw>
-      <div class="hc-head hw-head">
-        <h2 class="ui-card-title" id="hw-title">숙제</h2>
-        <span class="hw-count"><b class="num"><span data-hw-done>{{ hw.done }}</span>/<span data-hw-total>{{ hw.total }}</span></b> <span class="meta">완료</span></span>
-        <span class="hc-sp"></span>
-        <button type="button" class="btn hw-left" data-hw-left aria-pressed="false">남은 것만</button>
-        <span class="hc-brk"></span>
-        <div class="hc-seg" role="group" aria-label="숙제 보기">
-          <button type="button" data-hw-view="char" aria-pressed="true">캐릭터별</button><button type="button" data-hw-view="raid" aria-pressed="false">레이드별</button>
-        </div>
-        {% set sel = hw.select_characters %}
-        {% if sel | length > 1 %}
-        <button type="button" class="btn" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="hw-select-menu">레이드 고르기</button>
-        <div class="menu hw-select-menu" id="hw-select-menu" data-float="end" role="menu" aria-label="레이드를 고를 캐릭터" hidden>
-          {% for c in sel %}
-          <a class="menu-item" role="menuitem" href="/raid-check/select/{{ c.name | urlencode }}">{{ c.name }}<span class="menu-state">{{ c.cls }}</span></a>
-          {% endfor %}
-        </div>
-        {% elif sel %}
-        <a class="btn" href="/raid-check/select/{{ sel[0].name | urlencode }}">레이드 고르기</a>
-        {% endif %}
-        <a class="btn" href="/raid-check/history">지난 주</a>
-      </div>
-      {{ ui.gauge(hw.pct, "ok" if hw.total and hw.done >= hw.total else "") }}
-
-      <div class="hw-panel" data-hw-panel="char">
-        {% for row in hw.active %}{{ hm.crow(row) }}{% endfor %}
-        {% if not hw.active and hw.finished %}<p class="hc-muted hw-all">이번 주 숙제를 모두 끝냈습니다.</p>{% endif %}
-        {% if hw.finished %}
-        <details class="hw-fin">
-          <summary>이번 주 다 끝낸 캐릭터 <b class="num">{{ hw.finished | length }}</b>명</summary>
-          {% for row in hw.finished %}{{ hm.crow(row) }}{% endfor %}
-        </details>
-        {% endif %}
-        {% for x in extreme %}{{ hm.extreme_row(x, loop.index0) }}{% endfor %}
-      </div>
-
-      <div class="hw-panel" data-hw-panel="raid" hidden>
-        {% for r in hw.raids %}{{ hm.rrow(r) }}{% endfor %}
-        {% for x in extreme %}{{ hm.extreme_row(x, "r" ~ loop.index0) }}{% endfor %}
-      </div>
-    </section>
-    {% elif not summary_failed %}
-    <section class="ui-card hc-hw">
-      {{ ui.empty("등록된 캐릭터가 없습니다", "로스트아크 API 키를 넣으면 원정대 캐릭터가 한 번에 들어옵니다.", "원정대 연결", "/expedition", "🧭") }}
     </section>
     {% endif %}
 
@@ -210,7 +216,7 @@
         {% if schedule_count > schedule | length %}<a class="hp-more lnk" href="/calendar">일정 {{ schedule_count }}건 달력에서 보기</a>{% endif %}
       </div>
     </section>
-  </div>
+    </div>
 
   {# ══ 작은 칸: 진행 중 이벤트 → 시세 → 이번 주 골드 ══ #}
   <div class="home-side">
@@ -246,7 +252,6 @@
     </section>
     {% endif %}
 
-    {% include "_home_gold.html" %}
   </div>
 </div>
 </div>

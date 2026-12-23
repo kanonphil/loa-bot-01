@@ -14,14 +14,15 @@
 {# 레이드 칸 하나. 칸(.hw-hit)을 누르면 보이는 난이도로 완료 체크/해제, ▾(.hw-dd)는 난이도 고르기(저장).
    .hw-hit는 칸 전체를 덮는 빈 버튼이고 글자는 그 위에 겹친 장식(pointer-events: none) — 버튼 안에 링크(모집 N)를 넣지 않으려고. #}
 {% macro tile(row, t) %}
-<div class="hw-tile{% if t.done %} is-done{% endif %}" data-hw-item data-char="{{ row.name }}" data-raid="{{ t.raid_name }}" data-short="{{ t.short_name }}" data-diff="{{ t.diff }}" data-done="{{ t.diff if t.done else '' }}">
+<div class="hw-tile{% if t.done %} is-done{% endif %}" data-hw-item data-char="{{ row.name }}" data-raid="{{ t.raid_name }}" data-short="{{ t.short_name }}" data-diff="{{ t.diff }}" data-done="{{ t.diff if t.done else '' }}" data-gold='{{ t.gold | default({}) | tojson }}'{% if t.unpaid %} data-unpaid{% endif %}>
   <button type="button" class="hw-hit" data-hw-hit aria-pressed="{{ 'true' if t.done else 'false' }}" aria-label="{{ row.name }} · {{ t.raid_name }} {{ t.diff }} 완료"></button>
   <span class="hw-ck" aria-hidden="true">{{ check_icon() }}</span>
   <span class="hw-nm">
     <b>{{ t.raid_name }}</b>
     <span class="hw-sub">
-      <span class="hw-sub-todo">{% if t.category %}<span>{{ t.category }}</span>{% endif %}{% if t.recruit %}<a class="hw-badge" href="{{ t.recruit_href }}" title="{{ row.name }}(으)로 참여 가능한 {{ t.raid_name }} 공대">모집 {{ t.recruit }}</a>{% endif %}</span>
+      <span class="hw-sub-todo">{% if t.recruit %}<a class="hw-badge" href="{{ t.recruit_href }}" title="{{ row.name }}(으)로 참여 가능한 {{ t.raid_name }} 공대">모집 {{ t.recruit }}</a>{% endif %}</span>
       <span class="hw-sub-done" data-done-label>{{ t.diff }} 클리어</span>
+      <span class="hw-gold" data-gold-label>{% set g = (t.gold | default({})).get(t.diff) %}{% if t.unpaid %}골드 없음{% elif g %}{% if g[0] %}<span class="hw-g">일반 {{ '{:,}'.format(g[0]) }}</span>{% endif %}{% if g[1] %}<span>귀속 {{ '{:,}'.format(g[1]) }}</span>{% endif %}{% endif %}</span>
     </span>
   </span>
   {% if t.diffs | length + t.locked | length > 1 %}
@@ -40,7 +41,9 @@
 <div class="hw-crow" data-row="{{ row.name }}" data-done="{{ row.done }}" data-total="{{ row.total }}">
   <div class="hw-who">
     <b>{{ row.name }}</b>
-    <span class="meta">{{ row.cls }}{% if row.combat_power %} · 전투력 <span class="num">{{ '{:,.0f}'.format(row.combat_power) }}</span>{% endif %} · <span class="num">{{ row.item_level | ilvl }}</span></span>
+    <span class="meta">{{ row.cls }} · <span class="num">{{ row.item_level | ilvl }}</span></span>
+    {% if row.combat_power %}<span class="meta">전투력 <span class="num">{{ '{:,.0f}'.format(row.combat_power) }}</span></span>{% endif %}
+    {% if row.gold_total %}<span class="hw-cg" data-row-gold="{{ row.name }}"><b class="num" data-row-earned>{{ '{:,}'.format(row.gold_earned) }}</b> / <span class="num" data-row-total>{{ '{:,}'.format(row.gold_total) }}</span> 골드{% if row.bound_only %} · 귀속만{% endif %}</span>{% endif %}
     {% if row.power_note %}<a class="hw-cpnote" href="/expedition" title="저장된 전투력이 2부 개편 전 값이라 입장 조건을 확실히 알 수 없습니다. 게임에 한 번 접속한 뒤 원정대에서 동기화해 주세요.">{{ row.power_note }}</a>{% endif %}
     <span class="hw-dots" data-hw-dots>{% for t in row.tiles %}<i{% if loop.index <= row.done %} class="on"{% endif %}></i>{% endfor %}<span class="num" data-char-count>{{ row.done }}/{{ row.total }}</span></span>
   </div>

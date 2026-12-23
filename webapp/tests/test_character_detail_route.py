@@ -484,7 +484,7 @@ def test_v11_detail_renders_new_sections_without_removed_ones(client):
         detail = _fixture("armory_v11_detail.json")[key]
         html = _render(client, detail)
         assert OLD_NOTICE not in html and "새 부위" not in html and "armory-stale-banner" not in html
-        assert html.count('class="equip-acc-card gear-card"') == 17
+        assert html.count(' data-gear>') == 17  # 장비 한 줄씩(재련 8 · 마력 주입 8 · 보주)
         assert html.count("재련 <b>") == 8 and html.count("위상 <b>") == 8
         assert html.count('class="gem-row"') == 11
         assert html.count('class="char-engraving-row"') == 5

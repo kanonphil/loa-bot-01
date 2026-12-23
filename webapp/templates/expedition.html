@@ -8,20 +8,10 @@
 <div class="page-content exp-page">
 {{ subtabs("exp") }}
 
-<section class="ui-card exp-card" aria-labelledby="exp-add-title">
-  <h2 class="exp-h" id="exp-add-title">캐릭터 추가</h2>
-  <form method="post" action="/expedition/add" class="exp-form-row" data-inline>
-    <input type="text" name="character_name" class="field exp-grow" placeholder="캐릭터 이름 (정확히 입력)" maxlength="12" required
-           aria-label="캐릭터 이름" aria-describedby="exp-add-help" autocomplete="off" data-field="character_name">
-    <button type="submit" class="btn pri" data-busy-text="확인 중">캐릭터 추가</button>
-  </form>
-  <p class="field-help" id="exp-add-help" data-help>로스트아크에 표시되는 캐릭터 이름을 정확히 입력하세요.</p>
-</section>
-
 {% if not characters %}
 {{ ui.empty(
     "등록된 캐릭터가 없습니다",
-    "위에 캐릭터 이름을 넣거나, 아래에서 API 키로 계정을 추가하면 원정대가 통째로 들어옵니다.",
+    "아래에 캐릭터 이름을 넣거나, API 키로 계정을 추가하면 원정대가 통째로 들어옵니다.",
     icon="👤") }}
 {% else %}
 
@@ -66,7 +56,9 @@
           <dd class="num">{% if c.cp_growth_7d is not none %}{% set g = c.cp_growth_7d|float -%}
             {%- if g > 0 %}<span class="exp-up">▲ +{{ "{:,.2f}".format(g) }}</span>{% elif g < 0 %}<span class="exp-down">▼ −{{ "{:,.2f}".format(g|abs) }}</span>{% else %}<span class="exp-meta">변화 없음</span>{% endif %}
           {%- else %}—{% endif %}</dd></div>
+        {% if c.week_gold %}<div><dt>주간 골드</dt><dd class="num exp-gold">{{ '{:,}'.format(c.week_gold) }}</dd></div>{% endif %}
       </dl>
+      {% if c.power_note %}<p class="exp-stale">{{ c.power_note }}</p>{% endif %}
       <div class="exp-char-foot">
         <span class="exp-meta">{% if c.synced_ago %}동기화 {{ c.synced_ago }}{% else %}동기화 기록 없음{% endif %}</span>
         <form method="post" action="/expedition/remove" class="exp-push"
@@ -113,6 +105,19 @@
 {% endif %}
 {% endif %}
 
+{# 캐릭터 추가·계정은 가끔만 쓴다 — 접어 두고, 캐릭터가 하나도 없을 때는 펼쳐 둔다 #}
+<details class="exp-manage"{% if not characters %} open{% endif %}>
+<summary>캐릭터 추가 · 계정 관리</summary>
+<section class="ui-card exp-card" aria-labelledby="exp-add-title">
+  <h2 class="exp-h" id="exp-add-title">캐릭터 추가</h2>
+  <form method="post" action="/expedition/add" class="exp-form-row" data-inline>
+    <input type="text" name="character_name" class="field exp-grow" placeholder="캐릭터 이름 (정확히 입력)" maxlength="12" required
+           aria-label="캐릭터 이름" aria-describedby="exp-add-help" autocomplete="off" data-field="character_name">
+    <button type="submit" class="btn pri" data-busy-text="확인 중">캐릭터 추가</button>
+  </form>
+  <p class="field-help" id="exp-add-help" data-help>로스트아크에 표시되는 캐릭터 이름을 정확히 입력하세요.</p>
+</section>
+
 <section class="ui-card exp-card" aria-labelledby="exp-acc-title">
   <h2 class="exp-h" id="exp-acc-title">계정 · API 키</h2>
   {% if accounts %}
@@ -149,6 +154,7 @@
     <p class="field-help" id="exp-acc-help" data-help>검증용 캐릭터는 그 계정에 있는 캐릭터 아무거나 하나면 됩니다.</p>
   </form>
 </section>
+</details>
 </div>
 <script src="/static/pages/exp.js?v={{ static_version }}"></script>
 {% if order_edit %}<script src="/static/pages/exp-order.js?v={{ static_version }}"></script>{% endif %}

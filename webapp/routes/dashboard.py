@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Request
 from starlette.responses import JSONResponse
 
 from webapp import config, party_logic
+from webapp.raid_entry import GOLD_RAIDS_PER_WEEK, difficulty_gold
 from webapp.auth.dependencies import get_current_user
 from webapp.clients import bot_client, bot_home
 from webapp.format import KST, _parse, is_overdue_party, next_reset, party_view, period_view
@@ -265,6 +266,50 @@ def build_extreme(summary: dict) -> list[dict]:
     return out
 
 
+def _difficulty(raids: dict, raid_name: str, diff: str) -> dict:
+    return ((raids.get(raid_name) or {}).get("difficulties") or {}).get(diff) or {}
+
+
+def tile_gold(raids: dict, raid_name: str, diffs: list[str]) -> dict:
+    """난이도 → [일반, 귀속]. 골드가 없는 난이도는 뺀다(화면이 아무것도 안 쓴다)."""
+    out = {}
+    for d in diffs:
+        total, bound = difficulty_gold(_difficulty(raids, raid_name, d))
+        if total:
+            out[d] = [total - bound, bound]
+    return out
+
+
+def unpaid_tiles(row: dict, raids: dict, role: str) -> set[str]:
+    """이번 주 골드를 못 받는 칸의 레이드 이름 — 끝낸 것 중 큰 순서로 2개, 남은 횟수는 지금 고른 난이도가 큰 순서."""
+    def rank(t: dict):
+        total, bound = difficulty_gold(_difficulty(raids, t["raid_name"], t["diff"]))
+        value = bound if role == "bound" else total
+        return value, -bound
+
+    valued = [(rank(t), t) for t in row["tiles"]]
+    valued = [(v, t) for v, t in valued if v[0] > 0]
+    if role == "none":
+        return {t["raid_name"] for _, t in valued}
+    ordered = sorted(valued, key=lambda x: (x[1]["done"], x[0]), reverse=True)
+    return {t["raid_name"] for _, t in ordered[GOLD_RAIDS_PER_WEEK:]}
+
+
+def add_tile_gold(homework: dict, summary: dict, raids: dict) -> None:
+    """숙제 칸에 골드 표시를 붙인다. 레이드 설정을 못 읽었으면 아무것도 안 붙인다."""
+    by_name = {c.get("character_name"): c for c in summary.get("characters") or []}
+    for row in homework["rows"]:
+        c = by_name.get(row["name"]) or {}
+        role = c.get("gold_role") or "gold"
+        unpaid = unpaid_tiles(row, raids, role) if raids else set()
+        for t in row["tiles"]:
+            t["gold"] = tile_gold(raids, t["raid_name"], t["diffs"])
+            t["unpaid"] = t["raid_name"] in unpaid
+        row["gold_earned"] = c.get("gold_earned") or 0
+        row["gold_total"] = c.get("gold_total") or 0
+        row["bound_only"] = role == "bound"
+
+
 def build_gold(summary: dict) -> dict | None:
     """이번 주 골드 — 클리어 골드가 하나도 없으면 None(카드를 그리지 않는다)."""
     gold = summary.get("gold") or {}
@@ -452,7 +497,9 @@ async def _dashboard_context(discord_id: str) -> dict:
         for p in parties
         if p.get("leader_id") == discord_id and is_overdue_party(p)
     ]
+    raids = await _safe(bot_client.get_raids(), None) or {}
     homework = build_homework(summary, joinable)
+    add_tile_gold(homework, summary, raids)
     schedule = build_schedule(mine, invites, discord_id)
 
     overview_ok = bool(overview.get("available"))
@@ -509,9 +556,14 @@ async def set_difficulty_pref(request: Request, user: dict = Depends(get_current
 
 @router.get("/main/gold")
 async def main_gold_fragment(request: Request, user: dict = Depends(get_current_user)):
-    """체크할 때마다 이번 주 골드 카드만 새로 그려 가져간다(home.js)."""
-    summary = await _safe(bot_home.get_raid_check_summary(user["discord_id"]), {})
-    return templates.TemplateResponse(request, "_home_gold.html", {"gold": build_gold(summary)})
+    """체크·난이도 변경 때마다 이번 주 골드와 칸별 "골드 없음"만 새로 받아 간다(home.js)."""
+    summary, raids = await asyncio.gather(
+        _safe(bot_home.get_raid_check_summary(user["discord_id"]), {}),
+        _safe(bot_client.get_raids(), {}),
+    )
+    homework = build_homework(summary or {})
+    add_tile_gold(homework, summary or {}, raids or {})
+    return templates.TemplateResponse(request, "_home_gold.html", {"gold": build_gold(summary or {}), "homework": homework})
 
 
 @router.get("/nav-badges")

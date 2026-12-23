@@ -34,7 +34,7 @@
       {% elif view.schedule.countdown %}{{ ui.chip(view.schedule.countdown, view.schedule.tone) }}{% endif %}
     {% endif %}
     {% if period %}{{ ui.chip(period.label, period.tone) }}{% endif %}
-    <span class="pt-meta">최소 {{ requirement }}{% if party.memo %} · {{ party.memo }}{% endif %}{% if party.waitlist_count and not ended %} · 빈자리 알림 대기 {{ party.waitlist_count }}명{% endif %}</span>
+    <span class="pt-meta">최소 {{ requirement }}{% if gold %} · 골드 {% if gold.normal %}일반 {{ '{:,}'.format(gold.normal) }}{% if gold.bound %} / {% endif %}{% endif %}{% if gold.bound %}귀속 {{ '{:,}'.format(gold.bound) }}{% endif %}{% endif %}{% if party.memo %} · {{ party.memo }}{% endif %}{% if party.waitlist_count and not ended %} · 빈자리 알림 대기 {{ party.waitlist_count }}명{% endif %}</span>
   </div>
 
   {% if ended %}
@@ -146,6 +146,7 @@
             {% if s.discord_id == party.leader_id %}{{ ui.chip("파티장") }}{% endif %}
             {% if s.is_guest %}{{ ui.chip("게스트") }}{% endif %}
             <span class="pt-meta pt-cls">{{ s.character_class }}</span>
+            {% if s.item_level %}<span class="pt-meta pt-spec{% if s.power_short %} is-short{% endif %}"{% if s.power_note %} title="{{ s.power_note }}"{% endif %}><span class="num">{{ s.item_level | ilvl }}</span>{% if s.combat_power %} · <span class="num">{{ '{:,.0f}'.format(s.combat_power) }}</span>{% endif %}{% if s.power_short %} 미달{% elif s.power_note and s.combat_power %} ?{% endif %}</span>{% endif %}
             {{ role_chip(s.role) }}
             {% if is_leader and s.discord_id != user.discord_id and s.discord_id != party.leader_id %}
             <button type="button" class="pt-dots" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="mm-{{ s.slot_number }}" aria-label="{{ s.character_name }} 메뉴">

@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from starlette.responses import JSONResponse
 
 from webapp.auth.dependencies import get_current_user
-from webapp.clients import bot_char_order, bot_client
+from webapp.clients import bot_char_order, bot_client, bot_party
 from webapp.flash import DEFAULT_FAILURE, redirect_result, redirect_with_toast, with_toast
 from webapp.templating import templates
 from webapp.utils import ilvl, safe_local_path, time_ago
@@ -49,12 +49,22 @@ async def _combat_power_map(discord_id: str) -> dict[str, dict]:
     return out
 
 
+async def _week_map(discord_id: str) -> dict[str, dict]:
+    """캐릭터 이름 → 이번 주 골드와 전투력 확인 필요 여부. 못 읽으면 빈 값 — 그 칸만 빠지고 화면은 뜬다."""
+    try:
+        summary = await bot_party.get_raid_check_summary(discord_id)
+    except Exception:  # noqa: BLE001
+        return {}
+    return {c.get("character_name"): c for c in (summary or {}).get("characters") or []}
+
+
 async def _page_context(discord_id: str) -> dict:
-    characters, accounts, cp_map, char_order = await asyncio.gather(
+    characters, accounts, cp_map, char_order, week = await asyncio.gather(
         bot_client.get_user_characters_grouped(discord_id),
         bot_client.list_accounts(discord_id),
         _combat_power_map(discord_id),
         bot_char_order.get_char_order(discord_id),
+        _week_map(discord_id),
     )
     for c in characters:
         cp = cp_map.get(c.get("character_name"))
@@ -63,6 +73,9 @@ async def _page_context(discord_id: str) -> dict:
             c["combat_power"] = cp["value"] if cp else None
         c["cp_growth_7d"] = c.get("cp_growth_7d", cp["growth"] if cp else None)
         c["synced_ago"] = time_ago(c.get("cached_at")) if c.get("cached_at") else ""
+        w = week.get(c.get("character_name")) or {}
+        c["week_gold"] = w.get("gold_total")
+        c["power_note"] = w.get("power_note")
     groups: list[dict] = []
     seen_labels: dict[str, dict] = {}
     for c in characters:
