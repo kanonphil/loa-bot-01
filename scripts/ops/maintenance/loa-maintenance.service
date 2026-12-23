@@ -1,0 +1,16 @@
+[Unit]
+Description=LOA maintenance page (replaces loa-webapp on 8080)
+After=network.target
+Conflicts=loa-webapp.service
+
+[Service]
+Type=simple
+User=ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/maintenance/maintenance.py
+Restart=always
+RestartSec=3
+MemoryMax=60M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# 웹 점검 화면 켜고 끄기: loa-maint on | off | status
+set -euo pipefail
+case "${1:-status}" in
+  on)  sudo systemctl start loa-maintenance.service ;;   # Conflicts로 웹앱이 먼저 내려간다
+  off) sudo systemctl start loa-webapp.service ;;        # Conflicts로 점검 화면이 내려간다
+  status) ;;
+  *) echo "사용법: loa-maint on|off|status" >&2; exit 2 ;;
+esac
+sleep 2
+echo "점검 화면: $(systemctl is-active loa-maintenance || true) / 웹앱: $(systemctl is-active loa-webapp || true) / 응답: $(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8080/ || true)"
