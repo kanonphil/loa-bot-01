@@ -8,7 +8,8 @@ from discord.ext import commands
 from discord.ui import View, Select
 
 import bot.database.manager as db
-from bot.data.raids import RAIDS
+from bot.data.raid_entry import requirement_text
+from bot.data.raids import RAIDS, party_difficulties
 from bot.ui.views import PagedSelect
 
 
@@ -56,7 +57,7 @@ class RaidSelectView(View):
 
     def _build_diff_select(self, raid_name: str) -> None:
         self.clear_items()
-        diffs = RAIDS.get(raid_name, {}).get("difficulties", {})
+        diffs = party_difficulties(RAIDS.get(raid_name, {}))  # 동료 전용(노말)은 공대가 열리지 않는다
         options = [
             discord.SelectOption(
                 label="전체 난이도",
@@ -66,7 +67,7 @@ class RaidSelectView(View):
         ] + [
             discord.SelectOption(
                 label=diff,
-                description=f"최소 {info['min_level']} | {info['total_slots']}인",
+                description=f"최소 {requirement_text(info['min_level'], info.get('min_combat_power'))} | {info['total_slots']}인",
                 value=diff,
             )
             for diff, info in diffs.items()

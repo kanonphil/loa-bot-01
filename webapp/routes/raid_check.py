@@ -42,12 +42,11 @@ async def _find_own_character(discord_id: str, character_name: str) -> dict | No
 
 async def _character_progress(discord_id: str, character: dict, raids: dict, categories: list[dict]) -> dict:
     """이 캐릭터의 이번 주 완료 키 집합과 (완료, 전체) 레이드 수 — 홈 숙제표 한 행을 다시 그리는 데 필요한 값."""
-    item_level = character.get("item_level") or 0
     completion_data, selection = await asyncio.gather(
         bot_client.get_completions(discord_id, character["character_name"]),
         bot_client.get_raid_selection(discord_id, character["character_name"]),
     )
-    all_groups = group_by_category(raids, categories, applicable_raids(raids, item_level))
+    all_groups = group_by_category(raids, categories, applicable_raids(raids, character))
     groups = filter_groups_by_selection(all_groups, selection)
     done = set(completion_data["completions"])
     # 진행률은 "레이드 단위" — 한 레이드에서 어느 난이도든 하나만 완료하면 끝난 것이고,
@@ -70,7 +69,7 @@ async def _toggle(discord_id: str, raid_name: str, difficulty: str, character_na
     raids, categories = await asyncio.gather(bot_client.get_raids(), bot_client.get_raid_categories())
     # 이 캐릭터가 실제로 입장할 수 있는 (레이드, 난이도)만 — 익스트림은 applicable_raids가 기본 제외한다.
     # 폼을 조작해 임의 레이드/난이도(익스트림 포함)를 봇에 보내 주간 제한을 우회하지 못하게.
-    allowed = {(r, d) for r, d, _ in applicable_raids(raids, character.get("item_level") or 0)}
+    allowed = {(r, d) for r, d, _ in applicable_raids(raids, character)}
     if (raid_name, difficulty) not in allowed:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="체크할 수 없는 레이드입니다.")
 
@@ -228,8 +227,7 @@ async def raid_select_page(
         bot_client.get_raid_categories(),
         bot_client.get_raid_selection(user["discord_id"], character_name),
     )
-    item_level = character.get("item_level") or 0
-    groups = group_by_category(raids, categories, applicable_raids(raids, item_level))
+    groups = group_by_category(raids, categories, applicable_raids(raids, character))
 
     if selection["customized"]:
         selected_raids = set(selection["selected_raids"])

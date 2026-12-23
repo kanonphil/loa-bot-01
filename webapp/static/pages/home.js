@@ -1,4 +1,4 @@
-// 홈(/main) 동작 — 숙제 칸 체크·문지르기(여러 칸)·난이도(▾) 저장·보기 전환·익스트림·공대 탭·골드섬 스위치·초대 수락 보조.
+// 홈(/main) 동작 — 숙제 칸 체크·문지르기(여러 칸)·난이도(▾) 저장·보기 전환·익스트림·공대 탭·초대 수락 보조.
 // 메뉴(난이도·레이드 고르기·익스트림 캐릭터·공대 참여 캐릭터)는 ui.js의 [data-menu-trigger] 위임(↑↓·Esc·포커스 복귀)을 쓴다.
 // 모든 핸들러는 document 위임이다: party-live.js가 SSE로 .page-content를 통째로 바꿔 끼워도 그대로 동작한다.
 // 바꿔 끼우면 이 스크립트가 다시 실행되므로 보기 설정(applyPrefs)은 가드 앞에서 매번 다시 적용한다.
@@ -563,8 +563,6 @@
       return;
     }
 
-    var sw = t.closest("[data-gold-switch]");
-    if (sw) { toggleGoldSwitch(sw); return; }
 
     var inv = t.closest("[data-inv-toggle]");
     if (inv) {
@@ -577,20 +575,6 @@
 
     if (t.closest("#home-reload")) refreshContent();
   });
-
-  // ── 골드섬 알림 ───────────────────────────────────────
-  function toggleGoldSwitch(sw) {
-    if (sw.getAttribute("aria-busy") === "true") return;
-    var next = sw.getAttribute("aria-checked") !== "true";
-    sw.setAttribute("aria-busy", "true");
-    post("/loa/gold-island-subscription", { enabled: next }, true).then(function (res) {
-      sw.removeAttribute("aria-busy");
-      if (!res.success) { toast("err", res.reason || "알림 설정을 바꾸지 못했습니다."); return; }
-      var on = res.enabled !== false && next;
-      window.uiSwitch(sw, on);
-      toast(on ? "ok" : "info", on ? "골드섬이 열리기 10분 전에 디스코드로 알려드립니다." : "골드섬 알림을 껐습니다.");
-    });
-  }
 
   // ── 초대 수락: 캐릭터에 맞춰 역할 기본값 ───────────────
   function syncInvite(form) {

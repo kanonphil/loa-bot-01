@@ -81,6 +81,7 @@
             <input class="field rd-inp{% if gd_miss %} is-miss{% endif %}" name="d{{ loop.index0 }}_gold" value="{{ '{:,}'.format(row.clear_gold) if not gd_miss else '' }}"
                    inputmode="numeric" maxlength="12" placeholder="{{ '골드 못 찾음' if gd_miss else '클리어 골드' }}" aria-label="{{ row.difficulty }} 클리어 골드">
           </div>
+          {% if row.min_combat_power or row.party_mode is defined %}<span class="rd-ev">표에서 읽음: {% if row.min_combat_power %}최소 전투력 {{ "{:,}".format(row.min_combat_power) }}{% endif %}{% if row.party_mode is defined %}{% if row.min_combat_power %} · {% endif %}{% if row.party_mode %}파티 모드 귀속 {{ "{:,}".format(row.bound_gold or 0) }}{% else %}동료 전용{% endif %}{% endif %}</span>{% endif %}
           {% set lv_ev = ev.get("level:" ~ row.difficulty) %}{% set gd_ev = ev.get("gold:" ~ row.difficulty) %}
           {% if lv_ev %}<span class="rd-ev">레벨 근거: {{ lv_ev }}</span>{% else %}<span class="rd-ev rd-ev-warn">{{ row.difficulty }} 레벨은 공지에서 찾지 못했습니다. 직접 입력하거나 포함을 끄세요.</span>{% endif %}
           {% if gd_ev and gd_ev != lv_ev %}<span class="rd-ev">골드 근거: {{ gd_ev }}</span>{% elif not gd_ev %}<span class="rd-ev rd-ev-warn">{{ row.difficulty }} 골드는 찾지 못했습니다. 비워 두면 미입력으로 저장됩니다.</span>{% endif %}
@@ -117,6 +118,7 @@
             <input class="field rd-inp" name="c{{ loop.index0 }}_gold" value="{{ '{:,}'.format(c.clear_gold) if c.clear_gold is not none else '' }}" inputmode="numeric" maxlength="12" placeholder="클리어 골드" aria-label="{{ c.difficulty }} 클리어 골드">
           </div>
           <span class="rd-ev">지금: {% if c.add %}없음{% else %}입장 {{ c.current_level }} · 골드 {{ '{:,}'.format(c.current_gold) if c.current_gold is not none else '미입력' }}{% endif %}</span>
+          {% if c.min_combat_power or c.party_mode is defined %}<span class="rd-ev">표에서 읽음: {% if c.min_combat_power %}최소 전투력 {{ "{:,}".format(c.min_combat_power) }}{% endif %}{% if c.party_mode is defined %}{% if c.min_combat_power %} · {% endif %}{% if c.party_mode %}파티 모드 귀속 {{ "{:,}".format(c.bound_gold or 0) }}{% else %}동료 전용{% endif %}{% endif %}</span>{% endif %}
           {% set lv_ev = ev.get("level:" ~ c.difficulty) %}{% set gd_ev = ev.get("gold:" ~ c.difficulty) %}
           {% if lv_ev %}<span class="rd-ev">근거: {{ lv_ev }}</span>{% endif %}
           {% if gd_ev and gd_ev != lv_ev %}<span class="rd-ev">근거: {{ gd_ev }}</span>{% endif %}

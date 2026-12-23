@@ -5,7 +5,7 @@
 """
 from datetime import datetime, timedelta
 
-from webapp.raids import KST, is_recruitable, min_level, picker_groups, recruit_order
+from webapp.raids import KST, is_recruitable, picker_groups, recruit_order
 
 NOW = datetime(2026, 8, 5, 14, 0, tzinfo=KST)
 
@@ -53,8 +53,8 @@ def test_extreme_without_period_stays():
 
 
 def test_min_level_uses_lowest_difficulty():
-    assert min_level(_raid(levels=(1700, 1660, 1720))) == 1660
-    assert min_level(_raid(levels=())) is None
+    assert picker_groups({"r": _raid(levels=(1700, 1660, 1720))})[0]["raids"][0]["min_level"] == 1660
+    assert picker_groups({"빈": _raid(levels=())})[0]["raids"][0]["min_level"] is None
 
 
 # ── 그룹핑 ───────────────────────────────────────────────
@@ -78,14 +78,14 @@ def test_groups_keep_category_order_from_source():
 
 def test_entries_mark_enterable_per_difficulty():
     raids = {"종막": _raid(levels=(1700, 1740))}
-    entry = picker_groups(raids, item_level=1720)[0]["raids"][0]
+    entry = picker_groups(raids, characters=[{"item_level": 1720}])[0]["raids"][0]
     assert [d["enterable"] for d in entry["difficulties"]] == [True, False]
     assert entry["enterable"] is True
 
 
 def test_entry_not_enterable_when_all_difficulties_too_high():
     raids = {"미래": _raid(levels=(9999,))}
-    entry = picker_groups(raids, item_level=1720)[0]["raids"][0]
+    entry = picker_groups(raids, characters=[{"item_level": 1720}])[0]["raids"][0]
     assert entry["enterable"] is False
 
 
@@ -97,7 +97,38 @@ def test_without_item_level_everything_is_enterable():
 
 def test_raid_without_difficulty_does_not_crash():
     raids = {"난이도없음": _raid(levels=())}
-    entry = picker_groups(raids, item_level=1720)[0]["raids"][0]
+    entry = picker_groups(raids, characters=[{"item_level": 1720}])[0]["raids"][0]
     assert entry["difficulties"] == []
     assert entry["enterable"] is False
     assert entry["min_level"] is None
+
+
+# ── 2부: 최소 전투력 · 동료 전용 ──────────────────────────
+
+FRESH = "2026-12-23 00:00:00"
+
+
+def _part2():
+    raid = _raid(levels=(1700, 1715, 1740))
+    d = raid["difficulties"]
+    d["난이도0"].update(party_mode=False, min_combat_power=1250)
+    d["난이도1"].update(party_mode=True, min_combat_power=2650)
+    d["난이도2"].update(party_mode=True, min_combat_power=4400)
+    return raid
+
+
+def test_companion_only_difficulty_is_not_offered():
+    entry = picker_groups({"세르카": _part2()})[0]["raids"][0]
+    assert [d["name"] for d in entry["difficulties"]] == ["난이도1", "난이도2"]
+    assert entry["requirement"] == "전투력 2,650 · 레벨 1715"
+    only = _raid(levels=(1700,))
+    only["difficulties"]["난이도0"]["party_mode"] = False
+    assert picker_groups({"노말뿐": only}) == []
+
+
+def test_reason_uses_closest_character():
+    chars = [{"item_level": 1740, "combat_power": 4080, "combat_power_at": FRESH}, {"item_level": 1700, "combat_power": 9000, "combat_power_at": FRESH}]
+    diffs = picker_groups({"세르카": _part2()}, chars)[0]["raids"][0]["difficulties"]
+    assert [(d["enterable"], d["why"]) for d in diffs] == [(True, None), (False, "전투력 320 부족")]
+    chars[0]["combat_power_at"] = "2026-12-01 00:00:00"  # 개편 전 값이면 막지 않는다
+    assert picker_groups({"세르카": _part2()}, chars)[0]["raids"][0]["difficulties"][1]["enterable"] is True

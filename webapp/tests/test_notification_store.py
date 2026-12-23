@@ -304,3 +304,30 @@ def test_mark_read_refuses_others_personal(db_path):
     saved = asyncio.run(notification_store.add_notification("kicked", "p1", "퇴장됨", target_discord_id="222"))
     assert asyncio.run(notification_store.mark_read("111", saved["id"])) is None
     assert asyncio.run(notification_store.mark_read("222", saved["id"]))["type"] == "kicked"
+
+
+def test_part2_filter_names_move_once(tmp_path, monkeypatch):
+    import sqlite3
+
+    path = str(tmp_path / "old.db")
+    monkeypatch.setattr(notification_store.config, "NOTIFICATION_DB_PATH", path)
+    asyncio.run(notification_store.init_db())
+    con = sqlite3.connect(path)
+    con.execute("DELETE FROM poll_state")
+    con.executemany("INSERT INTO notification_raid_filters VALUES (?,?,?)", [
+        ("1", "세르카", "노말"), ("1", "세르카", "하드"), ("1", "세르카", "나이트메어"), ("1", "지평의 성당", "1단계"),
+        ("1", "종막", "하드"), ("2", "세르카", ""), ("3", "벨가르딘", "마스터"), ("1", "벨가르딘", "하드")])
+    con.commit()
+
+    def rows():
+        return sorted(con.execute("SELECT * FROM notification_raid_filters").fetchall())
+
+    asyncio.run(notification_store.init_db())
+    expected = sorted([
+        ("1", "세르카", "하드"), ("1", "세르카", "마스터"), ("1", "세르카", "나이트메어"), ("1", "지평의 성당", "노말"),
+        ("1", "종막", "하드"), ("2", "세르카", ""), ("3", "벨가르딘", "마스터"), ("1", "벨가르딘", "하드")])
+    assert rows() == expected
+    asyncio.run(notification_store.init_db())
+    assert rows() == expected
+    assert con.execute("SELECT COUNT(*) FROM part2_backup_filters").fetchone() == (8,)
+    con.close()

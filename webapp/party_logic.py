@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+from webapp.raid_entry import check_entry, requirement_text
 from webapp.format import KST, STATUS_LABELS, _parse, next_reset, status_view  # noqa: F401 — 상태 표기는 format 한 곳
 
 # 같은 캐릭터가 이 간격 안의 다른 공대에 있으면 같은 시간으로 본다
@@ -15,6 +16,17 @@ CONFLICT_WINDOW = timedelta(hours=2)
 # 같은 레이드·난이도 공대가 이 간격 안에 모집 중이면 개설 전에 알려준다
 DUPLICATE_WINDOW = timedelta(hours=1)
 ACTIVE_STATUSES = ("recruiting", "full", "closed")
+
+def party_difficulty(party: dict, raids: dict) -> dict:
+    """공대의 난이도 설정(지금 값). 없어진 난이도면 빈 dict."""
+    info = raids.get(party.get("raid_name")) or {}
+    return (info.get("difficulties") or {}).get(party.get("difficulty")) or {}
+
+
+def requirement(party: dict, raids: dict) -> str:
+    """"전투력 2,650 · 레벨 1715" — 레벨은 공대를 열 때 값, 전투력은 지금 레이드 설정."""
+    return requirement_text(party.get("min_level"), party_difficulty(party, raids).get("min_combat_power"))
+
 
 def is_ended(party: dict) -> bool:
     return party.get("status") in ("disbanded", "expired")
@@ -133,6 +145,7 @@ def character_options(
     raid_name: str,
     difficulty: str,
     min_level: float,
+    min_combat_power: float | None = None,
     target: datetime | None,
     my_slots: list[dict],
     lacks_support: bool = False,
@@ -158,17 +171,16 @@ def character_options(
     for c in summary.get("characters") or []:
         name = c.get("character_name")
         level = c.get("item_level")
-        reason = None
-        note = None
-        if level is None:
-            reason = "아이템 레벨 미확인"
-        elif level < min_level:
-            reason = f"레벨 {int(min_level)} 필요"
+        entry = check_entry(level, c.get("combat_power"), c.get("combat_power_at"), min_level, min_combat_power)
+        reason = entry["reason"]
+        note = entry["note"] if entry["ok"] else None
+        if reason:
+            pass
         elif is_extreme:
             if extreme_cleared:
                 reason = "원정대 주 1회 · 이미 감"
             else:
-                note = "원정대 주 1회 · 아직 안 감"
+                note = " · ".join(filter(None, ["원정대 주 1회 · 아직 안 감", note]))
         elif same_week and any(
             key.rsplit("_", 1)[0] == raid_name for key in c.get("completions") or []
         ):
@@ -187,7 +199,7 @@ def character_options(
                     break
         is_support = bool(c.get("is_support"))
         options.append({
-            "name": name, "cls": c.get("character_class"), "level": level,
+            "name": name, "cls": c.get("character_class"), "level": level, "combat_power": c.get("combat_power"),
             "is_support": is_support, "role": "support" if is_support else "dps",
             "ok": reason is None, "reason": reason, "note": note, "recommended": False,
         })
@@ -247,7 +259,7 @@ def list_row_join(
     result = join_summary(character_options(
         summary,
         raid_name=party.get("raid_name"), difficulty=party.get("difficulty"),
-        min_level=party.get("min_level") or 0, target=_party_dt(party),
+        min_level=party.get("min_level") or 0, min_combat_power=diff.get("min_combat_power"), target=_party_dt(party),
         my_slots=my_party_slots(parties, discord_id, exclude_id=party.get("message_id")),
         lacks_support=comp["lacks_support"], is_extreme=bool(raid_info.get("is_extreme")), now=now,
     ))

@@ -6,8 +6,9 @@ import discord
 from discord.ui import View, Button, Select, Modal, TextInput
 from datetime import datetime, timezone, timedelta
 
+from bot.data.raid_entry import allows_party, check_difficulty, check_entry, requirement_text
 from bot.data.raids import (
-    RAIDS, get_applicable_raids, get_difficulty_info, recruit_order,
+    RAIDS, get_applicable_raids, get_difficulty_info, party_difficulties, recruit_order,
     SUPPORT_CLASSES, PROFICIENCY,
 )
 import bot.database.manager as db
@@ -20,6 +21,32 @@ from bot.services.expedition import (
 from bot.services.guest import lookup_guest_character
 
 KST = timezone(timedelta(hours=9))
+
+COMPANION_ONLY = "노말은 동료 모드 전용이라 공대를 열 수 없습니다. 하드 이상을 골라주세요."
+
+
+def _ineligible_lines(result: dict) -> str:
+    """참여 가능한 캐릭터가 하나도 없을 때의 이유 — 참여하기 버튼과 초대 수락이 같은 문구를 쓴다."""
+    lines: list[str] = []
+    if result["level_too_low"]:
+        need = requirement_text(result.get("min_level"), result.get("min_combat_power"))
+        low = ", ".join(f"**{c['name']}** ({c['reason']})" for c in result["level_too_low"])
+        lines.append(f"📉 입장 조건 미달 (최소 {need}): {low}")
+    if result["gold_done"]:
+        names = ", ".join(f"**{n}**" for n in result["gold_done"])
+        lines.append(f"🏆 이번 주 골드 완료: {names}")
+    if result["in_other_party"]:
+        names = ", ".join(f"**{n}**" for n in result["in_other_party"])
+        lines.append(f"⚔️ 다른 공대 참여 중: {names}")
+    if result["no_cache"]:
+        names = ", ".join(f"**{n}**" for n in result["no_cache"])
+        lines.append(f"❓ 레벨 미확인: {names} — `/원정대`에서 동기화 후 다시 시도해주세요.")
+    return "\n".join(lines) if lines else "(원인 불명)"
+
+
+def _char_option(q: dict) -> discord.SelectOption:
+    desc = f"{q['class']} | {q['level']:.0f}" + (f" | {q['note']}" if q.get("note") else "")
+    return discord.SelectOption(label=q["name"], description=desc[:100], value=q["name"])
 
 
 class PagedSelect(Select):
@@ -989,6 +1016,8 @@ async def _edit_party_difficulty_core(
     diff_info = get_difficulty_info(party["raid_name"], difficulty)
     if not diff_info:
         return {"success": False, "reason": "존재하지 않는 난이도입니다."}
+    if difficulty != party["difficulty"] and not allows_party(diff_info):
+        return {"success": False, "reason": COMPANION_ONLY}
     new_total_slots, new_min_level = diff_info["total_slots"], diff_info["min_level"]
 
     filled = await db.get_party_slot_item_levels(message_id)
@@ -1014,11 +1043,13 @@ async def _edit_party_difficulty_core(
                 "먼저 퇴장/이동시키거나 초대가 만료된 뒤 다시 시도해주세요."
             ),
         }
-    under_level = [f["character_name"] for f in filled if f["item_level"] is None or f["item_level"] < new_min_level]
-    if under_level:
+    short = [(f["character_name"], check_difficulty(f, diff_info)) for f in filled]
+    short = [f"{name}({entry['reason']})" for name, entry in short if not entry["ok"]]
+    if short:
+        need = requirement_text(new_min_level, diff_info.get("min_combat_power"))
         return {
             "success": False,
-            "reason": f"{', '.join(under_level)}님이 새 난이도의 요구 레벨({new_min_level})에 못 미칩니다.",
+            "reason": f"새 난이도의 입장 조건(최소 {need})에 못 미치는 파티원이 있습니다: {', '.join(short)}",
         }
 
     await db.update_party_difficulty(message_id, difficulty, proficiency, new_total_slots, new_min_level)
@@ -1203,8 +1234,7 @@ class InviteCharSelectView(View):
         self.char_map   = {q["name"]: q for q in qualifying}
 
         options = [
-            discord.SelectOption(label=q["name"], description=f"{q['class']} | {q['level']:.0f}", value=q["name"])
-            for q in qualifying
+            _char_option(q) for q in qualifying
         ]
         self.add_item(PagedSelect(options, self._on_select, placeholder="참여할 캐릭터를 선택하세요"))
 
@@ -1276,20 +1306,7 @@ class InviteResponseView(View):
             return
         qualifying = result["qualifying"]
         if not qualifying:
-            lines: list[str] = []
-            if result["gold_done"]:
-                names = ', '.join(f"**{n}**" for n in result["gold_done"])
-                lines.append(f"🏆 이번 주 골드 완료: {names}")
-            if result["in_other_party"]:
-                names = ', '.join(f"**{n}**" for n in result["in_other_party"])
-                lines.append(f"⚔️ 다른 공대 참여 중: {names}")
-            if result["level_too_low"]:
-                low = ', '.join(f"**{c['name']}** ({c['level']:.0f})" for c in result["level_too_low"])
-                lines.append(f"📉 레벨 미달 (최소 {result['min_level']}): {low}")
-            if result["no_cache"]:
-                names = ', '.join(f"**{n}**" for n in result["no_cache"])
-                lines.append(f"❓ 레벨 미확인: {names} — `/원정대`에서 동기화 후 다시 시도해주세요.")
-            detail = "\n".join(lines) if lines else "(원인 불명)"
+            detail = _ineligible_lines(result)
             await interaction.response.edit_message(
                 content=f"❌ **{party['raid_name']} {party['difficulty']}** 에 참여 가능한 캐릭터가 없습니다.\n{detail}",
                 view=None,
@@ -1495,10 +1512,15 @@ class GuestCharacterNameModal(Modal, title="게스트 캐릭터 확인"):
             await interaction.followup.send(f"❌ {block}")
             return
 
-        min_level = self.party.get("min_level") or 0
-        if min_level and info["item_level"] < min_level:
+        # 방금 API로 받은 값이라 전투력도 바로 판정한다
+        need = db.party_requirement(self.party)
+        entry = check_entry(
+            info["item_level"], info.get("combat_power"), datetime.now(timezone.utc).isoformat(),
+            need["min_level"], need["min_combat_power"],
+        )
+        if not entry["ok"]:
             await interaction.followup.send(
-                f"❌ 최소 아이템 레벨 **{min_level:.0f}** 미달입니다. (현재 **{info['item_level']:.0f}**)"
+                f"❌ 입장 조건(최소 {requirement_text(need['min_level'], need['min_combat_power'])})에 못 미칩니다: {entry['reason']}"
             )
             return
 
@@ -1737,11 +1759,12 @@ async def _refresh_expedition(
 class RaidChecklistView(View):
     def __init__(
         self, discord_id: str, char: str, item_level: float, completions: set[str],
-        extreme_status: list[dict] | None = None,
+        extreme_status: list[dict] | None = None, *, combat_power=None, combat_power_at=None,
     ) -> None:
         super().__init__(timeout=300)
         self.discord_id = discord_id
         self.char = char
+        self.power = {"combat_power": combat_power, "combat_power_at": combat_power_at}
         self.item_level = item_level
         self.completions = completions
         # 원정대 단위 익스트림 상태 — 표시만(토글은 웹/공대 클리어). 버튼은 캐릭터 레이드만.
@@ -1750,7 +1773,7 @@ class RaidChecklistView(View):
 
     def _build(self) -> None:
         self.clear_items()
-        applicable = get_applicable_raids(self.item_level)
+        applicable = get_applicable_raids(self.item_level, **self.power)
 
         # 카테고리 순서(RAIDS 순서)대로 한 줄에 5개씩, 최대 25개(디스코드 한도: 5행×5개).
         # 예전엔 카테고리 하나를 한 행에 몰아 넣어서, 한 카테고리에 (레이드×난이도)가 5개를
@@ -1786,7 +1809,8 @@ class RaidChecklistView(View):
             self._build()
             from bot.ui.embeds import raid_checklist_embed
             await interaction.response.edit_message(
-                embed=raid_checklist_embed(self.char, self.item_level, self.completions, self.extreme_status),
+                embed=raid_checklist_embed(
+                    self.char, self.item_level, self.completions, self.extreme_status, **self.power),
                 view=self,
             )
         return cb
@@ -1957,10 +1981,11 @@ class RecruitView(View):
         ]
 
     def _raid_option(self, name: str, info: dict) -> discord.SelectOption:
-        levels = [d["min_level"] for d in info["difficulties"].values()]
+        diffs = party_difficulties(info)
         desc = f"{info['category']}"
-        if levels:
-            desc += f" | 최소 {min(levels)}"
+        if diffs:
+            low = min(diffs.values(), key=lambda d: d["min_level"])
+            desc += f" | 최소 {requirement_text(low['min_level'], low.get('min_combat_power'))}"
         else:
             desc += " | 난이도 미등록"
         if info.get("is_extreme") and info.get("available_until"):
@@ -2013,11 +2038,11 @@ class RecruitView(View):
             diff_options = [
                 discord.SelectOption(
                     label=diff,
-                    description=f"최소 {info['min_level']} | {info['total_slots']}인",
+                    description=f"최소 {requirement_text(info['min_level'], info.get('min_combat_power'))} | {info['total_slots']}인",
                     value=diff,
                     default=(diff == self.selected_difficulty),
                 )
-                for diff, info in RAIDS[self.selected_raid]["difficulties"].items()
+                for diff, info in party_difficulties(RAIDS[self.selected_raid]).items()
             ]
             diff_sel = Select(
                 custom_id=f"rc:{u}:d",
@@ -2147,6 +2172,11 @@ class RecruitView(View):
             return
         if self._creating:
             await interaction.response.send_message("이미 공대를 생성 중입니다.", ephemeral=True)
+            return
+        # 메뉴를 띄운 뒤 관리자가 난이도를 동료 전용으로 바꿨거나 지웠을 수 있다
+        if self.selected_difficulty not in party_difficulties(RAIDS.get(self.selected_raid) or {}):
+            await interaction.response.send_message(
+                "지금은 공대를 열 수 없는 난이도입니다. `/공대모집`으로 다시 골라주세요.", ephemeral=True)
             return
         self._creating = True  # 첫 번째 await 이전에 플래그 설정 — 경쟁 조건 방지
         self.stop()  # 생성 완료 후 타임아웃 핸들러가 메시지를 덮지 않도록 중단
@@ -2617,20 +2647,7 @@ class PartyView(View):
         qualifying = result["qualifying"]
 
         if not qualifying:
-            lines: list[str] = []
-            if result["gold_done"]:
-                names = ', '.join(f"**{n}**" for n in result["gold_done"])
-                lines.append(f"🏆 이번 주 골드 완료: {names}")
-            if result["in_other_party"]:
-                names = ', '.join(f"**{n}**" for n in result["in_other_party"])
-                lines.append(f"⚔️ 다른 공대 참여 중: {names}")
-            if result["level_too_low"]:
-                low = ', '.join(f"**{c['name']}** ({c['level']:.0f})" for c in result["level_too_low"])
-                lines.append(f"📉 레벨 미달 (최소 {result['min_level']}): {low}")
-            if result["no_cache"]:
-                names = ', '.join(f"**{n}**" for n in result["no_cache"])
-                lines.append(f"❓ 레벨 미확인: {names} — `/원정대`에서 동기화 후 다시 시도해주세요.")
-            detail = "\n".join(lines) if lines else "(원인 불명)"
+            detail = _ineligible_lines(result)
             await interaction.response.send_message(
                 f"**{party['raid_name']} {party['difficulty']}** 에 참여 가능한 캐릭터가 없습니다.\n{detail}",
                 ephemeral=True,
@@ -2917,12 +2934,7 @@ class CharSelectView(View):
         self.message: discord.Message | None = None
 
         options = [
-            discord.SelectOption(
-                label=q["name"],
-                description=f"{q['class']} | {q['level']:.0f}",
-                value=q["name"],
-            )
-            for q in qualifying
+            _char_option(q) for q in qualifying
         ]
         self.add_item(PagedSelect(options, self._on_select, placeholder="참여할 캐릭터를 선택하세요"))
 
@@ -3193,7 +3205,8 @@ class DifficultyEditView(View):
         raid_info = RAIDS.get(party["raid_name"], {})
         diff_options = [
             discord.SelectOption(label=d, value=d, default=(d == party["difficulty"]))
-            for d in (raid_info.get("difficulties") or {}).keys()
+            for d, info in (raid_info.get("difficulties") or {}).items()
+            if allows_party(info) or d == party["difficulty"]
         ]
         diff_select = Select(placeholder="난이도 선택", options=diff_options, row=0)
         diff_select.callback = self._on_select_difficulty

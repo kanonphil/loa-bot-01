@@ -4,6 +4,8 @@
 """
 from datetime import datetime, timedelta, timezone
 
+from webapp.raid_entry import check_difficulty
+
 KST = timezone(timedelta(hours=9))
 
 
@@ -32,8 +34,13 @@ def is_extreme_available(raid_info: dict, now: datetime | None = None) -> bool:
     return True
 
 
-def applicable_raids(raids: dict, item_level: float, include_extreme: bool = False) -> list[tuple[str, str, dict]]:
-    """캐릭터 아이템레벨 기준으로 입장 가능한 (레이드명, 난이도명, 난이도정보) 목록.
+def _enterable(character: dict, diff_info: dict) -> bool:
+    return check_difficulty({**character, "item_level": character.get("item_level") or 0}, diff_info)["ok"]
+
+
+def applicable_raids(raids: dict, character: dict, include_extreme: bool = False) -> list[tuple[str, str, dict]]:
+    """캐릭터(item_level, combat_power, combat_power_at)가 입장 가능한 (레이드명, 난이도명, 난이도정보) 목록.
+    판정은 봇과 같은 함수(webapp/raid_entry.py)를 쓴다.
     익스트림은 원정대당 주 1회라 캐릭터 카드에 맞지 않아 기본 제외 — extreme_raids()가 따로 다룬다."""
     now = datetime.now(KST)
     result = []
@@ -44,7 +51,7 @@ def applicable_raids(raids: dict, item_level: float, include_extreme: bool = Fal
             if not include_extreme or not is_extreme_available(raid_info, now):
                 continue
         for diff_name, diff_info in raid_info["difficulties"].items():
-            if item_level >= diff_info["min_level"]:
+            if _enterable(character, diff_info):
                 result.append((raid_name, diff_name, diff_info))
     return result
 
@@ -66,9 +73,9 @@ def extreme_raids(raids: dict, now: datetime | None = None) -> list[dict]:
     ]
 
 
-def eligible_characters(characters: list[dict], min_level: float) -> list[dict]:
-    """입장 레벨 이상인 캐릭터만 — 익스트림 체크 폼의 캐릭터 선택지."""
-    return [c for c in characters if (c.get("item_level") or 0) >= min_level]
+def eligible_characters(characters: list[dict], diff: dict) -> list[dict]:
+    """입장 조건을 채운 캐릭터만 — 익스트림 체크 폼의 캐릭터 선택지."""
+    return [c for c in characters if _enterable(c, diff)]
 
 
 def filter_groups_by_selection(groups: list[dict], selection: dict) -> list[dict]:

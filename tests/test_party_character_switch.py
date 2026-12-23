@@ -82,7 +82,7 @@ def test_switch_eligibility_lists_other_registered_characters(client, fake_bot):
     assert body["current_character"] == "워로드본캐"
     names = {c["name"] for c in body["candidates"]}
     assert names == {"홀나부캐"}  # 워로드본캐(현재)는 제외, 레벨미달/캐시없음도 제외
-    assert body["level_too_low"] == [{"name": "육성중캐릭", "level": 1000.0}]
+    assert body["level_too_low"] == [{"name": "육성중캐릭", "level": 1000.0, "combat_power": None, "reason": "레벨 1700 필요"}]
     assert body["no_cache"] == ["캐시없는캐릭"]
     holy = next(c for c in body["candidates"] if c["name"] == "홀나부캐")
     assert holy["in_other_party"] is None

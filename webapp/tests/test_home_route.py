@@ -315,9 +315,7 @@ PRICES = {"available": True, "items": [{"id": 1, "name": "재료 A", "change_pct
 def test_home_loa_cards_render_when_available(client):
     body = get_home(client, overview=httpx.Response(200, json=OVERVIEW), prices=httpx.Response(200, json=PRICES)).text
     assert "정기 점검 안내" in body and "공지 보기" in body
-    assert "오늘의 콘텐츠" in body and "섬 A" in body and "골드" in body and 'title="2시간 ' in body
-    assert "필드보스" in body and "오늘 끝남" not in body  # 오늘 회차가 없으면 "-"
-    assert 'aria-checked="true"' in body and "data-gold-switch" in body
+    assert "오늘의 콘텐츠" not in body and "섬 A" not in body and "골드섬" not in body  # 옛 봇이 아직 보내도 그리지 않는다
     assert "진행 중 이벤트" in body and "이벤트 A" in body and "끝난 이벤트" not in body
     assert "시세" in body and "+13.6%" in body and "/tools/auction-calculator" in body
 
@@ -328,13 +326,6 @@ def test_home_loa_cards_vanish_when_bot_endpoint_missing(client):
     assert resp.status_code == 200
     for label in ("오늘의 콘텐츠", "진행 중 이벤트", "시세", "점검"):
         assert label not in body
-
-
-def test_home_loa_cards_when_unavailable_shows_muted_reason(client):
-    ov = httpx.Response(200, json={"available": False, "reason": "로스트아크 API 키가 설정되지 않았습니다."})
-    body = get_home(client, overview=ov, prices=httpx.Response(200, json={"available": False})).text
-    assert "로스트아크 API 키가 설정되지 않았습니다." in body
-    assert "진행 중 이벤트" not in body and 'id="price-title"' not in body
 
 
 def test_home_survives_loa_timeout(client):
@@ -350,35 +341,6 @@ def test_home_survives_loa_timeout(client):
 def test_prices_card_hidden_when_no_items(client):
     body = get_home(client, prices=httpx.Response(200, json={"available": True, "items": []})).text
     assert 'id="price-title"' not in body
-
-
-# ── 골드섬 알림 스위치 ────────────────────────────────────
-
-def test_gold_island_switch_json(client):
-    with respx.mock:
-        log_in(client)
-        route = respx.post(f"{B}/loa/gold-island-subscription").mock(return_value=httpx.Response(200, json={"success": True, "enabled": True}))
-        resp = client.post("/loa/gold-island-subscription", json={"enabled": True}, headers={"Accept": "application/json"})
-    assert resp.json() == {"success": True, "enabled": True, "reason": None}
-    assert route.called and b'"enabled":true' in route.calls[0].request.content.replace(b" ", b"")
-
-
-def test_gold_island_switch_bot_missing_reports_failure(client):
-    with respx.mock:
-        log_in(client)
-        respx.post(f"{B}/loa/gold-island-subscription").mock(return_value=httpx.Response(404))
-        resp = client.post("/loa/gold-island-subscription", json={"enabled": True}, headers={"Accept": "application/json"})
-    body = resp.json()
-    assert body["success"] is False and body["enabled"] is False and body["reason"]
-
-
-def test_gold_island_switch_form_redirects_with_toast(client):
-    with respx.mock:
-        log_in(client)
-        respx.post(f"{B}/loa/gold-island-subscription").mock(return_value=httpx.Response(200, json={"success": True, "enabled": False}))
-        resp = client.post("/loa/gold-island-subscription", data={"enabled": "false"})
-    assert resp.status_code == 303 and without_toast(resp.headers["location"]) == "/main"
-    assert toast_of(resp.headers["location"])[1] == "success"
 
 
 # ── 옛 주소 ───────────────────────────────────────────────
@@ -527,33 +489,6 @@ def test_upcoming_maintenance_notice_shows_info_banner():
     assert active["active"] is True
 
 
-def test_today_compact_one_row_per_category_in_fixed_order():
-    """종류마다 한 줄 — 모험섬 → 필드보스 → 카오스게이트 → 태초의섬 → 로웬 → 항해 → (그 밖) → 섬.
-    다음에 시작하는 항목 이름 + 같은 시각 나머지 "외 N", 다 지났으면 "오늘 끝남"."""
-    from webapp.routes.dashboard import build_today
-
-    now = datetime(2026, 11, 19, 20, 0, tzinfo=KST)
-
-    def at(h, m=0):
-        return datetime(2026, 11, 19, h, m, tzinfo=KST).isoformat()
-
-    items = [{"category": "섬", "name": f"일반{i}", "times": [at(h)]} for i, h in enumerate([22, 21, 19, 21])]
-    items += [{"category": "카오스게이트", "name": f"카게{i}", "times": [at(19), at(21)]} for i in range(3)]
-    items += [{"category": "항해", "name": "항해 협동", "times": [at(19, 30)]}]
-    items += [{"category": "이상한 섬", "name": "기타", "times": [at(23)]}]
-    items += [{"category": "모험 섬", "name": "쿵덕쿵", "times": [at(19), at(21)]},
-              {"category": "모험 섬", "name": "금섬", "times": [at(21)], "is_gold": True}]
-    today = build_today({"today": items}, now)
-
-    assert [r["label"] for r in today["rows"]] == ["모험섬", "카오스게이트", "항해", "이상한섬", "섬"]
-    adv, chaos, sail, odd, isle = today["rows"]
-    assert (adv["name"], adv["more"], adv["time"], adv["gold"]) == ("금섬", 1, "21:00", True)  # 골드 섬을 대표로
-    assert (chaos["name"], chaos["more"], chaos["time"]) == ("카게0", 2, "21:00")
-    assert (sail["name"], sail["ended"], sail["time"]) == ("오늘 끝남", True, "")
-    assert (isle["name"], isle["more"], isle["time"]) == ("일반1", 1, "21:00")
-    assert odd["time"] == "23:00" and adv["rel"] == "1시간 뒤"
-
-
 # ── 난이도 저장(▾) ────────────────────────────────────────
 
 def _pref(client, body, bot=None):
@@ -590,18 +525,28 @@ def test_difficulty_pref_requires_login(client):
     assert client.post("/raid-check/difficulty-pref", json={}).status_code in (302, 303, 307, 401)
 
 
-def test_today_day_based_content_after_midnight_tail_shows_dash():
-    """금요일 필드보스의 토요일 0시 회차처럼 오전 6시 전 회차만 있으면 오늘은 열리지 않는 날 — "-"."""
-    from webapp.routes.dashboard import build_today
+# ── 2부: 전투력 조건과 골드 ────────────────────────────────
 
-    now = datetime(2026, 11, 21, 13, 0, tzinfo=KST)  # 토요일 낮
-    items = [{"category": "필드보스", "name": "세베크", "times": [datetime(2026, 11, 21, 0, 0, tzinfo=KST).isoformat()]},
-             {"category": "카오스게이트", "name": "카게", "times": [datetime(2026, 11, 21, 11, 0, tzinfo=KST).isoformat()]}]
-    rows = {r["label"]: r for r in build_today({"today": items}, now)["rows"]}
-    assert rows["필드보스"]["name"] == "-" and rows["필드보스"]["ended"] is True
-    assert rows["카오스게이트"]["name"] == "오늘 끝남"
-    # 새벽(6시 전)에는 0시 회차가 아직 "어제" 콘텐츠의 남은 회차로 보인다
-    dawn = build_today({"today": [{"category": "필드보스", "name": "세베크",
-                                   "times": [datetime(2026, 11, 21, 5, 0, tzinfo=KST).isoformat()]}]},
-                       datetime(2026, 11, 21, 4, 0, tzinfo=KST))
-    assert dawn["rows"][0]["name"] == "세베크" and dawn["rows"][0]["time"] == "05:00"
+from webapp.routes.dashboard import build_homework  # noqa: E402
+
+
+def test_home_shows_locked_difficulty_reason_and_power_note(client):
+    a = {**_char("모자람", 1740, raids=[_raid("세르카", "세르카", ["노말", "하드"])]), "combat_power": 4080.4,
+         "power_locked": [{"raid_name": "세르카", "difficulty": "마스터", "reason": "전투력 320 부족"},
+                          {"raid_name": "벨가르딘", "difficulty": "하드", "reason": "전투력 1,020 부족"}]}
+    b = {**_char("옛값", 1740), "combat_power": 4080.4, "power_note": "전투력 확인 필요 · 동기화"}
+    body = get_home(client, sm=summary([a, b], extreme=False)).text
+    assert "전투력 320 부족" in body and "하드 · 전투력 1,020 부족" in body
+    assert body.count("전투력 확인 필요 · 동기화") == 1 and "4,080" in body
+    row = build_homework(summary([a], extreme=False))["rows"][0]
+    assert (row["total"], [t["raid_name"] for t in row["locked_tiles"]]) == (1, ["벨가르딘"])
+
+
+def test_home_gold_card_splits_bound_gold(client):
+    c = {**_char("발키리", 1740, gold=(30000, 80000)), "gold_earned_bound": 30000, "gold_total_bound": 55000, "gold_left": 1, "gold_role": "gold"}
+    d = {**_char("일곱째", 1715, gold=(0, 31500)), "gold_earned_bound": 0, "gold_total_bound": 31500, "gold_left": 1, "gold_role": "bound"}
+    sm = summary([c, d], extreme=False, gold={"earned": 30000, "total": 111500, "earned_bound": 30000, "total_bound": 86500})
+    sm.update(gold_designated=6, gold_limit=6, gold_raids_per_week=2)
+    body = get_home(client, sm=sm).text
+    assert "캐릭터당 주 2회" in body and "남은 횟수 2회" in body and "111,500" in body and "86,500" in body
+    assert "귀속만" in body and "나머지 캐릭터는 귀속 골드만" in body and "파티 모드 기준" in body

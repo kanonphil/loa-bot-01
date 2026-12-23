@@ -82,7 +82,7 @@ def test_level_too_low_excluded(setup):
     result = asyncio.run(db.get_party_join_eligibility("p1", "111"))
     assert result["can_join"] is True
     assert result["qualifying"] == []
-    assert result["level_too_low"] == [{"name": "발키리", "level": 1650.0}]
+    assert result["level_too_low"] == [{"name": "발키리", "level": 1650.0, "combat_power": None, "reason": "레벨 1700 필요"}]
 
 
 def test_no_api_key_rejected(setup):

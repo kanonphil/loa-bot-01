@@ -63,6 +63,7 @@ def joinable_parties(
             continue
         view["join"] = join
         view["comp"] = party_logic.composition(p)
+        view["requirement"] = party_logic.requirement(p, raids)
         view["fits"] = [o["name"] for o in join["options"]]
         out.append(view)
     out.sort(key=lambda p: p.get("scheduled_datetime") or "9999")
@@ -132,6 +133,9 @@ def build_homework(summary: dict, joinable: list[dict] | None = None) -> dict:
         cname = c["character_name"]
         visible = set(c.get("visible_raid_names") or [])
         done_keys = set(c.get("completions") or [])
+        locked: dict[str, list[dict]] = {}
+        for x in c.get("power_locked") or []:
+            locked.setdefault(x["raid_name"], []).append({"diff": x["difficulty"], "reason": x["reason"]})
         tiles = []
         for r in c.get("applicable_raids") or []:
             rname = r.get("raid_name")
@@ -145,6 +149,7 @@ def build_homework(summary: dict, joinable: list[dict] | None = None) -> dict:
                 "short_name": r.get("short_name") or rname,
                 "category": r.get("category") or "",
                 "diffs": diffs,
+                "locked": locked.get(rname, []),
                 "diff": shown_difficulty(r, done_diff),
                 "done": done_diff is not None,
                 "recruit": len(ids),
@@ -156,18 +161,30 @@ def build_homework(summary: dict, joinable: list[dict] | None = None) -> dict:
                 raid_map[rname] = {"raid_name": rname, "short_name": tile["short_name"], "category": tile["category"], "entries": []}
                 raid_order.append(rname)
             raid_map[rname]["entries"].append({"char": cname, "diff": tile["diff"], "done": tile["done"]})
-        if not tiles:
+        # 레벨은 되는데 전투력이 모자라 갈 난이도가 하나도 없는 레이드 — 왜 안 보이는지 알 수 있게 잠긴 칸으로
+        selection = c.get("selection") or {}
+        chosen = set(selection.get("selected_raids") or []) if selection.get("customized") else None
+        entered = {r.get("raid_name") for r in c.get("applicable_raids") or []}
+        locked_tiles = [
+            {"raid_name": rname, "diff": items[0]["diff"], "reason": items[0]["reason"]}
+            for rname, items in locked.items()
+            if rname not in entered and (chosen is None or rname in chosen)
+        ]
+        if not tiles and not locked_tiles:
             continue
         done = sum(1 for t in tiles if t["done"])
         rows.append({
             "name": cname,
             "cls": c.get("character_class") or "",
             "item_level": c.get("item_level"),
+            "combat_power": c.get("combat_power"),
+            "power_note": c.get("power_note"),
             "tiles": tiles,
+            "locked_tiles": locked_tiles,
             "done": done,
             "total": len(tiles),
-            "finished": done >= len(tiles),
-            "ghosts": max(TILES_PER_ROW - len(tiles), 0),
+            "finished": bool(tiles) and done >= len(tiles),
+            "ghosts": max(TILES_PER_ROW - len(tiles) - len(locked_tiles), 0),
             "select_href": f"/raid-check/select/{quote(cname)}",
         })
 
@@ -230,7 +247,7 @@ def build_extreme(summary: dict) -> list[dict]:
         until = st.get("available_until") or info.get("available_until")
         diffs = []
         for name, d in difficulties.items():
-            eligible = eligible_characters(characters, (d or {}).get("min_level") or 0)
+            eligible = eligible_characters(characters, d or {})
             diffs.append({
                 "name": name,
                 "on": bool(st.get("cleared")) and st.get("difficulty") == name,
@@ -249,7 +266,7 @@ def build_extreme(summary: dict) -> list[dict]:
 
 
 def build_gold(summary: dict) -> dict | None:
-    """이번 주 골드 — 관리자가 클리어 골드를 하나도 안 넣었으면 None(카드를 그리지 않는다)."""
+    """이번 주 골드 — 클리어 골드가 하나도 없으면 None(카드를 그리지 않는다)."""
     gold = summary.get("gold") or {}
     earned = gold.get("earned") or 0
     total = gold.get("total") or 0
@@ -259,19 +276,24 @@ def build_gold(summary: dict) -> dict | None:
             "name": c["character_name"],
             "earned": c.get("gold_earned") or 0,
             "remaining": max((c.get("gold_total") or 0) - (c.get("gold_earned") or 0), 0),
+            "earned_bound": c.get("gold_earned_bound") or 0,
+            "remaining_bound": max((c.get("gold_total_bound") or 0) - (c.get("gold_earned_bound") or 0), 0),
+            "bound_only": c.get("gold_role") == "bound",
         }
         for c in characters
         if (c.get("gold_total") or 0) or (c.get("gold_earned") or 0)
     ]
     if not (earned or total):
         return None
-    remaining_raids = sum(max((c.get("total_slots") or 0) - (c.get("done_count") or 0), 0) for c in characters)
     return {
         "earned": earned,
         "total": total,
         "pct": round(earned / total * 100) if total else 0,
         "rows": rows,
-        "remaining_raids": remaining_raids,
+        "earned_bound": gold.get("earned_bound") or 0,
+        "total_bound": gold.get("total_bound") or 0,
+        "left": sum(c.get("gold_left") or 0 for c in characters),
+        "per_week": summary.get("gold_raids_per_week") or 2,
         # 골드 캐릭터 지정 수(원정대 화면) — 0이면 모든 캐릭터를 센다. 봇이 안 주면 None(안내 줄 생략)
         "designated": summary.get("gold_designated"),
         "limit": summary.get("gold_limit") or 6,
@@ -330,19 +352,6 @@ def _hm(value: str | None) -> str:
     return dt.strftime("%H:%M") if dt else ""
 
 
-def _until(target: datetime, now: datetime) -> str:
-    """'2시간 14분 뒤' — 홈 카드용(공대 카운트다운보다 한 단계 자세히)."""
-    minutes = int((target - now).total_seconds() // 60)
-    if minutes < 1:
-        return "곧 시작"
-    if minutes < 60:
-        return f"{minutes}분 뒤"
-    hours, mins = divmod(minutes, 60)
-    if hours < 24:
-        return f"{hours}시간 {mins}분 뒤" if mins else f"{hours}시간 뒤"
-    return f"{hours // 24}일 뒤"
-
-
 def _safe_url(value) -> str | None:
     return value if isinstance(value, str) and value.startswith(("http://", "https://")) else None
 
@@ -363,73 +372,6 @@ def build_maintenance(overview: dict) -> dict | None:
     }
 
 
-
-# 오늘의 콘텐츠 줄 순서 — 로아 API 순서(섬 → 카오스게이트 → 모험 섬 …)를 따르면 정작 많이 보는 모험섬이
-# 세 번째로 밀린다. 여기 없는 종류는 "섬" 바로 앞에 API 순서대로 둔다.
-TODAY_ORDER = ["모험섬", "필드보스", "카오스게이트", "태초의섬", "로웬", "항해"]
-TODAY_LAST = "섬"
-
-
-def _today_key(label: str, api_index: int) -> tuple:
-    if label in TODAY_ORDER:
-        return (0, TODAY_ORDER.index(label))
-    if label == TODAY_LAST:
-        return (2, 0)
-    return (1, api_index)
-
-
-def build_today(overview: dict, now: datetime | None = None) -> dict | None:
-    """오늘의 콘텐츠(작은 카드) — 종류마다 한 줄: 다음에 시작하는 항목 이름(같은 시각에 여럿이면 "외 N")과 그 시각.
-    같은 시각 항목 중 골드 섬이 있으면 그 이름을 앞에 두고 골드 표시. 오늘 일정이 다 지났으면 "오늘 끝남", 오늘 열리지 않는 날이면 "-"."""
-    now = now or datetime.now(KST)
-    items = overview.get("today") or []
-    if not isinstance(items, list):
-        return None
-    groups: list[dict] = []
-    for it in items:
-        if not isinstance(it, dict):
-            continue
-        label = (it.get("category") or "기타").replace(" ", "")
-        group = next((g for g in groups if g["label"] == label), None)
-        if group is None:
-            group = {"label": label, "items": []}
-            groups.append(group)
-        group["items"].append(it)
-    if not groups:
-        return None
-
-    local_now = now.astimezone(KST)
-    game_day_start = local_now.replace(hour=6, minute=0, second=0, microsecond=0)
-    if local_now < game_day_start:
-        game_day_start -= timedelta(days=1)
-    rows = []
-    for g in groups:
-        had_times = False
-        nexts = []
-        for it in g["items"]:
-            times = sorted(t for t in (_parse(x) for x in it.get("times") or []) if t)
-            # 로아의 하루는 오전 6시에 바뀐다 — 0~6시 회차는 전날 콘텐츠의 연장이다(금요일 필드보스의 토요일 0시 회차 등).
-            # 오늘(6시 이후) 열린 회차가 있었을 때만 "오늘 끝남", 아니면 오늘은 열리지 않는 날("-").
-            had_times = had_times or any(t >= game_day_start for t in times)
-            upcoming = next((t for t in times if t >= now), None)
-            if upcoming:
-                nexts.append((upcoming, it))
-        if nexts:
-            first = min(t for t, _ in nexts)
-            same = [it for t, it in nexts if t == first]
-            same.sort(key=lambda it: not it.get("is_gold"))  # 골드 섬을 대표로
-            rows.append({
-                "label": g["label"], "name": same[0].get("name") or "", "more": len(same) - 1,
-                "time": first.strftime("%H:%M"), "rel": _until(first, now),
-                "gold": any(it.get("is_gold") for it in same), "ended": False,
-            })
-        else:
-            rows.append({
-                "label": g["label"], "name": "오늘 끝남" if had_times else "-", "more": 0,
-                "time": "", "rel": "", "gold": False, "ended": True,
-            })
-    rows = [r for _, r in sorted(enumerate(rows), key=lambda p: _today_key(p[1]["label"], p[0]))]
-    return {"date": f"{now.month}/{now.day} ({'월화수목금토일'[now.weekday()]})", "rows": rows}
 
 def build_events(overview: dict, now: datetime | None = None) -> dict | None:
     now = now or datetime.now(KST)
@@ -529,10 +471,7 @@ async def _dashboard_context(discord_id: str) -> dict:
         "opportunities": joinable[:PARTY_ROWS],
         "opportunity_count": len(joinable),
         "maintenance": build_maintenance(overview),
-        "today": build_today(overview) if overview_ok else None,
         "events": build_events(overview) if overview_ok else None,
-        "gold_island_subscribed": bool(overview.get("gold_island_subscribed")),
-        "loa_note": None if overview_ok else (overview.get("reason") or None),
         "prices": build_prices(prices) if prices.get("available") else None,
     }
 

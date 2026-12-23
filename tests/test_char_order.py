@@ -179,7 +179,7 @@ def test_raid_check_order_follows_saved_order(client):
 
 def test_gold_without_designation_is_unchanged(client):
     before = _summary(client)
-    assert before["gold"] == {"earned": 0, "total": 1000 * len(NAMES)}
+    assert before["gold"] == {"earned": 0, "total": 1000 * len(NAMES), "earned_bound": 0, "total_bound": 0}
     assert before["gold_designated"] == 0
     _save(client, NAMES)  # 순서만 저장, 골드 지정 없음
     after = _summary(client)
@@ -191,7 +191,7 @@ def test_gold_counts_only_designated(client):
     _save(client, NAMES, ["가캐", "다캐"])
     asyncio.run(db.add_completion(ME, "다캐", "가토", "노말", db.get_week_key()))
     s = _summary(client)
-    assert s["gold"] == {"earned": 1000, "total": 2000}
+    assert s["gold"] == {"earned": 1000, "total": 2000, "earned_bound": 0, "total_bound": 0}
     assert s["gold_designated"] == 2
     by = {c["character_name"]: c for c in s["characters"]}
     assert by["가캐"]["is_gold"] and by["가캐"]["counts_gold"]
@@ -208,3 +208,15 @@ def test_gold_caps_at_six_even_if_db_has_more(client):
     s = _summary(client)
     assert s["gold_designated"] == 6
     assert s["gold"]["total"] == 6000
+
+
+def test_seventh_character_gets_bound_gold_only_when_all_six_designated(client):
+    asyncio.run(db.update_difficulty("가토", "노말", 1600, 8, 4, 2, clear_gold=1000, bound_gold=300))
+    asyncio.run(raids_module.reload())
+    _save(client, NAMES, NAMES[:5])
+    assert _summary(client)["gold"] == {"earned": 0, "total": 5000, "earned_bound": 0, "total_bound": 1500}
+    _save(client, NAMES, NAMES[:6])
+    s = _summary(client)
+    extra = [c for c in s["characters"] if c["gold_role"] == "bound"]
+    assert len(extra) == len(NAMES) - 6 and all((c["gold_total"], c["gold_total_bound"]) == (300, 300) for c in extra)
+    assert s["gold"]["total"] == 6000 + 300 * len(extra)

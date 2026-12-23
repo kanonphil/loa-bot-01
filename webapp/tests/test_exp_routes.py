@@ -1,4 +1,4 @@
-"""원정대·더보기 묶음(원정대·랭킹·캐릭터 전투력 기록·설정 골드섬 스위치·계산기 시세·가이드) 검증.
+"""원정대·더보기 묶음(원정대·랭킹·캐릭터 전투력 기록·계산기 시세·가이드) 검증.
 새 봇 엔드포인트(/loa/*, /characters/{name}/history)는 아직 없을 수 있으므로 404여도 화면이 깨지지 않는지를 같이 본다."""
 import re
 
@@ -200,68 +200,6 @@ def _mock_settings_bot(overview=None, overview_status=200):
     respx.get(f"{B}/loa/overview").mock(return_value=httpx.Response(overview_status, json=overview or {}))
 
 
-def _gold_switch(html: str) -> tuple[str, bool]:
-    m = re.search(r'<button[^>]*aria-checked="(true|false)" aria-labelledby="set-gold"([^>]*)>', html)
-    assert m, "골드섬 스위치가 없습니다"
-    return m.group(1), "disabled" in m.group(2)
-
-
-def test_settings_gold_switch_reflects_subscription(client):
-    with respx.mock:
-        log_in(client)
-        _mock_settings_bot({"available": True, "gold_island_subscribed": True})
-        resp = client.get("/settings")
-    assert _gold_switch(resp.text) == ("true", False)
-    assert 'name="enabled" value="0"' in resp.text  # 다음 제출은 끄기
-
-
-def test_settings_gold_switch_disabled_when_bot_has_no_endpoint(client):
-    with respx.mock:
-        log_in(client)
-        _mock_settings_bot(overview_status=404)
-        resp = client.get("/settings")
-    assert resp.status_code == 200
-    assert _gold_switch(resp.text) == ("false", True)
-    assert "불러오지 못함" in resp.text
-
-
-def test_settings_warns_when_loa_data_unavailable(client):
-    with respx.mock:
-        log_in(client)
-        _mock_settings_bot({"available": False, "reason": "키 없음", "gold_island_subscribed": False})
-        resp = client.get("/settings")
-    assert "알림이 가지 않을 수 있습니다" in resp.text
-
-
-def test_gold_island_post_json_and_redirect_modes(client):
-    with respx.mock:
-        log_in(client)
-        route = respx.post(f"{B}/loa/gold-island-subscription").mock(return_value=httpx.Response(200, json={"success": True, "enabled": True}))
-        as_json = client.post("/settings/gold-island", data={"enabled": "1"}, headers={"Accept": "application/json"})
-        plain = client.post("/settings/gold-island", data={"enabled": "1"})
-    import json as _json
-
-    assert _json.loads(route.calls[0].request.content) == {"discord_id": "111", "enabled": True}
-    assert as_json.json()["success"] is True and "켰습니다" in as_json.json()["message"]
-    assert plain.status_code == 303 and without_toast(plain.headers["location"]) == "/settings"
-    assert toast_of(plain.headers["location"]) == ("골드섬 알림을 켰습니다.", "success")
-
-
-def test_gold_island_post_off_and_bot_404(client):
-    with respx.mock:
-        log_in(client)
-        respx.post(f"{B}/loa/gold-island-subscription").mock(return_value=httpx.Response(404))
-        resp = client.post("/settings/gold-island", data={"enabled": "0"}, headers={"Accept": "application/json"})
-        plain = client.post("/settings/gold-island", data={"enabled": "0"})
-    assert resp.json()["success"] is False and "지원하지 않습니다" in resp.json()["reason"]
-    assert toast_of(plain.headers["location"])[1] == "error"
-
-
-def test_gold_island_post_requires_login(client):
-    resp = client.post("/settings/gold-island", data={"enabled": "1"})
-    assert resp.status_code in (302, 303, 307)
-
-
 # ── 계산기: 시세에서 가져오기 ──────────────────────────────────────
 
 PRICES = {"available": True, "fetched_at": "2026-11-19T20:00:00+09:00", "items": [
@@ -297,8 +235,9 @@ def test_guide_describes_new_menu_and_has_title_when_logged_out(client):
         log_in(client)
         member = client.get("/guide")
     anon = client.__class__(client.app, follow_redirects=False).get("/guide")
-    for word in ("홈", "공대", "원정대", "더보기", "알림 종", "숙제표", "공대 열기", "골드섬"):
+    for word in ("홈", "공대", "원정대", "더보기", "알림 종", "숙제표", "공대 열기", "최소 전투력", "동료 모드 전용"):
         assert word in member.text
+    assert "골드섬" not in member.text and "모험섬" not in member.text  # 2부에서 없어졌다
     assert "/raid-check" not in member.text and "/invites" not in member.text  # 사라진 메뉴로 안내하지 않는다
     assert anon.status_code == 200 and anon.text.count("<h1>이용 가이드</h1>") == 1
     assert member.text.count("<h1>이용 가이드</h1>") == 1  # 머리줄에만

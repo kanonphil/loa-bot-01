@@ -182,7 +182,7 @@ def client(tmp_path, monkeypatch):
     bot_ref.set_bot(None)
     pages = {"html": ""}
 
-    async def fake_get(url):
+    async def fake_get(url, max_bytes=None):
         assert url == LINK
         return pages["html"]
 
@@ -290,18 +290,18 @@ def test_apply_with_missing_level_fails_and_stays_pending(client):
 
 def test_apply_change_and_undo_restores(client):
     client.pages["html"] = ("<div class='fr-view'><p>어비스 던전 '지평의 성당' 입장 레벨이 조정됩니다.</p>"
-                            "<table><tr><td>1단계</td><td>1690</td><td>9,500 골드</td></tr></table></div>")
+                            "<table><tr><td>하드</td><td>1690</td><td>9,500 골드</td></tr></table></div>")
     client.post("/api/internal/admin/raid-drafts/from-link", json={"discord_id": ADMIN, "link": LINK}, headers=WEB)
     draft = _pending(client)[0]
     assert draft["kind"] == "change"
     r = client.post(f"/api/internal/admin/raid-drafts/{draft['id']}/apply", json={"discord_id": ADMIN}, headers=WEB)
     assert r.json()["success"] is True
-    d = raids_module.RAIDS["지평의 성당"]["difficulties"]["1단계"]
+    d = raids_module.RAIDS["지평의 성당"]["difficulties"]["하드"]
     assert (d["min_level"], d["clear_gold"]) == (1690, 9500)
     action_id, _ = _last_action_id()
     client.post(f"/api/internal/admin/actions/{action_id}/undo", json={"discord_id": ADMIN}, headers=WEB)
-    d = raids_module.RAIDS["지평의 성당"]["difficulties"]["1단계"]
-    assert (d["min_level"], d["clear_gold"]) == (1700, None)
+    d = raids_module.RAIDS["지평의 성당"]["difficulties"]["하드"]
+    assert (d["min_level"], d["clear_gold"]) == (1715, 40000)
 
 
 def test_apply_end_sets_until(client):
@@ -346,3 +346,95 @@ def test_count_pending_drafts_is_visible_to_part2_report(tmp_path, monkeypatch):
     asyncio.run(dbm.init_db())
     assert asyncio.run(raid_drafts.count_pending_drafts()) == 0
     assert asyncio.run(part2_watch._pending_draft_count()) == 0
+
+
+# ── 2부 업데이트 공지(13623)에서 틀렸던 것 ─────────────────────
+
+def test_reward_section_naming_old_content_is_not_a_new_raid():
+    """카양겔 사례 — 보상 개편 문단이 옛 콘텐츠 이름을 부르고, 그 뒤 다른 소식에 '신규'·'추가되었습니다'가 이어진다."""
+    assert _drafts("part2_update.html") == []
+
+
+def test_old_content_with_low_level_is_not_a_new_raid():
+    html = "<div class='fr-view'><p>에픽 레이드 '옛 거인' 보상이 바뀝니다. 노말 입장 레벨 1460, 신규 보상 추가</p></div>"
+    infos, _ = raid_drafts.parse_notice(html, NOW)
+    assert raid_drafts.build_drafts(infos, RAIDS, CATS) == []
+
+
+def test_master_difficulty_but_not_class_names():
+    html = ("<div class='fr-view'><p>신규 레이드 '별의 무덤'이 오픈됩니다.</p><p>배틀마스터 스킬이 바뀝니다.</p>"
+            "<p>하드 입장 레벨 1740, 마스터 입장 레벨 1765</p></div>")
+    infos, _ = raid_drafts.parse_notice(html, NOW)
+    assert infos[0]["levels"] == {"하드": 1740, "마스터": 1765}
+    no_diff = "<div class='fr-view'><p>신규 레이드 '별의 무덤'이 오픈됩니다.</p><p>배틀마스터 스킬이 바뀝니다.</p></div>"
+    assert raid_drafts.parse_notice(no_diff, NOW)[0][0]["difficulties"] == []
+
+
+TABLE_LINK = "https://cdn-lostark.game.onstove.com/uploadfiles/" + "ab" * 16 + ".html"
+
+
+def test_linked_table_page_gives_power_gold_and_mode(monkeypatch):
+    infos, _ = raid_drafts.parse_notice((FIX / "part2_table.html").read_text(encoding="utf-8"), NOW)
+    assert len(infos) == 1
+    i = infos[0]
+    assert i["levels"] == {"노말": 1700, "하드": 1715, "마스터": 1740}
+    assert i["golds"] == {"노말": 30000, "하드": 42000, "마스터": 50000}  # 관문별 합, "더보기 소모 골드"는 빼고
+    assert i["powers"] == {"노말": 1250, "하드": 2650, "마스터": 4400}
+    assert i["bounds"] == {"노말": None, "하드": 31500, "마스터": 25000}
+    assert i["party_modes"] == {"노말": False, "하드": True, "마스터": True}
+    assert i["gates"] == 2
+
+
+@pytest.mark.parametrize("href,ok", [
+    ("//cdn-lostark.game.onstove.com/uploadfiles/" + "ab" * 16 + ".html", True),
+    (TABLE_LINK, True),
+    (TABLE_LINK + "?x=1", True),  # 쿼리는 떼고 읽는다
+    ("http://cdn-lostark.game.onstove.com/uploadfiles/" + "ab" * 16 + ".html", False),
+    ("https://cdn-lostark.game.onstove.com.evil.com/uploadfiles/" + "ab" * 16 + ".html", False),
+    ("https://evil@cdn-lostark.game.onstove.com/uploadfiles/" + "ab" * 16 + ".html", False),
+    ("https://cdn-lostark.game.onstove.com:8443/uploadfiles/" + "ab" * 16 + ".html", False),
+    ("https://cdn-lostark.game.onstove.com/uploadfiles/../secret.html", False),
+    ("https://cdn-lostark.game.onstove.com/other/" + "ab" * 16 + ".html", False),
+    ("https://127.0.0.1/uploadfiles/" + "ab" * 16 + ".html", False),
+])
+def test_only_official_cdn_page_is_followed(href, ok):
+    html = f'<p><a href="{href}">[엔드 콘텐츠 입장 조건 및 골드 보상 안내] 페이지</a></p>'
+    assert raid_drafts.linked_table_url(html) == (TABLE_LINK if ok else None)
+
+
+def test_unrelated_cdn_links_are_ignored():
+    assert raid_drafts.linked_table_url(f'<a href="{TABLE_LINK}">[아이템 교체 지급 기준] 페이지</a>') is None
+
+
+def test_notice_reads_linked_table_once_and_survives_failure(client, monkeypatch):
+    body = f"<div class='fr-view'><p>그림자 레이드 '고통의 마녀, 세르카' 입장 조건이 바뀝니다. <a href='x'></a><a href=\"{TABLE_LINK}\">[입장 조건 및 골드 보상] 페이지</a></p></div>"
+    calls = []
+
+    async def fake(url, max_bytes=raid_drafts.MAX_BYTES):
+        calls.append((url, max_bytes))
+        if url == LINK:
+            return body
+        return (FIX / "part2_table.html").read_text(encoding="utf-8").replace("2650", "2700")
+
+    monkeypatch.setattr(raid_drafts, "_http_get", fake)
+    assert asyncio.run(raid_drafts.create_drafts_from_notice(LINK, "t")) == 1
+    assert calls == [(LINK, raid_drafts.MAX_BYTES), (TABLE_LINK, raid_drafts.CDN_MAX_BYTES)]
+    draft = _pending(client)[0]
+    assert [(c["difficulty"], c["min_combat_power"]) for c in draft["payload"]["changes"]] == [("하드", 2700)]
+    # 화면 폼은 레벨·골드만 보내도 전투력은 초안 값이 들어간다
+    r = client.post(f"/api/internal/admin/raid-drafts/{draft['id']}/apply", json={"discord_id": ADMIN, "payload": {
+        "changes": [{"difficulty": "하드", "min_level": 1715, "clear_gold": 42000}]}}, headers=WEB)
+    assert r.json()["success"] is True
+    d = raids_module.RAIDS["세르카"]["difficulties"]["하드"]
+    assert (d["min_combat_power"], d["bound_gold"], d["party_mode"]) == (2700, 31500, True)
+    action_id, _ = _last_action_id()
+    client.post(f"/api/internal/admin/actions/{action_id}/undo", json={"discord_id": ADMIN}, headers=WEB)
+    assert raids_module.RAIDS["세르카"]["difficulties"]["하드"]["min_combat_power"] == 2650
+
+    async def broken(url, max_bytes=raid_drafts.MAX_BYTES):
+        if url == LINK:
+            return body
+        raise raid_drafts.FetchError("down")
+
+    monkeypatch.setattr(raid_drafts, "_http_get", broken)
+    assert asyncio.run(raid_drafts.build_from_link(LINK))["success"] is True

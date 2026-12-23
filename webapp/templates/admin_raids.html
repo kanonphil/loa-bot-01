@@ -132,19 +132,20 @@
       {% if selected.difficulty_rows %}
       <div class="mg-scroll">
       <table class="table is-stack mg-t" id="diff-table">
-        <thead><tr><th>난이도</th><th>입장 레벨</th><th>인원</th><th>파티 구성</th><th>클리어 골드</th><th></th></tr></thead>
+        <thead><tr><th>난이도</th><th>입장 조건</th><th>인원</th><th>파티 구성</th><th>클리어 골드</th><th></th></tr></thead>
         <tbody data-reorder-group>
           {% for d in selected.difficulty_rows %}
           <tr data-key="{{ d.name }}"
               data-name="{{ d.name }}" data-min-level="{{ d.min_level }}" data-total-slots="{{ d.total_slots }}"
-              data-party-split="{{ d.party_split or '' }}" data-gates="{{ d.gates }}" data-clear-gold="{{ d.clear_gold if d.clear_gold is not none else '' }}">
+              data-party-split="{{ d.party_split or '' }}" data-gates="{{ d.gates }}" data-clear-gold="{{ d.clear_gold if d.clear_gold is not none else '' }}"
+              data-min-combat-power="{{ d.min_combat_power or '' }}" data-bound-gold="{{ d.bound_gold if d.bound_gold is number else '' }}" data-party-mode="{{ '0' if d.party_mode is false else '1' }}">
             <td data-label="난이도">
               <span class="mg-cellrow"><button type="button" class="mg-grip" data-drag-handle draggable="true" aria-label="{{ d.name }} 순서 이동 — 끌거나 위아래 방향키" data-tip="끌어서 순서 변경 (↑↓ 키)">⋮⋮</button><b>{{ d.name }}</b></span>
             </td>
-            <td class="num" data-label="입장 레벨">{{ d.min_level }}</td>
+            <td class="num" data-label="입장 조건">{% if d.min_combat_power %}전투력 {{ "{:,}".format(d.min_combat_power) }}<span class="mg-muted"> · </span>{% endif %}{{ d.min_level }}</td>
             <td class="num" data-label="인원">{{ d.total_slots }}</td>
-            <td data-label="파티 구성">{{ d.layout }}<span class="mg-muted"> · {{ d.gates }}관문</span></td>
-            <td class="num" data-label="클리어 골드">{% if d.clear_gold is not none %}{{ "{:,}".format(d.clear_gold) }}{% else %}<span class="mg-muted">미입력</span>{% endif %}</td>
+            <td data-label="파티 구성">{{ d.layout }}<span class="mg-muted"> · {{ d.gates }}관문{% if d.party_mode is false %} · 동료 전용{% endif %}</span></td>
+            <td class="num" data-label="클리어 골드">{% if d.clear_gold is not none %}{{ "{:,}".format(d.clear_gold) }}{% if d.party_mode is false %}<span class="mg-muted"> · 전액 귀속</span>{% elif d.bound_gold is number %}<span class="mg-muted"> · 귀속 {{ "{:,}".format(d.bound_gold) }}</span>{% endif %}{% else %}<span class="mg-muted">미입력</span>{% endif %}</td>
             <td class="r">
               <button type="button" class="btn sm ghost" data-diff-edit>수정</button>
               <form method="post" action="/admin/raids/difficulties/delete" class="mg-inline"
@@ -199,6 +200,15 @@
     <input class="field" id="d-gates" name="gates" type="number" min="1" max="4" value="1" required>
     <label for="d-gold">클리어 골드</label>
     <input class="field" id="d-gold" name="clear_gold" type="number" min="0" step="1" placeholder="미입력">
+    <label for="d-bound">귀속 골드</label>
+    <input class="field" id="d-bound" name="bound_gold" type="number" min="0" step="1" placeholder="파티 모드 기준">
+    <label for="d-cp">최소 전투력</label>
+    <input class="field" id="d-cp" name="min_combat_power" type="number" min="0" step="1" placeholder="조건 없음">
+    <label for="d-party">공대</label>
+    <select class="js-themed-select" id="d-party" name="party_mode" aria-label="공대 가능 여부">
+      <option value="1">가능</option>
+      <option value="0">동료 전용</option>
+    </select>
   </div>
   <p class="mg-meta">이미 개설된 공대에는 적용되지 않습니다. 클리어 골드는 레이드 체크의 주간 골드 합계에 쓰입니다.</p>
   <div class="acts">

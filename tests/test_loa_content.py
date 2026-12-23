@@ -99,39 +99,6 @@ def client(env):
 
 NOW = datetime(2026, 11, 19, 20, 0, tzinfo=KST)  # 목요일 20:00
 
-CALENDAR = [
-    {   # 현행 모양 — RewardItems[].Items[], 보상별 StartTimes
-        "CategoryName": "모험 섬",
-        "ContentsName": "메데이아",
-        "ContentsIcon": "https://img/medeia.png",
-        "MinItemLevel": 1415,
-        "StartTimes": ["2026-11-19T21:00:00", "2026-11-19T23:00:00", "2026-11-20T11:00:00"],
-        "RewardItems": [{"ItemLevel": 1415, "Items": [
-            {"Name": "골드", "Icon": "gold.png", "Grade": "일반", "StartTimes": ["2026-11-19T21:00:00", "2026-11-19T23:00:00"]},
-            {"Name": "실링", "Icon": "silling.png", "Grade": "일반", "StartTimes": ["2026-11-20T11:00:00"]},
-            {"Name": "카드 팩", "Icon": "card.png", "Grade": "영웅", "StartTimes": None},
-        ]}],
-    },
-    {   # 구버전 모양 — RewardItems가 아이템 목록 그대로
-        "CategoryName": "모험 섬",
-        "ContentsName": "볼라르 섬",
-        "ContentsIcon": "https://img/volar.png",
-        "MinItemLevel": 1415,
-        "StartTimes": ["2026-11-19T19:00:00"],
-        "RewardItems": [{"Name": "해적 주화", "Icon": "coin.png", "Grade": "일반", "StartTimes": None}],
-    },
-    {
-        "CategoryName": "필드보스",
-        "ContentsName": "세베크 아툰",
-        "ContentsIcon": None,
-        "MinItemLevel": "1,460",
-        "StartTimes": ["2026-11-19T22:00:00"],
-        "RewardItems": [{"ItemLevel": 1460, "Items": [{"Name": "골드", "StartTimes": None}]}],
-    },
-    {"CategoryName": "로웬", "ContentsName": "상시", "StartTimes": None, "RewardItems": None},
-    "깨진 항목",
-]
-
 NOTICES = [
     {"Title": "11월 19일(수) 정기 점검 안내 (06:00 ~ 10:00)", "Date": "2026-11-18T15:00:00",
      "Link": "https://lostark/notice/1", "Type": "점검"},
@@ -149,46 +116,10 @@ def _content_routes():
     return {
         ("GET", "/news/notices"): lambda params, _j: (200, NOTICES if not params else [NOTICES[0]]),
         ("GET", "/news/events"): (200, EVENTS),
-        ("GET", "/gamecontents/calendar"): (200, CALENDAR),
     }
 
 
 # ── 순수 함수 ──────────────────────────────────────────────
-
-def test_is_gold_island_matcher():
-    assert loa_content.is_gold_island("모험 섬", ["실링", "골드"])
-    assert loa_content.is_gold_island("모험 섬", ["골드 주머니"])
-    assert not loa_content.is_gold_island("모험 섬", ["실링", "해적 주화"])
-    assert not loa_content.is_gold_island("필드보스", ["골드"])
-    assert not loa_content.is_gold_island("", [])
-
-
-def test_items_for_date_filters_times_and_rewards_by_day():
-    cal = loa_content.normalize_calendar(CALENDAR)
-    assert len(cal) == 4  # 문자열 항목은 버린다
-    today = loa_content.items_for_date(cal, "2026-11-19")
-    names = [i["name"] for i in today]
-    assert names == ["볼라르 섬", "메데이아", "세베크 아툰"]  # 첫 시각 순
-    medeia = today[1]
-    assert medeia["times"] == ["2026-11-19T21:00:00+09:00", "2026-11-19T23:00:00+09:00"]
-    assert {r["name"] for r in medeia["rewards"]} == {"골드", "카드 팩"}
-    assert medeia["is_gold"] is True
-    assert today[0]["is_gold"] is False
-    assert today[2]["is_gold"] is False  # 필드보스는 골드 보상이 있어도 골드 섬이 아니다
-    assert today[2]["min_item_level"] == 1460
-
-    tomorrow = loa_content.items_for_date(cal, "2026-11-20")
-    assert [i["name"] for i in tomorrow] == ["메데이아"]
-    assert tomorrow[0]["is_gold"] is False  # 그날 보상은 실링뿐
-    assert {r["name"] for r in tomorrow[0]["rewards"]} == {"실링", "카드 팩"}
-
-
-def test_first_gold_island():
-    cal = loa_content.normalize_calendar(CALENDAR)
-    start, names = loa_content.first_gold_island(cal, NOW)
-    assert start == datetime(2026, 11, 19, 21, 0, tzinfo=KST)
-    assert names == ["메데이아"]
-
 
 def test_detect_maintenance_from_notice_title():
     notices = loa_content.parse_notices(NOTICES)
@@ -271,9 +202,7 @@ def test_refresh_content_and_overview(env, monkeypatch):
     assert ov["notices"][0]["date"] == "2026-11-19T10:00:00+09:00"
     assert [e["title"] for e in ov["events"]] == ["겨울 이벤트"]
     assert ov["events"][0]["end"] == "2026-12-10T06:00:00+09:00"
-    assert [t["name"] for t in ov["today"]] == ["볼라르 섬", "메데이아", "세베크 아툰"]
     assert ov["maintenance"] is None  # 어제 끝난 점검
-    assert ov["gold_island_subscribed"] is False
 
 
 def test_snapshot_survives_restart(env, monkeypatch):
@@ -283,31 +212,71 @@ def test_snapshot_survives_restart(env, monkeypatch):
     _install(monkeypatch, {})  # API가 아무것도 안 줘도
     ov = asyncio.run(loa_content.overview(ME, NOW))
     assert ov["available"] is True
-    assert len(ov["today"]) == 3
+    assert len(ov["events"]) == 1
 
 
-def test_503_marks_outage_skips_rest_and_keeps_snapshot(env, monkeypatch):
+DOWN = {("GET", "/news/notices"): (503, "점검"), ("GET", "/news/events"): (503, "점검")}
+
+
+def test_503_everywhere_marks_outage_and_keeps_snapshot(env, monkeypatch):
     _install(monkeypatch, _content_routes())
     asyncio.run(loa_content.refresh_content(NOW))
-    session = _install(monkeypatch, {("GET", "/news/notices"): (503, "점검")})
+    session = _install(monkeypatch, DOWN)
     later = NOW + timedelta(minutes=31)
     assert asyncio.run(loa_content.refresh_content(later)) is False
-    assert len(session.calls) == 1  # 첫 503에서 그 주기의 나머지 호출은 건너뛴다
+    calls = len(session.calls)
     ov = asyncio.run(loa_content.overview(ME, later))
     assert ov["available"] is True  # 마지막 정상 스냅샷 유지
     assert ov["fetched_at"] == NOW.isoformat()
     assert ov["maintenance"]["active"] is True
     # 같은 주기 안에서는 다시 부르지 않는다
     asyncio.run(loa_content.tick(later + timedelta(minutes=1)))
-    assert len(session.calls) == 1
+    assert len(session.calls) == calls
     # 정상 응답이 오면 점검 표시가 풀린다
     _install(monkeypatch, _content_routes())
     asyncio.run(loa_content.refresh_content(later + timedelta(minutes=31)))
     assert asyncio.run(loa_content.overview(ME, later + timedelta(minutes=31)))["maintenance"] is None
 
 
+@pytest.mark.parametrize("broken", [(500, "error"), (503, "점검"), (200, "<!DOCTYPE html>")])
+def test_events_failure_does_not_stop_notices(env, monkeypatch, broken):
+    """2부 뒤 실측: /news/events만 500 — 공지는 새로 받고 이벤트는 이전 값을 쓴다. 전체 점검으로 보지도 않는다."""
+    _install(monkeypatch, _content_routes())
+    asyncio.run(loa_content.refresh_content(NOW))
+    fresh = {"Title": "새 공지", "Date": "2026-11-19T20:10:00", "Link": "https://lostark/notice/3", "Type": "공지"}
+    _install(monkeypatch, {("GET", "/news/notices"): lambda p, _j: (200, NOTICES + [fresh] if not p else [NOTICES[0]]),
+                           ("GET", "/news/events"): broken})
+    later = NOW + timedelta(minutes=31)
+    assert asyncio.run(loa_content.refresh_content(later)) is True
+    ov = asyncio.run(loa_content.overview(ME, later))
+    assert ov["notices"][0]["title"] == "새 공지" and [e["title"] for e in ov["events"]] == ["겨울 이벤트"]
+    assert ov["fetched_at"] == later.isoformat() and ov["maintenance"] is None
+
+
+def test_notice_failure_does_not_stop_events_or_flood_watch(env, monkeypatch):
+    seen = []
+
+    async def watch(notices, now):
+        seen.append([n["title"] for n in notices])
+
+    monkeypatch.setattr(loa_content, "_watch_notices", watch)
+    _install(monkeypatch, {("GET", "/news/notices"): lambda p, _j: (500, "x") if not p else (200, [NOTICES[0]]),
+                           ("GET", "/news/events"): (200, EVENTS)})
+    assert asyncio.run(loa_content.refresh_content(NOW)) is True
+    ov = asyncio.run(loa_content.overview(ME, NOW))
+    assert [n["title"] for n in ov["notices"]] == [NOTICES[0]["Title"]] and len(ov["events"]) == 1
+    assert seen == []  # 점검 공지만 보고 "처음 본 공지"를 정하지 않는다
+
+
+def test_calendar_api_is_never_called(env, monkeypatch):
+    session = _install(monkeypatch, _content_routes())
+    asyncio.run(loa_content.tick(NOW))
+    assert all("calendar" not in c[1] for c in session.calls)
+    assert not hasattr(loa, "get_calendar")
+
+
 def test_503_without_snapshot_reports_unavailable_with_maintenance(env, monkeypatch):
-    _install(monkeypatch, {("GET", "/news/notices"): (503, "점검")})
+    _install(monkeypatch, DOWN)
     asyncio.run(loa_content.refresh_content(NOW))
     ov = asyncio.run(loa_content.overview(ME, NOW))
     assert ov["available"] is False
@@ -319,7 +288,7 @@ def test_tick_respects_intervals(env, monkeypatch):
     session = _install(monkeypatch, _content_routes())
     asyncio.run(loa_content.tick(NOW))
     first = len(session.calls)
-    assert first >= 4  # 공지 2 + 이벤트 + 캘린더 (+ 시세는 추적 아이템이 없어 호출 없음)
+    assert first == 3  # 공지 2 + 이벤트 (+ 시세는 추적 아이템이 없어 호출 없음)
     asyncio.run(loa_content.tick(NOW + timedelta(minutes=10)))
     assert len(session.calls) == first
     asyncio.run(loa_content.tick(NOW + timedelta(minutes=31)))
@@ -330,7 +299,7 @@ def test_no_server_key_reports_reason(env, monkeypatch):
     monkeypatch.setattr(config, "GUEST_LOOKUP_DISCORD_ID", "")
     ov = asyncio.run(loa_content.overview(ME, NOW))
     assert ov["available"] is False and "설정되지 않았습니다" in ov["reason"]
-    assert ov["notices"] == [] and ov["today"] == []
+    assert ov["notices"] == [] and "today" not in ov
     monkeypatch.setattr(config, "GUEST_LOOKUP_DISCORD_ID", "404")
     ov = asyncio.run(loa_content.overview(ME, NOW))
     assert ov["available"] is False and "찾을 수 없습니다" in ov["reason"]
@@ -339,69 +308,6 @@ def test_no_server_key_reports_reason(env, monkeypatch):
 
 
 # ── 엔드포인트 ─────────────────────────────────────────────
-
-def test_endpoints_overview_calendar_and_subscription(client, monkeypatch):
-    _install(monkeypatch, _content_routes())
-    asyncio.run(loa_content.refresh_content(NOW))
-
-    resp = client.post("/api/internal/loa/gold-island-subscription", json={"discord_id": ME, "enabled": True}, headers=HEADERS)
-    assert resp.json() == {"success": True, "enabled": True}
-    ov = client.get("/api/internal/loa/overview", params={"discord_id": ME}, headers=HEADERS).json()
-    assert ov["gold_island_subscribed"] is True
-    assert set(ov) >= {"available", "reason", "fetched_at", "maintenance", "notices", "events", "today", "gold_island_subscribed"}
-
-    cal = client.get("/api/internal/loa/calendar", params={"date": "2026-11-20"}, headers=HEADERS).json()
-    assert cal["available"] is True and cal["date"] == "2026-11-20"
-    assert [i["name"] for i in cal["items"]] == ["메데이아"]
-    item = cal["items"][0]
-    assert set(item) == {"category", "name", "icon", "min_item_level", "times", "rewards", "is_gold"}
-
-    bad = client.get("/api/internal/loa/calendar", params={"date": "어제"}, headers=HEADERS).json()
-    assert bad["available"] is False and bad["items"] == []
-
-    resp = client.post("/api/internal/loa/gold-island-subscription", json={"discord_id": ME, "enabled": False}, headers=HEADERS)
-    assert resp.json() == {"success": True, "enabled": False}
-    assert asyncio.run(db.is_gold_island_subscribed(ME)) is False
-
-
-# ── 골드 섬 DM ─────────────────────────────────────────────
-
-class _DMBot:
-    pass
-
-
-def test_gold_island_dm_once_per_day_and_survives_restart(env, monkeypatch):
-    import bot.ui.views as views
-
-    sent = []
-
-    async def fake_send_dm(client, discord_id, content, *, kind="dm", message_id=None):
-        sent.append((discord_id, kind, content))
-
-    monkeypatch.setattr(views, "_send_dm", fake_send_dm)
-    _install(monkeypatch, _content_routes())
-    asyncio.run(loa_content.refresh_content(NOW))
-    asyncio.run(db.set_gold_island_subscription(ME, True))
-    asyncio.run(db.set_gold_island_subscription("556", True))
-
-    # 11분 전 — 아직 아님
-    assert asyncio.run(loa_content.gold_island_dm_tick(_DMBot(), datetime(2026, 11, 19, 20, 49, tzinfo=KST))) == 0
-    # 10분 전 구간
-    t = datetime(2026, 11, 19, 20, 52, tzinfo=KST)
-    assert asyncio.run(loa_content.gold_island_dm_tick(_DMBot(), t)) == 2
-    assert {s[0] for s in sent} == {ME, "556"}
-    assert all(s[1] == "gold_island" for s in sent)
-    assert "8분 뒤(21:00)" in sent[0][2] and "메데이아" in sent[0][2]
-
-    # 재시작해도(메모리 초기화) 같은 날 다시 안 보낸다
-    loa_content._reset_state_for_tests()
-    assert asyncio.run(loa_content.gold_island_dm_tick(_DMBot(), t + timedelta(minutes=1))) == 0
-    assert len(sent) == 2
-
-    # 시작 뒤에는 늦게 보내지 않는다
-    asyncio.run(db.set_gold_island_subscription("557", True))
-    assert asyncio.run(loa_content.gold_island_dm_tick(_DMBot(), datetime(2026, 11, 19, 21, 1, tzinfo=KST))) == 0
-
 
 # ── 거래소 ────────────────────────────────────────────────
 
@@ -489,3 +395,16 @@ def test_to_kst_iso_tolerates_fractions_and_offsets():
     assert loa_content.to_kst_iso("2026-11-19T12:00:00Z") == "2026-11-19T21:00:00+09:00"
     assert loa_content.to_kst_iso("어제") is None
     assert loa_content.to_kst_iso(None) is None
+
+
+def test_removed_category_code_is_resolved_again(env, monkeypatch):
+    """개편으로 카테고리 코드가 바뀌었다 — 저장해 둔 옛 코드로는 찾지 않고 새 목록에서 다시 찾는다."""
+    asyncio.run(db.set_market_item_id("원한 각인서", 7, 40000 + 1, None))
+    asyncio.run(db.set_content_snapshot("market_options", [50010], NOW.isoformat()))  # 옛 저장분은 읽지 않는다
+    _install(monkeypatch, {
+        ("GET", "/markets/options"): (200, {"Categories": [{"Code": 40000, "CodeName": "각인서"}, {"Code": 210000, "CodeName": "보석"}]}),
+        ("POST", "/markets/items"): lambda _p, j: (200, {"Items": [{"Id": 9, "Name": "원한 각인서"}] if j["CategoryCode"] == 40000 else []}),
+    })
+    assert asyncio.run(loa_content.resolve_tracked_items(["원한 각인서"])) == []
+    info = asyncio.run(db.get_market_item_ids())["원한 각인서"]
+    assert (info["item_id"], info["category_code"]) == (9, 40000)

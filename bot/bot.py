@@ -172,8 +172,8 @@ class LoABot(commands.Bot):
 
     @tasks.loop(seconds=60)
     async def loa_content_task(self) -> None:
-        """로스트아크 공용 데이터(공지/이벤트/캘린더 30분·수요일 점검 시간대 5분, 시세 1시간)
-        갱신과 골드 섬 10분 전 DM. 실제 갱신 주기는 loa_content.tick이 판단한다.
+        """로스트아크 공용 데이터(공지/이벤트 30분·수요일 점검 시간대 5분, 시세 1시간) 갱신.
+        실제 갱신 주기는 loa_content.tick이 판단한다.
         party_notification_task와 같은 이유로 한 주기를 통째로 감싼다(예외 한 번에 루프가
         영영 멈추지 않게)."""
         from bot.services import loa_content
@@ -184,14 +184,10 @@ class LoABot(commands.Bot):
             traceback.print_exc()
             print("[LoABot] 로아 공용 데이터 갱신 중 오류 — 다음 주기에 재시도")
         try:
-            await loa_content.gold_island_dm_tick(self)
-        except Exception:
-            traceback.print_exc()
-            print("[LoABot] 골드 섬 알림 처리 중 오류 — 다음 주기에 재시도")
-        try:
             from bot.services import part2_watch
 
             await part2_watch.prompt_tick(self)  # 개편 스위치 확인 DM: '1시간 뒤' 다시 묻기·24시간 만료
+            await part2_watch.check_tick(self)  # 개편 확인이 아직이면 1시간마다 다시
         except Exception:
             traceback.print_exc()
             print("[LoABot] 개편 스위치 확인 처리 중 오류 — 다음 주기에 재시도")

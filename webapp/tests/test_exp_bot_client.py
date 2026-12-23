@@ -36,16 +36,9 @@ def test_get_helpers_return_none_on_404_timeout_and_bad_json():
     with respx.mock:
         respx.get(f"{B}/loa/prices").mock(return_value=httpx.Response(404))
         assert _run(bot_exp.get_loa_prices()) is None
-        respx.get(f"{B}/loa/overview").mock(side_effect=httpx.ReadTimeout("slow"))
-        assert _run(bot_exp.get_loa_overview("1")) is None
+        respx.get(f"{B}/loa/prices").mock(side_effect=httpx.ReadTimeout("slow"))
+        assert _run(bot_exp.get_loa_prices()) is None
         respx.get(f"{B}/characters/a/history").mock(return_value=httpx.Response(200, json=[1, 2]))
         assert _run(bot_exp.get_character_history("1", "a")) is None
 
 
-def test_gold_subscription_failure_shapes():
-    with respx.mock:
-        respx.post(f"{B}/loa/gold-island-subscription").mock(return_value=httpx.Response(404))
-        r = _run(bot_exp.set_gold_island_subscription("1", True))
-        assert r["success"] is False and "지원하지 않습니다" in r["reason"]
-        respx.post(f"{B}/loa/gold-island-subscription").mock(side_effect=httpx.ConnectError("down"))
-        assert _run(bot_exp.set_gold_island_subscription("1", True))["success"] is False

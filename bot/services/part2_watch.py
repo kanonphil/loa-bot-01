@@ -5,8 +5,9 @@ F3-c observe_armory: 캐릭터 동기화가 이미 받아 온 원본의 모양�
 F3-a check_changelog: 개발자 사이트 변경 기록에서 가장 큰 버전 번호를 읽어 저장값과 다르면 관리자 DM.
   첫 실행은 저장만. 페이지를 못 읽으면 조용히 넘기고 다음 날 다시 본다.
 daily_watch: 매일 04:10 — 위 변경 기록 확인 + 대기 중인 schema_alerts를 DM 1통으로 묶어 보낸다.
-F5 check_after_maintenance: '점검 완료' 공지를 보면 기준 캐릭터 1명을 API 1회로 다시 받아 모양을 비교하고,
-  바뀌었을 때만 관리자에게 [지금 켜기]/[1시간 뒤]/[이번 아님] 버튼 DM(bot/ui/part2_views.py)을 보낸다.
+F5 request_check: '점검 완료'·'업데이트 내역' 공지나 변경 기록의 새 버전을 보면 확인을 시작한다. 공지가 점검이 끝나기
+  전에 올라오거나 기준 캐릭터가 아직 접속하지 않아 응답이 비어 있을 수 있어, 24시간 동안 1시간마다 다시 본다.
+  check_after_maintenance: 기준 캐릭터를 차례로(첫 응답이 올 때까지) 다시 받아 모양을 비교하고, 바뀌었을 때만 관리자에게 [지금 켜기]/[1시간 뒤]/[이번 아님] 버튼 DM(bot/ui/part2_views.py)을 보낸다.
   상태는 app_settings.part2_prompt(JSON)에 둔다 — 봇이 재시작돼도 버튼·다시 묻기·만료가 이어진다.
 """
 from __future__ import annotations
@@ -29,6 +30,9 @@ PROMPT_TTL = timedelta(hours=24)
 SNOOZE = timedelta(hours=1)
 MAX_SNOOZES = 3
 DIGEST_LIMIT = 10
+CHECK_KEY = "part2_check"
+CHECK_EVERY = timedelta(hours=1)
+CHECK_FOR = timedelta(hours=24)
 
 ACTIVE = ("waiting", "snoozed")
 EXPIRED_TEXT = "개편 스위치 확인이 24시간이 지나 만료됐습니다. 필요하면 관리자 화면(관리 › 2부 대비)에서 켜 주세요."
@@ -114,6 +118,7 @@ async def check_changelog(bot) -> str | None:
         f"로스트아크 개발자 사이트 변경 기록에 새 버전이 올라왔습니다: {stored} → {version}\n<{CHANGELOG_URL}>",
         web_text=f"로스트아크 API 변경 기록 새 버전: {stored} → {version}",
     )
+    await request_check(bot)
     return version
 
 
@@ -226,6 +231,40 @@ async def _send_prompt(bot, state: dict) -> None:
     )
 
 
+async def request_check(bot, now: datetime | None = None) -> dict:
+    """개편 확인을 지금 한 번 하고, 아직 모르면(응답 없음·변화 없음) check_tick이 1시간마다 이어 간다."""
+    now = now or _now()
+    result = await check_after_maintenance(bot, now)
+    again = result.get("skipped") == "fetch_failed" or result.get("changed") is False
+    await db.set_setting(CHECK_KEY, json.dumps({
+        "until": (now + CHECK_FOR).isoformat(), "next_at": (now + CHECK_EVERY).isoformat(),
+    }) if again else "")
+    return result
+
+
+async def check_tick(bot, now: datetime | None = None) -> dict | None:
+    """1분 루프 — request_check가 남긴 확인이 있고 때가 됐으면 한 번 더 본다."""
+    now = now or _now()
+    raw = await db.get_setting(CHECK_KEY)
+    if not raw:
+        return None
+    try:
+        state = json.loads(raw)
+    except (TypeError, ValueError):
+        state = {}
+    until, next_at = _parse(state.get("until")), _parse(state.get("next_at"))
+    if not until or not next_at or now >= until:
+        await db.set_setting(CHECK_KEY, "")
+        return None
+    if now < next_at:
+        return None
+    result = await check_after_maintenance(bot, now)
+    again = result.get("skipped") == "fetch_failed" or result.get("changed") is False
+    state["next_at"] = (now + CHECK_EVERY).isoformat()
+    await db.set_setting(CHECK_KEY, json.dumps(state) if again else "")
+    return result
+
+
 async def check_after_maintenance(bot, now: datetime | None = None) -> dict:
     now = now or _now()
     if await schema_part2.get_part2_mode():
@@ -235,10 +274,14 @@ async def check_after_maintenance(bot, now: datetime | None = None) -> dict:
     before = await schema_part2.list_samples("before")
     if not before:
         return {"skipped": "no_baseline"}
-    sample = before[0]
     from bot.services import part2_samples
 
-    raw = await part2_samples.fetch_raw(sample.get("discord_id") or "", sample["character_name"])
+    # 개편 뒤 접속하지 않은 캐릭터는 응답이 비어 있다 — 값이 오는 첫 기준 캐릭터로 비교한다
+    raw = sample = None
+    for sample in before:
+        raw = await part2_samples.fetch_raw(sample.get("discord_id") or "", sample["character_name"])
+        if raw is not None:
+            break
     if raw is None:
         return {"skipped": "fetch_failed"}
     try:

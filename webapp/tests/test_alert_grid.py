@@ -149,3 +149,11 @@ def test_form_post_without_js_redirects_with_toast(client):
     assert resp.headers["location"].startswith("/settings?toast=")
     filters = asyncio.run(notification_store.get_preferences("111"))["raid_filters"]
     assert filters == [{"raid_name": "종막", "difficulty": "하드"}]
+
+
+def test_companion_only_difficulty_has_no_cell_but_saved_entry_can_be_removed():
+    raids = {"세르카": {"is_active": True, "difficulties": {"노말": {"party_mode": False}, "하드": {"party_mode": True}}}}
+    g = build_grid(raids, [{"raid_name": "세르카", "difficulty": "노말"}, {"raid_name": "세르카", "difficulty": "하드"}], "dm")
+    assert g["columns"] == ["하드"]
+    assert [e["difficulty"] for e in g["others"]] == ["노말"]
+    assert build_grid(raids, [{"raid_name": "세르카", "difficulty": None}], "web")["others"] == []  # 모든 난이도

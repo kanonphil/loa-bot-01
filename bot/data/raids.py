@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from bot.data import raid_entry
+
 # ── 모듈 레벨 캐시 (in-place 갱신 필수) ──────────────────
 RAIDS: dict = {}
 SUPPORT_CLASSES: set = set()
@@ -98,10 +100,18 @@ def is_extreme_available(raid_info: dict, now: datetime | None = None) -> bool:
     return True
 
 
+def party_difficulties(raid_info: dict) -> dict[str, dict]:
+    """공대(파티 모드)로 갈 수 있는 난이도만. 2부의 노말은 동료 모드 전용이라 빠진다."""
+    return {n: d for n, d in (raid_info.get("difficulties") or {}).items() if raid_entry.allows_party(d)}
+
+
 def is_recruitable(raid_info: dict) -> bool:
-    """모집 목록에 띄울 레이드인지 — 비활성이거나 익스트림 기간이 지났으면 뺀다."""
+    """모집 목록에 띄울 레이드인지 — 비활성이거나 익스트림 기간이 지났거나 공대로 갈 난이도가 없으면 뺀다."""
     if not raid_info.get("is_active", True):
         return False
+    diffs = raid_info.get("difficulties") or {}
+    if diffs and not party_difficulties(raid_info):
+        return False  # 동료 전용 난이도뿐
     if raid_info.get("is_extreme"):
         end = _parse_aware(raid_info.get("available_until"))
         if end and end < datetime.now(KST):
@@ -123,23 +133,56 @@ def recruit_order(raids: dict | None = None) -> list[tuple[str, dict]]:
     )
 
 
-def get_applicable_raids(item_level: float, include_extreme: bool = False) -> list[tuple[str, str, dict]]:
-    """캐릭터가 입장 가능한 (레이드, 난이도, 난이도정보) 목록 — 캐릭터 단위 레이드 체크용.
-
-    익스트림은 원정대당 주 1회라 캐릭터 카드에 넣으면 캐릭터 수만큼 못 채우는 칸이
-    생기므로 기본 제외한다(원정대 단위 상태는 active_extreme_raids로 따로 다룬다)."""
+def _visible_raids(include_extreme: bool):
     now = datetime.now(KST)
-    result = []
     for raid_name, raid_info in RAIDS.items():
         if not raid_info.get("is_active", True):
             continue
         if raid_info.get("is_extreme"):
             if not include_extreme or not is_extreme_available(raid_info, now):
                 continue
+        yield raid_name, raid_info
+
+
+def get_applicable_raids(
+    item_level: float, include_extreme: bool = False, *, combat_power=None, combat_power_at=None,
+) -> list[tuple[str, str, dict]]:
+    """캐릭터가 입장 가능한 (레이드, 난이도, 난이도정보) 목록 — 캐릭터 단위 레이드 체크용.
+    판정은 raid_entry.check_entry(최소 전투력 → 레벨) 하나로 한다. 전투력을 안 주면 레벨만 본다.
+
+    익스트림은 원정대당 주 1회라 캐릭터 카드에 넣으면 캐릭터 수만큼 못 채우는 칸이
+    생기므로 기본 제외한다(원정대 단위 상태는 active_extreme_raids로 따로 다룬다)."""
+    char = {"item_level": item_level, "combat_power": combat_power, "combat_power_at": combat_power_at}
+    return [
+        (raid_name, diff_name, diff_info)
+        for raid_name, raid_info in _visible_raids(include_extreme)
+        for diff_name, diff_info in raid_info["difficulties"].items()
+        if raid_entry.check_difficulty(char, diff_info)["ok"]
+    ]
+
+
+def get_power_locked(
+    item_level: float, *, combat_power=None, combat_power_at=None,
+) -> list[tuple[str, str, str]]:
+    """레벨은 되는데 전투력이 모자라 못 가는 (레이드, 난이도, 이유) — "전투력 320 부족"."""
+    char = {"item_level": item_level, "combat_power": combat_power, "combat_power_at": combat_power_at}
+    out = []
+    for raid_name, raid_info in _visible_raids(False):
         for diff_name, diff_info in raid_info["difficulties"].items():
-            if item_level >= diff_info["min_level"]:
-                result.append((raid_name, diff_name, diff_info))
-    return result
+            entry = raid_entry.check_difficulty(char, diff_info)
+            if entry["cp_short"] and not entry["level_short"]:
+                out.append((raid_name, diff_name, entry["reason"]))
+    return out
+
+
+def power_note(item_level: float, *, combat_power=None, combat_power_at=None) -> str | None:
+    """입장 가능한 난이도 중 전투력 조건이 있는데 저장된 전투력을 믿을 수 없으면 알릴 문구."""
+    char = {"item_level": item_level, "combat_power": combat_power, "combat_power_at": combat_power_at}
+    for _, _, diff_info in get_applicable_raids(item_level, combat_power=combat_power, combat_power_at=combat_power_at):
+        note = raid_entry.check_difficulty(char, diff_info)["note"]
+        if note:
+            return note
+    return None
 
 
 def active_extreme_raids(now: datetime | None = None) -> list[tuple[str, dict]]:

@@ -71,7 +71,7 @@ async def raid_check_batch(request: Request, user: dict = Depends(get_current_us
         )
         by_name = {c["character_name"]: c for c in characters}
         allowed = {
-            name: {(r, d) for r, d, _ in applicable_raids(raids, c.get("item_level") or 0)}
+            name: {(r, d) for r, d, _ in applicable_raids(raids, c)}
             for name, c in by_name.items()
         }
         # 칸별로 먼저 거른다 — 남의 캐릭터·입장 불가·익스트림은 봇까지 보내지 않고 그 칸만 실패.
@@ -122,7 +122,6 @@ def _grid_raids(raids: dict, completions: dict[str, list[str]]) -> list[dict]:
             "raid_name": name, "short_name": info.get("short_name") or name,
             "is_extreme": bool(info.get("is_extreme")),
             "diffs": list(diffs.keys()),
-            "min_level": min((d.get("min_level") or 0 for d in diffs.values()), default=0),
         })
     return cols
 
@@ -133,11 +132,12 @@ def build_grid(target_discord_id: str, week: str, characters: list[dict], raids:
     for c in characters:
         name = c["character_name"]
         done = set(completions.get(name) or [])
+        can = {r for r, _, _ in applicable_raids(raids, c, include_extreme=True)}
         ilvl = c.get("item_level") or 0
         cells = []
         for col in cols:
             on = [d for d in col["diffs"] if f"{col['raid_name']}_{d}" in done]
-            cells.append({**col, "done": on, "low": bool(ilvl) and ilvl < col["min_level"] and not on})
+            cells.append({**col, "done": on, "low": bool(ilvl) and col["raid_name"] not in can and not on})
         rows.append({"name": name, "cls": c.get("character_class") or "?", "item_level": ilvl, "cells": cells})
     return {"target_discord_id": target_discord_id, "week_key": week, "raids": cols, "chars": rows}
 

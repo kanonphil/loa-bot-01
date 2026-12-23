@@ -186,9 +186,8 @@ def parse_item_level(char: dict | str | None) -> float:
         return 0.0
 
 
-# ── 공용 데이터(공지/이벤트/캘린더/거래소) ─────────────────────
+# ── 공용 데이터(공지/이벤트/거래소) ─────────────────────
 # 응답 구조는 bot/services/loa_content.py가 방어적으로 파싱한다(필드 누락/추가에 관대).
-# 공용 데이터는 15초 타임아웃 — 캘린더 응답이 수백 KB라 10초는 빠듯할 수 있다.
 CONTENT_TIMEOUT = 15
 
 
@@ -199,10 +198,6 @@ async def get_notices(api_key: str, notice_type: str | None = None) -> Optional[
 
 async def get_events(api_key: str) -> Optional[list]:
     return await _get(api_key, "/news/events", timeout=CONTENT_TIMEOUT)
-
-
-async def get_calendar(api_key: str) -> Optional[list]:
-    return await _get(api_key, "/gamecontents/calendar", timeout=CONTENT_TIMEOUT)
 
 
 async def get_market_options(api_key: str) -> Optional[dict]:
