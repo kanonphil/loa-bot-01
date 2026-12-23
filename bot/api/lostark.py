@@ -5,8 +5,14 @@ from urllib.parse import quote
 from typing import Optional
 
 LOA_API_BASE = "https://developer-lostark.game.onstove.com"
-ARMORY_FILTERS = "profiles+equipment+engravings+gems+cards"
-ARMORY_DETAIL_FILTERS = "profiles+equipment+combat-skills+engravings+cards+arkpassive+gems+arkgrid"
+# V11(2부)에서 cards·gems 필터가 없어졌다 — 보석은 combat-skills의 스킬에 붙어서 온다.
+ARMORY_FILTERS = "profiles+equipment+combat-skills+engravings"
+ARMORY_DETAIL_FILTERS = "profiles+equipment+combat-skills+engravings+arkpassive+arkgrid"
+# 200인데 본문이 null인 경우 — 2부 업데이트 뒤 한 번도 접속하지 않은 캐릭터로 보인다(확정은 아님).
+ARMORY_EMPTY_MESSAGE = (
+    "로스트아크에서 아직 이 캐릭터의 정보를 주지 않습니다. "
+    "업데이트 뒤 게임에 한 번 접속하면 갱신될 수 있습니다."
+)
 
 # 공유 세션 (API 키는 요청마다 헤더로 전달)
 _shared_session: Optional[aiohttp.ClientSession] = None
@@ -135,6 +141,12 @@ async def get_armory(api_key: str, character_name: str, filters: str = ARMORY_FI
         f"/armories/characters/{_enc(character_name)}",
         params={"filters": filters},
     )
+
+
+def is_empty_armory(armory) -> bool:
+    """캐릭터 정보가 아직 없는 응답인지 — null이거나 프로필이 빈 객체. 이걸 그대로 저장하면
+    기존 캐시가 빈 화면으로 덮이므로 저장하는 쪽은 반드시 먼저 확인한다."""
+    return armory is None or (isinstance(armory, dict) and not armory.get("ArmoryProfile"))
 
 
 def parse_combat_power(raw) -> Optional[float]:

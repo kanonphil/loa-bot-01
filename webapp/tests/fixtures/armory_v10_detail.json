@@ -1,0 +1,2044 @@
+{
+ "character_name": "샘플옛캐시",
+ "character_class": "워로드",
+ "item_level": "1,791.66",
+ "combat_power": "8,900.00",
+ "character_image": "https://cdn-lostark.game.onstove.com/armory/sample.png",
+ "character_level": 70,
+ "expedition_level": 300,
+ "guild_name": "샘플길드",
+ "guild_member_grade": "일반 길드원",
+ "honor_point": 100,
+ "town_level": 70,
+ "town_name": "샘플영지",
+ "server_name": "샘플서버",
+ "using_skill_point": 482,
+ "total_skill_point": 483,
+ "profile_stats": {
+  "attack_power": "275,997",
+  "max_hp": "461,271",
+  "combat": [
+   {
+    "type": "치명",
+    "value": "650"
+   },
+   {
+    "type": "특화",
+    "value": "1839"
+   },
+   {
+    "type": "신속",
+    "value": "77"
+   },
+   {
+    "type": "제압",
+    "value": "79"
+   },
+   {
+    "type": "인내",
+    "value": "71"
+   },
+   {
+    "type": "숙련",
+    "value": "75"
+   }
+  ]
+ },
+ "skills": [
+  {
+   "name": "대쉬 어퍼 파이어",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_8.png",
+   "level": 7,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "빠른 준비",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_56.png"
+    },
+    {
+     "tier": 1,
+     "name": "넓은 타격",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_7.png"
+    }
+   ],
+   "rune": {
+    "name": "압도",
+    "grade": "전설",
+    "effect": "스킬 적중 시 무력화 피해 30% 증가"
+   },
+   "gems": []
+  },
+  {
+   "name": "방패 밀치기",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_22.png",
+   "level": 14,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "약점 노출",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_100.png"
+    },
+    {
+     "tier": 1,
+     "name": "약점 포착",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_33.png"
+    },
+    {
+     "tier": 2,
+     "name": "추가 타격",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_50.png"
+    }
+   ],
+   "rune": {
+    "name": "압도",
+    "grade": "전설",
+    "effect": "스킬 적중 시 무력화 피해 30% 증가"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "피해",
+     "name": "겁화의 보석"
+    },
+    {
+     "level": 10,
+     "kind": "쿨감",
+     "name": "광휘의 보석"
+    }
+   ]
+  },
+  {
+   "name": "리프 어택",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_5.png",
+   "level": 14,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "빠른 준비",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_56.png"
+    },
+    {
+     "tier": 1,
+     "name": "전류지대",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_17.png"
+    },
+    {
+     "tier": 2,
+     "name": "낮은 충격",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_85.png"
+    }
+   ],
+   "rune": {
+    "name": "단죄",
+    "grade": "전설",
+    "effect": "스킬 적중 시 40% 확률로 자신에게 3초간 지속되는 '단죄' 상태 부여하며 해당 상태 일 때 '심판' 을 통해 추가 효과를 발동"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "쿨감",
+     "name": "광휘의 보석"
+    }
+   ]
+  },
+  {
+   "name": "가디언의 낙뢰",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_16.png",
+   "level": 14,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "약점 포착",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_33.png"
+    },
+    {
+     "tier": 1,
+     "name": "넓은 타격",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_7.png"
+    },
+    {
+     "tier": 2,
+     "name": "번개 줄기",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_54.png"
+    }
+   ],
+   "rune": {
+    "name": "비전",
+    "grade": "전설",
+    "effect": "스킬 시전 속도 10% 증가 및 스킬 적중 시 무력화 피해가 20% 증가"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "쿨감",
+     "name": "광휘의 보석"
+    },
+    {
+     "level": 10,
+     "kind": "피해",
+     "name": "광휘의 보석"
+    }
+   ]
+  },
+  {
+   "name": "방패 돌진",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_3.png",
+   "level": 14,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "강화된 일격",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_0.png"
+    },
+    {
+     "tier": 1,
+     "name": "가벼운 발걸음",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_11.png"
+    },
+    {
+     "tier": 2,
+     "name": "파괴 전차",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_2.png"
+    }
+   ],
+   "rune": {
+    "name": "심판",
+    "grade": "전설",
+    "effect": "스킬 적중 시 40% 확률로 자신의 '단죄' 상태를 제거하여 6초간 전투자원 회복량 증가 및 스킬 재사용 대기시간 감소"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "쿨감",
+     "name": "광휘의 보석"
+    },
+    {
+     "level": 10,
+     "kind": "피해",
+     "name": "광휘의 보석"
+    }
+   ]
+  },
+  {
+   "name": "증오의 함성",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_14.png",
+   "level": 11,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "방어 준비",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_25.png"
+    },
+    {
+     "tier": 1,
+     "name": "보호막",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_75.png"
+    },
+    {
+     "tier": 2,
+     "name": "약점 노출",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_100.png"
+    }
+   ],
+   "rune": {
+    "name": "풍요",
+    "grade": "전설",
+    "effect": "스킬 적중 시 아이덴티티 게이지 획득량 40% 증가"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "쿨감",
+     "name": "광휘의 보석"
+    }
+   ]
+  },
+  {
+   "name": "방패 격동",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_18.png",
+   "level": 14,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "빠른 준비",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_56.png"
+    },
+    {
+     "tier": 1,
+     "name": "넓은 타격",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_7.png"
+    },
+    {
+     "tier": 2,
+     "name": "강습",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_0.png"
+    }
+   ],
+   "rune": {
+    "name": "정화",
+    "grade": "전설",
+    "effect": "스킬 사용 시 80% 확률로 자신에게 걸린 해로운 효과 1개 제거"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "피해",
+     "name": "광휘의 보석"
+    }
+   ]
+  },
+  {
+   "name": "넬라시아의 기운",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_15.png",
+   "level": 10,
+   "tripods": [
+    {
+     "tier": 0,
+     "name": "빠른 준비",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_56.png"
+    },
+    {
+     "tier": 1,
+     "name": "효과 증대",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_24.png"
+    },
+    {
+     "tier": 2,
+     "name": "생존",
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_65.png"
+    }
+   ],
+   "rune": {
+    "name": "집중",
+    "grade": "전설",
+    "effect": "스킬 사용 시 마나 소모 40% 감소"
+   },
+   "gems": [
+    {
+     "level": 10,
+     "kind": "쿨감",
+     "name": "광휘의 보석"
+    }
+   ]
+  }
+ ],
+ "ark_passive": {
+  "title": "전투 태세",
+  "points": [
+   {
+    "name": "진화",
+    "value": 140,
+    "description": "6랭크 25레벨"
+   },
+   {
+    "name": "깨달음",
+    "value": 101,
+    "description": "6랭크 29레벨"
+   },
+   {
+    "name": "도약",
+    "value": 70,
+    "description": "6랭크 25레벨"
+   }
+  ],
+  "effects_by_category": {
+   "진화": [
+    "진화 1티어 치명 Lv.10",
+    "진화 1티어 특화 Lv.30",
+    "진화 2티어 금단의 주문 Lv.1",
+    "진화 2티어 예리한 감각 Lv.2",
+    "진화 3티어 무한한 마력 Lv.1",
+    "진화 3티어 혼신의 강타 Lv.1",
+    "진화 4티어 달인 Lv.1",
+    "진화 4티어 분쇄 Lv.1",
+    "진화 5티어 입식 타격가 Lv.2"
+   ],
+   "깨달음": [
+    "깨달음 1티어 철옹성 Lv.3",
+    "깨달음 2티어 전투 태세 Lv.3",
+    "깨달음 3티어 숙련된 전술가 Lv.3",
+    "깨달음 3티어 전술 훈련 Lv.1",
+    "깨달음 4티어 선봉장의 마음가짐 Lv.3",
+    "깨달음 4티어 전술 이동 Lv.1"
+   ],
+   "도약": [
+    "도약 1티어 풀려난 힘 Lv.5",
+    "도약 1티어 잠재력 해방 Lv.4",
+    "도약 1티어 즉각적인 주문 Lv.2",
+    "도약 2티어 저돌 Lv.3"
+   ]
+  },
+  "nodes_by_category": {
+   "진화": [
+    {
+     "tier": 1,
+     "name": "치명",
+     "level": 10,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_1.png"
+    },
+    {
+     "tier": 1,
+     "name": "특화",
+     "level": 30,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_2.png"
+    },
+    {
+     "tier": 2,
+     "name": "금단의 주문",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_12.png"
+    },
+    {
+     "tier": 2,
+     "name": "예리한 감각",
+     "level": 2,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_29.png"
+    },
+    {
+     "tier": 3,
+     "name": "무한한 마력",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_14.png"
+    },
+    {
+     "tier": 3,
+     "name": "혼신의 강타",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_27.png"
+    },
+    {
+     "tier": 4,
+     "name": "달인",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_41.png"
+    },
+    {
+     "tier": 4,
+     "name": "분쇄",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_44.png"
+    },
+    {
+     "tier": 5,
+     "name": "입식 타격가",
+     "level": 2,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_18.png"
+    }
+   ],
+   "깨달음": [
+    {
+     "tier": 1,
+     "name": "철옹성",
+     "level": 3,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_01/ark_passive_01_66.png"
+    },
+    {
+     "tier": 2,
+     "name": "전투 태세",
+     "level": 3,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_gl/ark_passive_gl_1.png"
+    },
+    {
+     "tier": 3,
+     "name": "숙련된 전술가",
+     "level": 3,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_gl/ark_passive_gl_3.png"
+    },
+    {
+     "tier": 3,
+     "name": "전술 훈련",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_01/ark_passive_01_7.png"
+    },
+    {
+     "tier": 4,
+     "name": "선봉장의 마음가짐",
+     "level": 3,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_gl/ark_passive_gl_7.png"
+    },
+    {
+     "tier": 4,
+     "name": "전술 이동",
+     "level": 1,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_gl/ark_passive_gl_15.png"
+    }
+   ],
+   "도약": [
+    {
+     "tier": 1,
+     "name": "풀려난 힘",
+     "level": 5,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_02/ark_passive_02_2.png"
+    },
+    {
+     "tier": 1,
+     "name": "잠재력 해방",
+     "level": 4,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_01/ark_passive_01_10.png"
+    },
+    {
+     "tier": 1,
+     "name": "즉각적인 주문",
+     "level": 2,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_02/ark_passive_02_5.png"
+    },
+    {
+     "tier": 2,
+     "name": "저돌",
+     "level": 3,
+     "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_gl/ark_passive_gl_9.png"
+    }
+   ]
+  }
+ },
+ "equipment": [
+  {
+   "type": "무기",
+   "name": "운명의 전율 랜스",
+   "honing_level": "25",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_item/gl_item_01_258.png",
+   "grade": "고대",
+   "quality": 100,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "무기 공격력 +241367"
+   ],
+   "bonus_effect": "추가 피해 +30.00%",
+   "ark_passive_bonus": null,
+   "detail_text": "무기 공격력 +241367\n추가 피해 +30.00%"
+  },
+  {
+   "type": "투구",
+   "name": "운명의 전율 투구",
+   "honing_level": "23",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_item/gl_item_01_254.png",
+   "grade": "고대",
+   "quality": 100,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "물리 방어력 +10225",
+    "마법 방어력 +11361",
+    "힘 +132629",
+    "체력 +12070"
+   ],
+   "bonus_effect": "생명 활성력 +1400",
+   "ark_passive_bonus": "진화 +24",
+   "detail_text": "물리 방어력 +10225\n마법 방어력 +11361\n힘 +132629\n체력 +12070\n생명 활성력 +1400\n진화 +24"
+  },
+  {
+   "type": "상의",
+   "name": "운명의 전율 상의",
+   "honing_level": "23",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_item/gl_item_01_250.png",
+   "grade": "고대",
+   "quality": 100,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "물리 방어력 +13634",
+    "마법 방어력 +12498",
+    "힘 +106103",
+    "체력 +16093"
+   ],
+   "bonus_effect": "생명 활성력 +1400",
+   "ark_passive_bonus": "진화 +24",
+   "detail_text": "물리 방어력 +13634\n마법 방어력 +12498\n힘 +106103\n체력 +16093\n생명 활성력 +1400\n진화 +24"
+  },
+  {
+   "type": "하의",
+   "name": "운명의 전율 하의",
+   "honing_level": "23",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_item/gl_item_01_251.png",
+   "grade": "고대",
+   "quality": 100,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "물리 방어력 +12498",
+    "마법 방어력 +13634",
+    "힘 +114630",
+    "체력 +13679"
+   ],
+   "bonus_effect": "생명 활성력 +1400",
+   "ark_passive_bonus": "진화 +24",
+   "detail_text": "물리 방어력 +12498\n마법 방어력 +13634\n힘 +114630\n체력 +13679\n생명 활성력 +1400\n진화 +24"
+  },
+  {
+   "type": "장갑",
+   "name": "운명의 전율 장갑",
+   "honing_level": "23",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_item/gl_item_01_253.png",
+   "grade": "고대",
+   "quality": 100,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "물리 방어력 +9089",
+    "마법 방어력 +9089",
+    "힘 +159155",
+    "체력 +8047"
+   ],
+   "bonus_effect": "생명 활성력 +1400",
+   "ark_passive_bonus": "진화 +24",
+   "detail_text": "물리 방어력 +9089\n마법 방어력 +9089\n힘 +159155\n체력 +8047\n생명 활성력 +1400\n진화 +24"
+  },
+  {
+   "type": "어깨",
+   "name": "운명의 전율 견갑",
+   "honing_level": "23",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_item/gl_item_01_252.png",
+   "grade": "고대",
+   "quality": 100,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "물리 방어력 +11361",
+    "마법 방어력 +10225",
+    "힘 +141155",
+    "체력 +10461"
+   ],
+   "bonus_effect": "생명 활성력 +1400",
+   "ark_passive_bonus": "진화 +24",
+   "detail_text": "물리 방어력 +11361\n마법 방어력 +10225\n힘 +141155\n체력 +10461\n생명 활성력 +1400\n진화 +24"
+  }
+ ],
+ "accessories": [
+  {
+   "type": "목걸이",
+   "name": "도래한 결전의 목걸이",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_215.png",
+   "grade": "고대",
+   "quality": 82,
+   "quality_tier": "중",
+   "base_stat_lines": [
+    "힘 +17643",
+    "민첩 +17643",
+    "지능 +17643",
+    "체력 +3754"
+   ],
+   "honing_effects": [
+    "추가 피해 +2.60%",
+    "전투 중 생명력 회복량 +50",
+    "적에게 주는 피해 +1.20%"
+   ],
+   "honing_options": [
+    {
+     "text": "추가 피해 +2.60%",
+     "tier": "상"
+    },
+    {
+     "text": "전투 중 생명력 회복량 +50",
+     "tier": "상"
+    },
+    {
+     "text": "적에게 주는 피해 +1.20%",
+     "tier": "중"
+    }
+   ],
+   "ark_passive_bonus": "깨달음 +13",
+   "detail_text": "추가 피해 +2.60%\n전투 중 생명력 회복량 +50\n적에게 주는 피해 +1.20%\n깨달음 +13"
+  },
+  {
+   "type": "귀걸이",
+   "name": "도래한 결전의 귀걸이",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_115.png",
+   "grade": "고대",
+   "quality": 97,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "힘 +13889",
+    "민첩 +13889",
+    "지능 +13889",
+    "체력 +2887"
+   ],
+   "honing_effects": [
+    "공격력 +1.55%",
+    "최대 생명력 +1300",
+    "무기 공격력 +1.80%"
+   ],
+   "honing_options": [
+    {
+     "text": "공격력 +1.55%",
+     "tier": "상"
+    },
+    {
+     "text": "최대 생명력 +1300",
+     "tier": "하"
+    },
+    {
+     "text": "무기 공격력 +1.80%",
+     "tier": "중"
+    }
+   ],
+   "ark_passive_bonus": "깨달음 +12",
+   "detail_text": "공격력 +1.55%\n최대 생명력 +1300\n무기 공격력 +1.80%\n깨달음 +12"
+  },
+  {
+   "type": "귀걸이",
+   "name": "도래한 결전의 귀걸이",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_115.png",
+   "grade": "고대",
+   "quality": 97,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "힘 +13889",
+    "민첩 +13889",
+    "지능 +13889",
+    "체력 +2894"
+   ],
+   "honing_effects": [
+    "파티원 보호막 효과 +0.95%",
+    "무기 공격력 +1.80%",
+    "공격력 +1.55%"
+   ],
+   "honing_options": [
+    {
+     "text": "파티원 보호막 효과 +0.95%",
+     "tier": "하"
+    },
+    {
+     "text": "무기 공격력 +1.80%",
+     "tier": "중"
+    },
+    {
+     "text": "공격력 +1.55%",
+     "tier": "상"
+    }
+   ],
+   "ark_passive_bonus": "깨달음 +12",
+   "detail_text": "파티원 보호막 효과 +0.95%\n무기 공격력 +1.80%\n공격력 +1.55%\n깨달음 +12"
+  },
+  {
+   "type": "반지",
+   "name": "마주한 종언의 반지",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_21.png",
+   "grade": "고대",
+   "quality": 98,
+   "quality_tier": "상",
+   "base_stat_lines": [
+    "힘 +12762",
+    "민첩 +12762",
+    "지능 +12762",
+    "체력 +2338"
+   ],
+   "honing_effects": [
+    "치명타 피해 +2.40%",
+    "아군 피해량 강화 효과 +2.00%",
+    "치명타 적중률 +1.55%"
+   ],
+   "honing_options": [
+    {
+     "text": "치명타 피해 +2.40%",
+     "tier": "중"
+    },
+    {
+     "text": "아군 피해량 강화 효과 +2.00%",
+     "tier": "하"
+    },
+    {
+     "text": "치명타 적중률 +1.55%",
+     "tier": "상"
+    }
+   ],
+   "ark_passive_bonus": "깨달음 +12",
+   "detail_text": "치명타 피해 +2.40%\n아군 피해량 강화 효과 +2.00%\n치명타 적중률 +1.55%\n깨달음 +12"
+  },
+  {
+   "type": "반지",
+   "name": "도래한 결전의 반지",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_22.png",
+   "grade": "고대",
+   "quality": 87,
+   "quality_tier": "중",
+   "base_stat_lines": [
+    "힘 +12820",
+    "민첩 +12820",
+    "지능 +12820",
+    "체력 +2198"
+   ],
+   "honing_effects": [
+    "치명타 적중률 +1.55%",
+    "상태이상 공격 지속시간 +0.50%",
+    "치명타 피해 +2.40%"
+   ],
+   "honing_options": [
+    {
+     "text": "치명타 적중률 +1.55%",
+     "tier": "상"
+    },
+    {
+     "text": "상태이상 공격 지속시간 +0.50%",
+     "tier": "중"
+    },
+    {
+     "text": "치명타 피해 +2.40%",
+     "tier": "중"
+    }
+   ],
+   "ark_passive_bonus": "깨달음 +12",
+   "detail_text": "치명타 적중률 +1.55%\n상태이상 공격 지속시간 +0.50%\n치명타 피해 +2.40%\n깨달음 +12"
+  }
+ ],
+ "extra_equipment": [
+  {
+   "type": "팔찌",
+   "name": "찬란한 구원자의 팔찌",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_327.png",
+   "grade": "고대",
+   "quality": null,
+   "quality_tier": null,
+   "sections": [
+    {
+     "header": "팔찌 효과",
+     "lines": [
+      "특화 +104",
+      "치명 +74",
+      "무기 공격력이 8100 증가한다.",
+      "자신의 생명력이 50% 이상일 경우 적에게 공격 적중 시 5초 동안 무기 공격력이 2200 증가한다.",
+      "스킬의 재사용 대기 시간이 2% 증가하지만, 적에게 주는 피해가 4.5% 증가한다.",
+      "치명타 피해가 6.8% 증가한다.",
+      "공격이 치명타로 적중 시 적에게 주는 피해가 1.5% 증가한다."
+     ],
+     "options": [
+      {
+       "text": "특화 +104",
+       "tier": "중"
+      },
+      {
+       "text": "치명 +74",
+       "tier": null
+      },
+      {
+       "text": "무기 공격력이 8100 증가한다.\n자신의 생명력이 50% 이상일 경우 적에게 공격 적중 시 5초 동안 무기 공격력이 2200 증가한다.\n스킬의 재사용 대기 시간이 2% 증가하지만, 적에게 주는 피해가 4.5% 증가한다.\n치명타 피해가 6.8% 증가한다.\n공격이 치명타로 적중 시 적에게 주는 피해가 1.5% 증가한다.",
+       "tier": "하"
+      }
+     ]
+    },
+    {
+     "header": "아크 패시브 포인트 효과",
+     "lines": [
+      "도약 +18"
+     ],
+     "options": [
+      {
+       "text": "도약 +18",
+       "tier": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "어빌리티 스톤",
+   "name": "위대한 비상의 돌",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ability/ability_246.png",
+   "grade": "고대",
+   "quality": null,
+   "quality_tier": null,
+   "sections": [
+    {
+     "header": "기본 효과",
+     "lines": [
+      "체력 +23481"
+     ],
+     "options": [
+      {
+       "text": "체력 +23481",
+       "tier": null
+      }
+     ]
+    },
+    {
+     "header": "세공 단계 보너스",
+     "lines": [
+      "체력 +3525"
+     ],
+     "options": [
+      {
+       "text": "체력 +3525",
+       "tier": null
+      }
+     ]
+    }
+   ],
+   "stone_engravings": [
+    {
+     "name": "원한",
+     "level": 3
+    },
+    {
+     "name": "아드레날린",
+     "level": 2
+    }
+   ]
+  },
+  {
+   "type": "보주",
+   "name": "응축된 자연의 보주",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_332.png",
+   "grade": "유물",
+   "quality": null,
+   "quality_tier": null,
+   "sections": [
+    {
+     "header": "특수 효과",
+     "lines": [
+      "[흰 꽃의 화원]",
+      " 공격 적중 시, 주변 6.0~7.5m 반경에 냉기를 응축시켜 얼음의 꽃을 피웁니다. 349,951,680의 고정 피해를 줍니다. (재사용 대기시간 25초)",
+      "시즌2에 달성한 최대 낙원력에 따라 특수 효과 수치가 변동됩니다.",
+      "시즌2 달성 최대 낙원력 : 1000000"
+     ],
+     "options": [
+      {
+       "text": "[흰 꽃의 화원]",
+       "tier": null
+      },
+      {
+       "text": " 공격 적중 시, 주변 6.0~7.5m 반경에 냉기를 응축시켜 얼음의 꽃을 피웁니다. 349,951,680의 고정 피해를 줍니다. (재사용 대기시간 25초)",
+       "tier": null
+      },
+      {
+       "text": "시즌2에 달성한 최대 낙원력에 따라 특수 효과 수치가 변동됩니다.",
+       "tier": null
+      },
+      {
+       "text": "시즌2 달성 최대 낙원력 : 1000000",
+       "tier": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "완갑",
+   "name": "+25 운명의 전율 완갑",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/bracer/bracer_34.png",
+   "grade": "고대",
+   "quality": null,
+   "quality_tier": null,
+   "sections": [
+    {
+     "header": "기본 효과",
+     "lines": [
+      "무기 공격력 +22940",
+      "물리 방어력 +3019",
+      "마법 방어력 +3019",
+      "힘 +73710",
+      "체력 +6414",
+      "기본 공격력 +9050"
+     ],
+     "options": [
+      {
+       "text": "무기 공격력 +22940",
+       "tier": null
+      },
+      {
+       "text": "물리 방어력 +3019",
+       "tier": null
+      },
+      {
+       "text": "마법 방어력 +3019",
+       "tier": null
+      },
+      {
+       "text": "힘 +73710",
+       "tier": null
+      },
+      {
+       "text": "체력 +6414",
+       "tier": null
+      },
+      {
+       "text": "기본 공격력 +9050",
+       "tier": null
+      }
+     ]
+    },
+    {
+     "header": "추가 효과",
+     "lines": [
+      "기본 공격력 +3.00%"
+     ],
+     "options": [
+      {
+       "text": "기본 공격력 +3.00%",
+       "tier": null
+      }
+     ]
+    }
+   ],
+   "is_new": true,
+   "item_level": null
+  }
+ ],
+ "gems": [
+  {
+   "slot": 0,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 리프 어택 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "리프 어택",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_5.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  },
+  {
+   "slot": 1,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 방패 격동 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "방패 격동",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_18.png",
+   "effect_lines": [
+    "피해 44.00% 증가"
+   ],
+   "kind": "피해"
+  },
+  {
+   "slot": 2,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 방패 돌진 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "방패 돌진",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_3.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  },
+  {
+   "slot": 3,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 가디언의 낙뢰 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "가디언의 낙뢰",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_16.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  },
+  {
+   "slot": 4,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 가디언의 낙뢰 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "가디언의 낙뢰",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_16.png",
+   "effect_lines": [
+    "피해 44.00% 증가"
+   ],
+   "kind": "피해"
+  },
+  {
+   "slot": 5,
+   "name": "겁화의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_12_105.png",
+   "effect": "[워로드] 방패 밀치기 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "방패 밀치기",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_22.png",
+   "effect_lines": [
+    "피해 44.00% 증가"
+   ],
+   "kind": "피해"
+  },
+  {
+   "slot": 6,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 방패 돌진 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "방패 돌진",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_3.png",
+   "effect_lines": [
+    "피해 44.00% 증가"
+   ],
+   "kind": "피해"
+  },
+  {
+   "slot": 7,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 넬라시아의 기운 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "넬라시아의 기운",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_15.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  },
+  {
+   "slot": 8,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 방패 밀치기 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "방패 밀치기",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_22.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  },
+  {
+   "slot": 9,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 전장의 방패 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "전장의 방패",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_33.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  },
+  {
+   "slot": 10,
+   "name": "광휘의 보석",
+   "level": 10,
+   "grade": "고대",
+   "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+   "effect": "[워로드] 증오의 함성 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+   "skill_name": "증오의 함성",
+   "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_14.png",
+   "effect_lines": [
+    "재사용 대기시간 24.00% 감소"
+   ],
+   "kind": "쿨감"
+  }
+ ],
+ "gem_summary": {
+  "damage": [
+   {
+    "slot": 1,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 방패 격동 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "방패 격동",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_18.png",
+    "effect_lines": [
+     "피해 44.00% 증가"
+    ],
+    "kind": "피해"
+   },
+   {
+    "slot": 4,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 가디언의 낙뢰 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "가디언의 낙뢰",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_16.png",
+    "effect_lines": [
+     "피해 44.00% 증가"
+    ],
+    "kind": "피해"
+   },
+   {
+    "slot": 5,
+    "name": "겁화의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_12_105.png",
+    "effect": "[워로드] 방패 밀치기 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "방패 밀치기",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_22.png",
+    "effect_lines": [
+     "피해 44.00% 증가"
+    ],
+    "kind": "피해"
+   },
+   {
+    "slot": 6,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 방패 돌진 피해 44.00% 증가\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "방패 돌진",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_3.png",
+    "effect_lines": [
+     "피해 44.00% 증가"
+    ],
+    "kind": "피해"
+   }
+  ],
+  "cooldown": [
+   {
+    "slot": 0,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 리프 어택 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "리프 어택",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_5.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   },
+   {
+    "slot": 2,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 방패 돌진 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "방패 돌진",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_3.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   },
+   {
+    "slot": 3,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 가디언의 낙뢰 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "가디언의 낙뢰",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_16.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   },
+   {
+    "slot": 7,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 넬라시아의 기운 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "넬라시아의 기운",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_15.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   },
+   {
+    "slot": 8,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 방패 밀치기 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "방패 밀치기",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_22.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   },
+   {
+    "slot": 9,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 전장의 방패 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "전장의 방패",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_33.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   },
+   {
+    "slot": 10,
+    "name": "광휘의 보석",
+    "level": 10,
+    "grade": "고대",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+    "effect": "[워로드] 증오의 함성 재사용 대기시간 24.00% 감소\n\n추가 효과\n기본 공격력 1.20% 증가",
+    "skill_name": "증오의 함성",
+    "skill_icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gl_skill/gl_skill_01_14.png",
+    "effect_lines": [
+     "재사용 대기시간 24.00% 감소"
+    ],
+    "kind": "쿨감"
+   }
+  ],
+  "etc": [],
+  "base_attack_total": "13.20%",
+  "support_total": null
+ },
+ "ark_grid": {
+  "cores": [
+   {
+    "name": "질서의 해 코어 : 천둥",
+    "flavor": "천둥",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_96.png",
+    "grade": "고대",
+    "point": 19,
+    "system": "질서",
+    "core_name": "해",
+    "willpower": "17 포인트",
+    "option_lines": [
+     "[10P] 일반 스킬의 피해량이 1.5% 증가한다.",
+     "[14P] '운명' 발동 시 '운명: 전격충전' 효과를 획득한다.",
+     "'운명: 전격충전' : 리프 어택 적중 시마다 0.5초에 한 번 최대 10중첩이 가능한 '운명: 천둥' 효과를 2중첩 획득한다.",
+     "'운명: 천둥' : 가디언의 낙뢰 사용 시, '운명: 천둥'을 소모하여 중첩 당 피해량이 2.0% 증가한다.",
+     "[17P] '운명: 천둥'을 소모하면 20.0초 간 '운명: 천둥의 가호' 효과를 획득한다.",
+     "'운명: 천둥의 가호' : 자신의 치명타 적중률이 6.0% 증가하고, 이동 속도가 10.0% 증가한다.",
+     "[18P] 일반 스킬의 피해량이 0.15% 증가한다.",
+     "[19P] 일반 스킬의 피해량이 0.15% 증가한다.",
+     "[20P] 일반 스킬의 피해량이 0.15% 증가한다."
+    ],
+    "options": [
+     {
+      "point": 10,
+      "text": "일반 스킬의 피해량이 1.5% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 14,
+      "text": "'운명' 발동 시 '운명: 전격충전' 효과를 획득한다.",
+      "sub_lines": [
+       "'운명: 전격충전' : 리프 어택 적중 시마다 0.5초에 한 번 최대 10중첩이 가능한 '운명: 천둥' 효과를 2중첩 획득한다.",
+       "'운명: 천둥' : 가디언의 낙뢰 사용 시, '운명: 천둥'을 소모하여 중첩 당 피해량이 2.0% 증가한다."
+      ]
+     },
+     {
+      "point": 17,
+      "text": "'운명: 천둥'을 소모하면 20.0초 간 '운명: 천둥의 가호' 효과를 획득한다.",
+      "sub_lines": [
+       "'운명: 천둥의 가호' : 자신의 치명타 적중률이 6.0% 증가하고, 이동 속도가 10.0% 증가한다."
+      ]
+     },
+     {
+      "point": 18,
+      "text": "일반 스킬의 피해량이 0.15% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 19,
+      "text": "일반 스킬의 피해량이 0.15% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 20,
+      "text": "일반 스킬의 피해량이 0.15% 증가한다.",
+      "sub_lines": []
+     }
+    ]
+   },
+   {
+    "name": "질서의 달 코어 : 번개폭풍",
+    "flavor": "번개폭풍",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_97.png",
+    "grade": "고대",
+    "point": 18,
+    "system": "질서",
+    "core_name": "달",
+    "willpower": "17 포인트",
+    "option_lines": [
+     "[10P] 일반 스킬의 피해량이 1.5% 증가한다.",
+     "[14P] 리프 어택 사용 시 '운명'이 발동한다.",
+     "[17P] 가디언의 낙뢰의 피해량이 24.0% 증가한다.",
+     "[18P] 일반 스킬의 피해량이 0.15% 증가한다.",
+     "[19P] 일반 스킬의 피해량이 0.15% 증가한다.",
+     "[20P] 일반 스킬의 피해량이 0.15% 증가한다."
+    ],
+    "options": [
+     {
+      "point": 10,
+      "text": "일반 스킬의 피해량이 1.5% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 14,
+      "text": "리프 어택 사용 시 '운명'이 발동한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 17,
+      "text": "가디언의 낙뢰의 피해량이 24.0% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 18,
+      "text": "일반 스킬의 피해량이 0.15% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 19,
+      "text": "일반 스킬의 피해량이 0.15% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 20,
+      "text": "일반 스킬의 피해량이 0.15% 증가한다.",
+      "sub_lines": []
+     }
+    ]
+   },
+   {
+    "name": "질서의 별 코어 : 광역 낙뢰",
+    "flavor": "광역 낙뢰",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_98.png",
+    "grade": "고대",
+    "point": 20,
+    "system": "질서",
+    "core_name": "별",
+    "willpower": "17 포인트",
+    "option_lines": [
+     "[10P] 가디언의 낙뢰의 치명타 피해량이 10.0% 증가한다.",
+     "[14P] 가디언의 낙뢰의 '넓은 타격' 트라이포드 적용 시 피해량이 75.0% 증가한다.",
+     "[17P] 가디언의 낙뢰의 피해량이 14.0% 증가한다.",
+     "[18P] 가디언의 낙뢰의 피해량이 0.4% 증가한다.",
+     "[19P] 가디언의 낙뢰의 피해량이 0.4% 증가한다.",
+     "[20P] 가디언의 낙뢰의 피해량이 0.4% 증가한다."
+    ],
+    "options": [
+     {
+      "point": 10,
+      "text": "가디언의 낙뢰의 치명타 피해량이 10.0% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 14,
+      "text": "가디언의 낙뢰의 '넓은 타격' 트라이포드 적용 시 피해량이 75.0% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 17,
+      "text": "가디언의 낙뢰의 피해량이 14.0% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 18,
+      "text": "가디언의 낙뢰의 피해량이 0.4% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 19,
+      "text": "가디언의 낙뢰의 피해량이 0.4% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 20,
+      "text": "가디언의 낙뢰의 피해량이 0.4% 증가한다.",
+      "sub_lines": []
+     }
+    ]
+   },
+   {
+    "name": "혼돈의 해 코어 : 현란한 공격",
+    "flavor": "현란한 공격",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_99.png",
+    "grade": "고대",
+    "point": 18,
+    "system": "혼돈",
+    "core_name": "해",
+    "willpower": "17 포인트",
+    "option_lines": [
+     "[10P] 치명타 시 적에게 주는 피해가 0.55% 증가한다. ",
+     "[14P] 적에게 주는 피해가 0.50% 증가한다. ",
+     "[17P] 적에게 주는 피해가 1.50% 추가로 증가하고, 치명타 시 적에게 주는 피해가 1.10% 추가로 증가한다. ",
+     "[18P] 적에게 주는 피해가 0.16% 증가한다. ",
+     "[19P] 적에게 주는 피해가 0.16% 증가한다. ",
+     "[20P] 적에게 주는 피해가 0.16% 증가한다."
+    ],
+    "options": [
+     {
+      "point": 10,
+      "text": "치명타 시 적에게 주는 피해가 0.55% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 14,
+      "text": "적에게 주는 피해가 0.50% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 17,
+      "text": "적에게 주는 피해가 1.50% 추가로 증가하고, 치명타 시 적에게 주는 피해가 1.10% 추가로 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 18,
+      "text": "적에게 주는 피해가 0.16% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 19,
+      "text": "적에게 주는 피해가 0.16% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 20,
+      "text": "적에게 주는 피해가 0.16% 증가한다.",
+      "sub_lines": []
+     }
+    ]
+   },
+   {
+    "name": "혼돈의 달 코어 : 불타는 일격",
+    "flavor": "불타는 일격",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_100.png",
+    "grade": "고대",
+    "point": 20,
+    "system": "혼돈",
+    "core_name": "달",
+    "willpower": "17 포인트",
+    "option_lines": [
+     "[10P] 보스 이상 적에게 공격 적중 시 6.0초 간 화상 상태로 만들어 피해를 입힌다. ",
+     "[14P] 보스 이상 적에게 주는 피해가 0.50% 증가한다.",
+     "[17P] 보스 이상 적에게 주는 피해가 2.00% 추가로 증가하고, 화상의 피해량이 150% 증가한다.",
+     "[18P] 보스 이상 적에게 주는 피해가 0.16% 증가한다.",
+     "[19P] 보스 이상 적에게 주는 피해가 0.16% 증가한다.",
+     "[20P] 보스 이상 적에게 주는 피해가 0.16% 증가한다."
+    ],
+    "options": [
+     {
+      "point": 10,
+      "text": "보스 이상 적에게 공격 적중 시 6.0초 간 화상 상태로 만들어 피해를 입힌다.",
+      "sub_lines": []
+     },
+     {
+      "point": 14,
+      "text": "보스 이상 적에게 주는 피해가 0.50% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 17,
+      "text": "보스 이상 적에게 주는 피해가 2.00% 추가로 증가하고, 화상의 피해량이 150% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 18,
+      "text": "보스 이상 적에게 주는 피해가 0.16% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 19,
+      "text": "보스 이상 적에게 주는 피해가 0.16% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 20,
+      "text": "보스 이상 적에게 주는 피해가 0.16% 증가한다.",
+      "sub_lines": []
+     }
+    ]
+   },
+   {
+    "name": "혼돈의 별 코어 : 공격",
+    "flavor": "공격",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_101.png",
+    "grade": "고대",
+    "point": 19,
+    "system": "혼돈",
+    "core_name": "별",
+    "willpower": "17 포인트",
+    "option_lines": [
+     "[10P] 공격력이 900 증가한다.",
+     "[14P] 공격력이 0.55% 증가한다.",
+     "[17P] 공격력이 1.65% 증가하고, 추가로 2700 증가한다.",
+     "[18P] 공격력이 0.16% 증가한다.",
+     "[19P] 공격력이 0.16% 증가한다.",
+     "[20P] 공격력이 0.16% 증가한다."
+    ],
+    "options": [
+     {
+      "point": 10,
+      "text": "공격력이 900 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 14,
+      "text": "공격력이 0.55% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 17,
+      "text": "공격력이 1.65% 증가하고, 추가로 2700 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 18,
+      "text": "공격력이 0.16% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 19,
+      "text": "공격력이 0.16% 증가한다.",
+      "sub_lines": []
+     },
+     {
+      "point": 20,
+      "text": "공격력이 0.16% 증가한다.",
+      "sub_lines": []
+     }
+    ]
+   }
+  ],
+  "effects": [
+   {
+    "name": "공격력",
+    "level": 50,
+    "text": "공격력 +1.83%",
+    "value_text": "+1.83%"
+   },
+   {
+    "name": "추가 피해",
+    "level": 63,
+    "text": "추가 피해 +5.09%",
+    "value_text": "+5.09%"
+   },
+   {
+    "name": "보스 피해",
+    "level": 61,
+    "text": "보스 등급 이상 몬스터에게 주는 피해 +5.08%",
+    "value_text": "+5.08%"
+   },
+   {
+    "name": "아군 공격 강화",
+    "level": 4,
+    "text": "아군 공격력 강화 효과 +0.52%",
+    "value_text": "+0.52%"
+   },
+   {
+    "name": "아군 피해 강화",
+    "level": 7,
+    "text": "아군 피해량 강화 효과 +0.36%",
+    "value_text": "+0.36%"
+   }
+  ]
+ },
+ "stat_effects": [
+  {
+   "stat": "치명",
+   "text": "치명타 적중률 +23.26%"
+  },
+  {
+   "stat": "특화",
+   "text": "실드 게이지 회복량 +184.16%"
+  },
+  {
+   "stat": "특화",
+   "text": "전장의 방패 스킬의 피해량 및 실드량 +131.54%"
+  },
+  {
+   "stat": "특화",
+   "text": "일반 스킬의 피해량 +289.39%"
+  },
+  {
+   "stat": "특화",
+   "text": "각성 스킬의 피해량 +40.20%"
+  },
+  {
+   "stat": "제압",
+   "text": "피격이상 및 상태이상 대상에게 주는 피해량 +4.84%"
+  },
+  {
+   "stat": "제압",
+   "text": "무력화 대상에게 주는 피해량 +5.64%"
+  },
+  {
+   "stat": "신속",
+   "text": "공격 속도 +1.32%"
+  },
+  {
+   "stat": "신속",
+   "text": "이동 속도 +1.32%"
+  },
+  {
+   "stat": "신속",
+   "text": "스킬 재사용 대기시간 -1.65%"
+  },
+  {
+   "stat": "인내",
+   "text": "물리 방어력 +5.80%"
+  },
+  {
+   "stat": "인내",
+   "text": "마법 방어력 +5.80%"
+  },
+  {
+   "stat": "인내",
+   "text": "보호막 효과 +1.81%"
+  },
+  {
+   "stat": "인내",
+   "text": "생명력 회복 효과 +2.54%"
+  },
+  {
+   "stat": "숙련",
+   "text": "상태이상 공격 지속시간 +3.22%"
+  },
+  {
+   "stat": "숙련",
+   "text": "상태이상 피해 지속시간 -2.68%"
+  },
+  {
+   "stat": "숙련",
+   "text": "무력화 피해량 +2.14%"
+  },
+  {
+   "stat": "최대 생명력",
+   "text": "생명 활성력으로 최대 생명력 +50.00%"
+  }
+ ],
+ "engravings": [
+  {
+   "name": "원한",
+   "grade": "유물",
+   "level": 4,
+   "ability_stone_level": 3,
+   "description": "보스 및 레이드 몬스터에게 주는 피해가 26.25% 증가하지만, 받는 피해가 20.00% 증가한다."
+  },
+  {
+   "name": "저주받은 인형",
+   "grade": "유물",
+   "level": 4,
+   "ability_stone_level": null,
+   "description": "적에게 주는 피해가 17.00% 증가하지만, 받는 모든 회복 효과가 25.00% 감소한다."
+  },
+  {
+   "name": "예리한 둔기",
+   "grade": "유물",
+   "level": 4,
+   "ability_stone_level": null,
+   "description": "치명타 피해량이 52.00% 증가하지만, 공격 시 일정 확률로 20.00% 감소된 피해를 준다."
+  },
+  {
+   "name": "바리케이드",
+   "grade": "유물",
+   "level": 4,
+   "ability_stone_level": null,
+   "description": "실드 효과가 적용되는 동안 적에게 입히는 피해가 17.00% 증가한다."
+  },
+  {
+   "name": "아드레날린",
+   "grade": "유물",
+   "level": 4,
+   "ability_stone_level": 2,
+   "description": "이동기 및 기본공격을 제외한 스킬 사용 후 6초 동안 공격력이 1.50% 증가하며 (최대 6중첩) 해당 효과가 최대 중첩 도달 시 치명타 적중률이 추가로 20.00% 증가한다. 해당 효과는 스킬 취소에 따른 재사용 대기시간 감소가 적용되는 경우, 스킬 종료 후 적용된다."
+  }
+ ],
+ "cards": {
+  "cards": [
+   {
+    "slot": 0,
+    "name": "샨디",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/card_legend/card_legend_00_4.png",
+    "grade": "전설",
+    "awake_count": 5,
+    "awake_total": 5
+   },
+   {
+    "slot": 1,
+    "name": "아제나&이난나",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/card_legend/card_legend_02_0.png",
+    "grade": "전설",
+    "awake_count": 5,
+    "awake_total": 5
+   },
+   {
+    "slot": 2,
+    "name": "니나브",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/card_legend/card_legend_02_6.png",
+    "grade": "전설",
+    "awake_count": 5,
+    "awake_total": 5
+   },
+   {
+    "slot": 3,
+    "name": "카단",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/card_legend/card_legend_02_7.png",
+    "grade": "전설",
+    "awake_count": 5,
+    "awake_total": 5
+   },
+   {
+    "slot": 4,
+    "name": "바훈투르",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/card_legend/card_legend_02_1.png",
+    "grade": "전설",
+    "awake_count": 5,
+    "awake_total": 5
+   },
+   {
+    "slot": 5,
+    "name": "실리안",
+    "icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/card_legend/card_legend_00_1.png",
+    "grade": "전설",
+    "awake_count": 5,
+    "awake_total": 5
+   }
+  ],
+  "effects": [
+   {
+    "name": "세상을 구하는 빛 2세트",
+    "text": "암속성 피해 감소 +10.00%"
+   },
+   {
+    "name": "세상을 구하는 빛 4세트",
+    "text": "암속성 피해 감소 +10.00%"
+   },
+   {
+    "name": "세상을 구하는 빛 6세트",
+    "text": "암속성 피해 감소 +10.00%"
+   },
+   {
+    "name": "세상을 구하는 빛 6세트 (12각성합계)",
+    "text": "공격 속성을 성속성으로 변환"
+   },
+   {
+    "name": "세상을 구하는 빛 6세트 (18각성합계)",
+    "text": "성속성 피해 +7.00%"
+   },
+   {
+    "name": "세상을 구하는 빛 6세트 (24각성합계)",
+    "text": "성속성 피해 +4.00%"
+   },
+   {
+    "name": "세상을 구하는 빛 6세트 (30각성합계)",
+    "text": "성속성 피해 +4.00%"
+   }
+  ],
+  "total_awake": 30,
+  "set_name": "세상을 구하는 빛"
+ },
+ "aggregate_effects": [
+  {
+   "name": "치명타 적중률",
+   "value_text": "+26.36%",
+   "text": "치명타 적중률 +26.36%"
+  },
+  {
+   "name": "실드 게이지 회복량",
+   "value_text": "+184.16%",
+   "text": "실드 게이지 회복량 +184.16%"
+  },
+  {
+   "name": "전장의 방패 스킬의 피해량 및 실드량",
+   "value_text": "+131.54%",
+   "text": "전장의 방패 스킬의 피해량 및 실드량 +131.54%"
+  },
+  {
+   "name": "일반 스킬의 피해량",
+   "value_text": "+289.39%",
+   "text": "일반 스킬의 피해량 +289.39%"
+  },
+  {
+   "name": "각성 스킬의 피해량",
+   "value_text": "+40.20%",
+   "text": "각성 스킬의 피해량 +40.20%"
+  },
+  {
+   "name": "무력화 대상에게 주는 피해량",
+   "value_text": "+5.64%",
+   "text": "무력화 대상에게 주는 피해량 +5.64%"
+  },
+  {
+   "name": "공격 속도",
+   "value_text": "+1.32%",
+   "text": "공격 속도 +1.32%"
+  },
+  {
+   "name": "이동 속도",
+   "value_text": "+1.32%",
+   "text": "이동 속도 +1.32%"
+  },
+  {
+   "name": "스킬 재사용 대기시간",
+   "value_text": "-1.65%",
+   "text": "스킬 재사용 대기시간 -1.65%"
+  },
+  {
+   "name": "물리 방어력",
+   "value_text": "+5.80%",
+   "text": "물리 방어력 +5.80%"
+  },
+  {
+   "name": "마법 방어력",
+   "value_text": "+5.80%",
+   "text": "마법 방어력 +5.80%"
+  },
+  {
+   "name": "보호막 효과",
+   "value_text": "+1.81%",
+   "text": "보호막 효과 +1.81%"
+  },
+  {
+   "name": "생명력 회복 효과",
+   "value_text": "+2.54%",
+   "text": "생명력 회복 효과 +2.54%"
+  },
+  {
+   "name": "상태이상 공격 지속시간",
+   "value_text": "+3.72%",
+   "text": "상태이상 공격 지속시간 +3.72%"
+  },
+  {
+   "name": "상태이상 피해 지속시간",
+   "value_text": "-2.68%",
+   "text": "상태이상 피해 지속시간 -2.68%"
+  },
+  {
+   "name": "무력화 피해량",
+   "value_text": "+2.14%",
+   "text": "무력화 피해량 +2.14%"
+  },
+  {
+   "name": "생명 활성력으로 최대 생명력",
+   "value_text": "+50.00%",
+   "text": "생명 활성력으로 최대 생명력 +50.00%"
+  },
+  {
+   "name": "보스 및 레이드 몬스터에게 주는 피해",
+   "value_text": "+26.25%",
+   "text": "보스 및 레이드 몬스터에게 주는 피해 +26.25%"
+  },
+  {
+   "name": "받는 피해",
+   "value_text": "+20.00%",
+   "text": "받는 피해 +20.00%"
+  },
+  {
+   "name": "적에게 주는 피해",
+   "value_text": "+22.70%",
+   "text": "적에게 주는 피해 +22.70%"
+  },
+  {
+   "name": "받는 모든 회복 효과",
+   "value_text": "-25.00%",
+   "text": "받는 모든 회복 효과 -25.00%"
+  },
+  {
+   "name": "치명타 피해량",
+   "value_text": "+52.00%",
+   "text": "치명타 피해량 +52.00%"
+  },
+  {
+   "name": "추가 피해",
+   "value_text": "+32.60%",
+   "text": "추가 피해 +32.60%"
+  },
+  {
+   "name": "생명 활성력",
+   "value_text": "+7,000",
+   "text": "생명 활성력 +7,000"
+  },
+  {
+   "name": "전투 중 생명력 회복량",
+   "value_text": "+50",
+   "text": "전투 중 생명력 회복량 +50"
+  },
+  {
+   "name": "공격력",
+   "value_text": "+3.10%",
+   "text": "공격력 +3.10%"
+  },
+  {
+   "name": "최대 생명력",
+   "value_text": "+1,300",
+   "text": "최대 생명력 +1,300"
+  },
+  {
+   "name": "무기 공격력",
+   "value_text": "+3.60%",
+   "text": "무기 공격력 +3.60%"
+  },
+  {
+   "name": "파티원 보호막 효과",
+   "value_text": "+0.95%",
+   "text": "파티원 보호막 효과 +0.95%"
+  },
+  {
+   "name": "치명타 피해",
+   "value_text": "+11.60%",
+   "text": "치명타 피해 +11.60%"
+  },
+  {
+   "name": "아군 피해량 강화 효과",
+   "value_text": "+2.00%",
+   "text": "아군 피해량 강화 효과 +2.00%"
+  },
+  {
+   "name": "특화",
+   "value_text": "+104",
+   "text": "특화 +104"
+  },
+  {
+   "name": "치명",
+   "value_text": "+74",
+   "text": "치명 +74"
+  },
+  {
+   "name": "스킬의 재사용 대기 시간",
+   "value_text": "+2.00%",
+   "text": "스킬의 재사용 대기 시간 +2.00%"
+  },
+  {
+   "name": "도약",
+   "value_text": "+18",
+   "text": "도약 +18"
+  },
+  {
+   "name": "체력",
+   "value_text": "+33,420",
+   "text": "체력 +33,420"
+  },
+  {
+   "name": "무기 공격력",
+   "value_text": "+22,940",
+   "text": "무기 공격력 +22,940"
+  },
+  {
+   "name": "물리 방어력",
+   "value_text": "+3,019",
+   "text": "물리 방어력 +3,019"
+  },
+  {
+   "name": "마법 방어력",
+   "value_text": "+3,019",
+   "text": "마법 방어력 +3,019"
+  },
+  {
+   "name": "힘",
+   "value_text": "+73,710",
+   "text": "힘 +73,710"
+  },
+  {
+   "name": "기본 공격력",
+   "value_text": "+9,050",
+   "text": "기본 공격력 +9,050"
+  },
+  {
+   "name": "기본 공격력",
+   "value_text": "+3.00%",
+   "text": "기본 공격력 +3.00%"
+  }
+ ],
+ "unknown_equipment_types": [
+  "완갑"
+ ],
+ "failed_sections": []
+}

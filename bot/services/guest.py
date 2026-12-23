@@ -24,8 +24,11 @@ async def lookup_guest_character(character_name: str) -> dict:
     except RuntimeError as e:
         return {"error": str(e)}
 
-    if armory is None:
-        return {"error": f"'{character_name}' 캐릭터를 찾을 수 없습니다. 이름을 다시 확인해주세요."}
+    if loa.is_empty_armory(armory):
+        return {"error": (
+            f"'{character_name}' 캐릭터를 찾을 수 없습니다. 이름을 다시 확인해주세요. "
+            "이름이 맞다면 업데이트 뒤 게임에 한 번 접속해야 정보가 나올 수 있습니다."
+        )}
 
     profile = armory.get("ArmoryProfile") or {}
     return {

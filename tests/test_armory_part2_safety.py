@@ -1,9 +1,9 @@
 """F1 · 2부 개편 대비 파싱 안전장치.
 
-- 처음 보는 장비 부위(완갑 등)는 버리지 않고 '기타 장비'로 남는다.
+- 처음 보는 장비 부위는 버리지 않고 '기타 장비'로 남는다.
 - 한 구역 파싱이 실패하면 그 구역만 이전 캐시 값으로 되돌리고 stale_sections에 적는다.
 - 응답 전체가 이상하면 동기화는 에러로 끝나고 캐시는 그대로다.
-- 개편 스위치(part2_mode)가 상세 응답에 실린다.
+- 판 번호(schema)가 다른 옛 캐시와는 섞지 않고, null 응답은 캐시를 건드리지 않는다.
 """
 import asyncio
 import copy
@@ -24,29 +24,31 @@ from bot.database import schema_part2
 
 SIBLINGS = [{"CharacterName": "발키리", "CharacterClassName": "홀리나이트", "ItemMaxLevel": "1,720.00"}]
 
+GEM = {"Name": "10레벨 광휘의 보석", "Level": "Lv.10", "Grade": "고대", "Tooltip": json.dumps({})}
+
 RAW = {
     "ArmoryProfile": {"CharacterName": "발키리", "CharacterClassName": "홀리나이트", "ItemAvgLevel": "1720.00", "CombatPower": "1,000.00"},
-    "ArmorySkills": [{"Name": "심판의 빛", "Level": 10, "Tripods": [{"Tier": 0, "Slot": 1, "Name": "t", "IsSelected": True}], "Rune": None}],
+    "ArmorySkills": [{"Name": "심판의 빛", "Level": 10, "Tripods": [{"Tier": 0, "Slot": 1, "Name": "t", "IsSelected": True}], "DamageGem": GEM}],
     "ArmoryEquipment": [
-        {"Type": "무기", "Name": "+25 무기", "Grade": "고대", "Tooltip": json.dumps({})},
-        {"Type": "완갑", "Name": "+20 완갑", "Grade": "고대", "Icon": "x.png",
+        {"Type": "무기", "Name": "무기", "Grade": "고대", "EnhanceLevel": 25, "Tooltip": json.dumps({})},
+        {"Type": "견갑", "Name": "견갑", "Grade": "고대", "EnhanceLevel": 20, "Tooltip": json.dumps({})},
+        {"Type": "망토", "Name": "망토", "Grade": "고대", "Icon": "x.png",
          "Tooltip": json.dumps({"Element_000": {"type": "NameTagBox", "value": "아이템 레벨 1730"}})},
         {"Type": "나침반", "Name": "나침반", "Grade": "유물", "Tooltip": json.dumps({})},
     ],
-    "ArmoryGem": {"Gems": [{"Slot": 0, "Name": "10레벨 광휘의 보석", "Level": 10, "Grade": "고대", "Tooltip": json.dumps({})}]},
     "ArkGrid": {"Slots": [], "Effects": []},
 }
 
 
 def test_unknown_equipment_type_is_kept_as_new_extra():
     detail = parser.parse_armory_detail(copy.deepcopy(RAW))
-    types = [x["type"] for x in detail["extra_equipment"]]
-    assert "완갑" in types
-    assert "나침반" not in types  # 일부러 빼는 장비는 그대로 뺀다
-    new = next(x for x in detail["extra_equipment"] if x["type"] == "완갑")
+    assert [x["type"] for x in detail["extra_equipment"]] == ["망토"]  # 나침반은 일부러 뺀다
+    new = detail["extra_equipment"][0]
     assert new["is_new"] is True
-    assert new["item_level"] == 1730
-    assert detail["unknown_equipment_types"] == ["완갑"]
+    assert new["group"] == "기타"
+    assert new["item"]["item_level"] == 1730
+    assert detail["unknown_equipment_types"] == ["망토"]  # 이제 아는 부위인 견갑은 들어가지 않는다
+    assert [x["type"] for x in detail["equipment"]] == ["무기", "견갑"]
     assert detail["failed_sections"] == []
 
 
@@ -106,7 +108,7 @@ def test_failed_section_falls_back_to_previous_cache(registered):
 
     alerts = {a["signature"] for a in asyncio.run(schema_part2.list_schema_alerts())}
     assert "section_failed:gems" in alerts
-    assert "new_equipment_type:완갑" in alerts
+    assert "new_equipment_type:망토" in alerts
 
 
 def test_whole_parse_failure_keeps_cache_and_returns_error(registered):
@@ -129,10 +131,34 @@ def test_same_alert_is_counted_once(registered):
     assert len(rows) == 1 and rows[0]["count"] == 2
 
 
-def test_part2_mode_flag_is_in_detail(registered):
+OLD_CACHE = {"character_name": "발키리", "gems": [{"slot": 0, "level": 8, "kind": "피해"}], "cards": {"cards": [{"name": "아만"}]}}
+
+
+def test_failed_section_never_mixes_values_from_old_schema(registered):
     mp = registered
+    asyncio.run(db.set_character_armory_cache("111", "발키리", OLD_CACHE))
+
+    def boom(_):
+        raise ValueError("new shape")
+
+    mp.setattr(parser, "parse_gems", boom)
     _serve(mp, copy.deepcopy(RAW))
-    assert asyncio.run(armory_service.sync_character_armory_detail("111", "발키리"))["part2_mode"] is False
-    asyncio.run(schema_part2.set_part2_mode(True))
+    detail = asyncio.run(armory_service.sync_character_armory_detail("111", "발키리"))
+    assert detail["schema"] == 11
+    assert detail["gems"] == [] and "cards" not in detail
+    assert detail["stale_sections"] == ["gems"] and detail["stale_since"] is None
+
+
+@pytest.mark.parametrize("raw", [None, {}, {"ArmoryProfile": None, "ArmoryEquipment": None}])
+def test_empty_response_keeps_cache_and_explains(registered, raw):
+    asyncio.run(db.set_character_armory_cache("111", "발키리", OLD_CACHE))
+    _serve(registered, raw)
+    result = asyncio.run(armory_service.sync_character_armory_detail("111", "발키리"))
+    assert "접속하면" in result["error"] and "이전에 받아 둔 정보는 그대로" in result["error"]
     cached = asyncio.run(armory_service.get_character_armory_detail("111", "발키리"))
-    assert cached["part2_mode"] is True
+    assert cached["gems"] == OLD_CACHE["gems"] and "schema" not in cached
+
+
+def test_removed_filters_are_not_requested():
+    for filters in (armory_service.loa.ARMORY_FILTERS, armory_service.loa.ARMORY_DETAIL_FILTERS):
+        assert not {"cards", "gems"} & set(filters.split("+"))

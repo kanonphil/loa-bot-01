@@ -1,0 +1,1725 @@
+{
+ "dealer": {
+  "ArmoryProfile": {
+   "CharacterImage": "https://cdn-lostark.game.onstove.com/armory/sample.png",
+   "ExpeditionLevel": 300,
+   "TownLevel": 70,
+   "TownName": "샘플영지",
+   "Title": "샘플 칭호",
+   "GuildMemberGrade": "일반 길드원",
+   "GuildName": "샘플길드",
+   "UsingSkillPoint": 480,
+   "TotalSkillPoint": 483,
+   "Stats": [
+    {
+     "Type": "치명",
+     "Value": "876",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 치명타 적중률이 <font color='#99ff99'>31.35%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>32</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "특화",
+     "Value": "875",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 핸드건 스킬의 치명타 피해량이 <font color='#99ff99'>93.88%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 샷건 스킬의 피해량이 <font color='#99ff99'>31.29%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 라이플 스킬의 물리 / 마법 관통력이 <font color='#99ff99'>31.29%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 각성 스킬의 피해량이 <font color='#99ff99'>19.12%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>32</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "신속",
+     "Value": "1837",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 공격 속도가 <font color='#99ff99'>31.55%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 이동 속도가 <font color='#99ff99'>31.55%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 스킬 재사용 대기시간이 <font color='#99ff99'>39.44%</font> 감소합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>32</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "최대 생명력",
+     "Value": "544294",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 캐릭터의 최대 생명력을 나타냅니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><textformat indent='-21' leftMargin='10'><font> </font> 체력으로 최대 생명력이 <font color='#99ff99'>465770</font> 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 생명 활성력으로 최대 생명력이 <font color='#99ff99'>9.21%</font> 증가되었습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "공격력",
+     "Value": "527982",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 적에게 주는 피해를 계산할 때 기준이 되는 값입니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 힘, 민첩, 지능과 무기 공격력을 기반으로 증가한 기본 공격력은 <font color='#99ff99'>509904</font> 입니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 공격력 증감 효과로 공격력이 <font color='#99ff99'>18078</font> 증가되었습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "기량",
+     "Value": "79",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 적에게 주는 피해가 <font color='#99ff99'>2.26%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 아군 공격력 강화 효과가 <font color='#99ff99'>1.97%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>0</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      " 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    }
+   ],
+   "CombatPower": "5,000.00",
+   "HonorPoint": 100,
+   "ServerName": "샘플서버",
+   "CharacterName": "샘플딜러",
+   "CharacterLevel": 70,
+   "CharacterClassName": "데빌헌터",
+   "ItemAvgLevel": "1,750.31"
+  },
+  "ArmoryEquipment": [
+   {
+    "Type": "무기",
+    "Name": "운명의 총",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/gn_f_item/gn_f_item_250.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 총</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 총</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +98689\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +1211\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "투구",
+    "Name": "운명의 모자",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_item/dh_item_01_270.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 모자</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 투구</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +6444<BR>마법 방어력 +6823<BR><FONT COLOR='#686660'>힘 +137335</FONT><BR>민첩 +137335<BR><FONT COLOR='#686660'>지능 +137335</FONT><BR>체력 +17246\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +405<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +258\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "상의",
+    "Name": "운명의 상의",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_item/dh_item_01_275.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 상의</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 상의</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +8719<BR>마법 방어력 +7582<BR><FONT COLOR='#686660'>힘 +110187</FONT><BR>민첩 +110187<BR><FONT COLOR='#686660'>지능 +110187</FONT><BR>체력 +22995\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +405<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +258\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "하의",
+    "Name": "운명의 하의",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_item/dh_item_01_271.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 하의</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 하의</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +7961<BR>마법 방어력 +8340<BR><FONT COLOR='#686660'>힘 +119768</FONT><BR>민첩 +119768<BR><FONT COLOR='#686660'>지능 +119768</FONT><BR>체력 +19545\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +405<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +258\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "장갑",
+    "Name": "운명의 장갑",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_item/dh_item_01_278.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 장갑</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 장갑</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +5307<BR>마법 방어력 +5307<BR><FONT COLOR='#686660'>힘 +164482</FONT><BR>민첩 +164482<BR><FONT COLOR='#686660'>지능 +164482</FONT><BR>체력 +11497\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +405<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +258\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "견갑",
+    "Name": "운명의 견갑",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_item/dh_item_01_269.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 견갑</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 견갑</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1755 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +6535<BR>마법 방어력 +6151<BR><FONT COLOR='#686660'>힘 +151081</FONT><BR>민첩 +151081<BR><FONT COLOR='#686660'>지능 +151081</FONT><BR>체력 +15174\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +405<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +258\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>1단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "목걸이",
+    "Name": "운명의 목걸이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_215.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 목걸이</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 목걸이</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +3942<BR>마법 방어력 +4246<BR><FONT COLOR='#686660'>힘 +156498</FONT><BR>민첩 +156498<BR><FONT COLOR='#686660'>지능 +156498</FONT><BR>체력 +17706\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#CE43FC'>+0.37%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#00B5FF'>+0.14%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#91FE02'>+0.11%</FONT>\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "귀걸이",
+    "Name": "운명의 귀걸이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_115.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 귀걸이</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 귀걸이</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +5686<BR>마법 방어력 +4549<BR><FONT COLOR='#686660'>힘 +135738</FONT><BR>민첩 +135738<BR><FONT COLOR='#686660'>지능 +135738</FONT><BR>체력 +22995\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#CE43FC'>+0.37%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#00B5FF'>+0.14%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#91FE02'>+0.11%</FONT>\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "귀걸이",
+    "Name": "운명의 귀걸이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_115.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 귀걸이</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 귀걸이</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +5686<BR>마법 방어력 +4549<BR><FONT COLOR='#686660'>힘 +135738</FONT><BR>민첩 +135738<BR><FONT COLOR='#686660'>지능 +135738</FONT><BR>체력 +22995\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#CE43FC'>+0.37%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#00B5FF'>+0.14%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#91FE02'>+0.11%</FONT>\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "반지",
+    "Name": "운명의 반지",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_22.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 반지</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 반지</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +7203<BR>마법 방어력 +7961<BR><FONT COLOR='#686660'>힘 +111784</FONT><BR>민첩 +111784<BR><FONT COLOR='#686660'>지능 +111784</FONT><BR>체력 +21615\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#CE43FC'>+0.37%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#00B5FF'>+0.14%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#91FE02'>+0.11%</FONT>\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "반지",
+    "Name": "운명의 반지",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_22.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 반지</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 반지</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +7203<BR>마법 방어력 +7961<BR><FONT COLOR='#686660'>힘 +111784</FONT><BR>민첩 +111784<BR><FONT COLOR='#686660'>지능 +111784</FONT><BR>체력 +21615\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#CE43FC'>+0.37%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#00B5FF'>+0.14%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#91FE02'>+0.11%</FONT>\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "팔찌",
+    "Name": "운명의 팔찌",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_327.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 팔찌</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 팔찌</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +4397<BR>마법 방어력 +4852<BR><FONT COLOR='#686660'>힘 +146916</FONT><BR>민첩 +146916<BR><FONT COLOR='#686660'>지능 +146916</FONT><BR>체력 +19545\"}}, \"Element_005\": null, \"Element_007\": {\"type\": \"Progress\", \"value\": null}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "보주",
+    "Name": "확산하는 안개의 보주",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_337.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>확산하는 안개의 보주</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 보주</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>보주 효과</font>\", \"Element_001\": \"<FONT SIZE='14' COLOR='#CE43FC'>[천둥채움]</FONT><BR> 공격 적중 시, 대상에게 천둥의 힘을 담은 구체를 불러냅니다. 잠시 후 3회 폭발하며, 각각 <FONT COLOR='#FF7F00'>100,279,232</FONT>의 고정 피해를 줍니다. (재사용 대기시간 25초)<BR><br><font color='#c24b46'>시즌4에 달성한 최대 낙원력에 따라 특수 효과 수치가 변동됩니다.</font><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>시즌4 달성 최대 낙원력 : 1000000\"}}, \"Element_005\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "완갑",
+    "Name": "운명의 완갑",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/bracer/bracer_40.png",
+    "Grade": "전설",
+    "EnhanceLevel": 15,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 완갑</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 완갑</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +96773\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>15단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +1211\"}}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "인장",
+    "Name": "운명의 인장",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_504.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 4,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 인장</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 </FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +92940\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>4단계</font></font><br><FONT COLOR='#A9D0F5'>위상 기본 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 +0.70%\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 <FONT COLOR='#CE43FC'>+1.60%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 <FONT COLOR='#00B5FF'>+0.81%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 <FONT COLOR='#91FE02'>+0.65%</FONT>\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "허리띠",
+    "Name": "운명의 허리띠",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/belt/belt_40.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 허리띠</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 허리띠</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +6823<BR>마법 방어력 +7582<BR><FONT COLOR='#686660'>힘 +119768</FONT><BR>민첩 +119768<BR><FONT COLOR='#686660'>지능 +119768</FONT><BR>체력 +17246\"}}, \"Element_005\": null, \"Element_007\": {\"type\": \"Progress\", \"value\": null}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "성물",
+    "Name": "운명의 성물",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_404.png",
+    "Grade": "전설",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#F99200'>운명의 성물</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#F99200'>전설 </FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1750 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +94856\"}}, \"Element_005\": null, \"Element_007\": {\"type\": \"Progress\", \"value\": null}, \"Element_008\": {\"type\": \"Progress\", \"value\": null}}"
+   }
+  ],
+  "ArmorySkills": [
+   {
+    "Name": "나선의 추적자",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_9.png",
+    "Level": 7,
+    "Type": "지점",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "통찰력",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_52.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 3,
+      "Name": "재빠른 손놀림",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_41.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "가벼운 발걸음",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_48.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "AT02 유탄",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_8.png",
+    "Level": 4,
+    "Type": "지점",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "원거리 투척",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_52.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 3,
+      "Name": "급소 노출",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_99.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "사형 집행",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_4.png",
+    "Level": 7,
+    "Type": "콤보",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "즉결 처분",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_11.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 2,
+      "Name": "강인함",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_23.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "플라즈마 불릿",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_10.png",
+    "Level": 4,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "원거리 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_52.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 2,
+      "Name": "재빠른 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_6.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "메테오 스트림",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_0.png",
+    "Level": 1,
+    "Type": "지점",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "마력 조절",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_34.png",
+      "IsSelected": false
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "썸머솔트샷",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_19.png",
+    "Level": 10,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "마력 조절",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_34.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 2,
+      "Name": "재빠른 움직임",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_41.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 3,
+      "Name": "회피의 달인",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_26.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "슈퍼 아머",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_23.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "민첩한 사격",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_16.png",
+    "Level": 7,
+    "Type": "콤보",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "급소 노출",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_99.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 2,
+      "Name": "재빠른 움직임",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_41.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 3,
+      "Name": "탁월한 기동성",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_10.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "종말의 전조",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_3.png",
+    "Level": 14,
+    "Type": "콤보",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "근접 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_70.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 3,
+      "Name": "빠른 준비",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_56.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "다가온 종말",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_5.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "심판의 날",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_48.png",
+    "Level": 14,
+    "Type": "홀딩",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "탄띠 부착",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_41.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "근접 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_70.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "작별인사",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_38.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "샷건 연사",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_14.png",
+    "Level": 14,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "회피의 달인",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_26.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 3,
+      "Name": "콤보 연사",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_92.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "근접 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_70.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "특수 탄환",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_33.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "샷건의 지배자",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_25.png",
+    "Level": 14,
+    "Type": "홀딩",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "풀레인지",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_7.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 3,
+      "Name": "근접 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_70.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 2,
+      "Name": "슈퍼 샷건",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_8.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 1,
+      "Name": "지배자의 의지",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_42.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "11레벨 성휘의 보석",
+     "Level": "Lv.11",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_15_238.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>11레벨 성휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>48%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br><FONT COLOR='#787878'>지원 효과 11% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 26% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.4%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "최후의 만찬",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_21.png",
+    "Level": 14,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "빠른 준비",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_56.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 2,
+      "Name": "화염탄",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_13.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 2,
+      "Name": "강한 폭발",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_9.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "연발 사격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_8.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "대재앙",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/dh_skill/dh_skill_01_12.png",
+    "Level": 4,
+    "Type": "홀딩",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "강인함",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_23.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   }
+  ],
+  "ArmoryEngraving": {
+   "Effects": [
+    {
+     "Name": "원한",
+     "Description": "보스 및 레이드 몬스터에게 주는 피해가 <FONT COLOR='#99ff99'>26.25%</FONT> 증가하지만, 받는 피해가 <FONT COLOR='#ff9999'>20.00%</FONT> 증가한다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 7
+    },
+    {
+     "Name": "기습의 대가",
+     "Description": "적에게 주는 피해가 <FONT COLOR='#99ff99'>12.35%</FONT> 증가하며, 백어택 성공 시 피해량이 추가로 <FONT COLOR='#99ff99'>15.00%</FONT> 증가한다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 7
+    },
+    {
+     "Name": "돌격대장",
+     "Description": "이동속도 증가량의 <FONT COLOR='#99ff99'>46.00%</FONT> 만큼 적에게 주는 피해량이 증가한다.",
+     "Grade": "유물",
+     "Level": 3,
+     "EnhanceLevel": 0
+    },
+    {
+     "Name": "질량 증가",
+     "Description": "공격속도가 <FONT COLOR='#ff9999'>10.00%</FONT> 감소하지만, 적에게 주는 피해가 <FONT COLOR='#99ff99'>19.00%</FONT> 증가한다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 0
+    },
+    {
+     "Name": "아드레날린",
+     "Description": "이동기 및 기본공격을 제외한 스킬 사용 후 <FONT COLOR='#ffff99'>20</FONT>초 동안 공격력이 <FONT COLOR='#99ff99'>0.90%</FONT> 증가하며 (최대 <FONT COLOR='#ffff99'>6</FONT>중첩) 해당 효과가 최대 중첩 도달 시 치명타 적중률이 추가로 <FONT COLOR='#99ff99'>20.00%</FONT> 증가한다. 해당 효과는 스킬 취소에 따른 재사용 대기시간 감소가 적용되는 경우, 스킬 종료 후 적용된다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 0
+    }
+   ]
+  },
+  "ArkPassive": {
+   "Title": "전술 탄환",
+   "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_17.png",
+   "Styles": [
+    {
+     "Name": "전술 탄환",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_17.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"전술 탄환\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"전술 탄환\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_17.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"스탠스 전환 시 '전술 탄환' 버프를 획득하며, 스탠스 스킬 사용 시 소모한다. <BR><BR>전술 탄환 : 스탠스 스킬 사용 시 소모되며, 해당 스탠스 스킬이 적에게 주는 피해가 <FONT COLOR='#99ff99'>20.0%</FONT> 증가한다.<BR><BR><FONT COLOR='#ff9999'>※ 전술 탄환으로 증가된 피해는 스킬 시전 중에만 발생합니다.</FONT>||<BR>\"}}"
+    },
+    {
+     "Name": "탄약 보충",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_18.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"탄약 보충\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"전술 탄환\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_18.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"스탠스 전환 시 '전술 탄환' 버프를 <FONT COLOR='#99ff99'>3</FONT>개 획득한다.||<BR>\"}}"
+    },
+    {
+     "Name": "정밀 사격 훈련",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_19.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"정밀 사격 훈련\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"전술 탄환\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_19.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"치명타 적중률이 <FONT COLOR='#99ff99'>24.0%</FONT>, 치명타 피해량이 <FONT COLOR='#99ff99'>14.0%</FONT> 증가한다.||<BR>\"}}"
+    },
+    {
+     "Name": "해결사의 움직임",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_20.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"해결사의 움직임\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"전술 탄환\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_20.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"샷건 스킬 시전 중 이동 입력 시 마우스 방향으로 <FONT COLOR='#ffff99'>4.0m</FONT> 이동하며, 이동 중 피격이상에 면역이 되고, '전술 탄환' 버프를 <FONT COLOR='#99ff99'>1</FONT>개 획득한다. 모든 스킬의 피해량이 <FONT COLOR='#99ff99'>10.0%</FONT> 증가한다.||<BR>\"}}"
+    },
+    {
+     "Name": "전략적 군장",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_5.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"전략적 군장\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"전술 탄환\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_dh/ark_passive_dh_5.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"샷건 스킬 슬롯이 <FONT COLOR='#99ff99'>1</FONT>개 증가한다. 모든 스킬의 피해량이 <FONT COLOR='#99ff99'>19.0%</FONT> 증가하고, 추가로 샷건 스킬의 피해량이 <FONT COLOR='#99ff99'>9.0%</FONT> 증가한다.||<BR>\"}}"
+    },
+    {
+     "Name": "고폭탄",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_01/ark_passive_01_68.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"고폭탄\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"전술 탄환\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_01/ark_passive_01_68.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"적에게 주는 피해가 <FONT COLOR='#99ff99'>6.0%</FONT> 증가하고, 샷건 스킬 사용 시 강력한 폭발력을 가진 탄을 사용하며, 샷건 스킬의 피해량이 <FONT COLOR='#99ff99'>6.0%</FONT> 증가한다.||<BR>\"}}"
+    }
+   ],
+   "Stats": [
+    {
+     "Name": "치명",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_1.png",
+     "Point": 8,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"치명\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"8 포인트 투자\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_1.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"치명이 <FONT color='#99ff99'>800</font> 증가한다.<br><br>치명은 치명타가 발생할 확률에 영향을 미친다.||<BR>\"}}"
+    },
+    {
+     "Name": "특화",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_2.png",
+     "Point": 8,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"특화\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"8 포인트 투자\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_2.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"특화가 <FONT color='#99ff99'>800</font> 증가한다.<br><br>특화는 클래스 고유한 효과 및 각성기 피해량에 영향을 미친다.||<BR>\"}}"
+    },
+    {
+     "Name": "신속",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_4.png",
+     "Point": 16,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"신속\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"16 포인트 투자\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_4.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"신속이 <FONT color='#99ff99'>1600</font> 증가한다.<br><br>신속은 공격 및 이동 속도와 재사용 대기 시간에 영향을 미친다.||<BR>\"}}"
+    },
+    {
+     "Name": "기량",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_26.png",
+     "Point": 0,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"기량\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"미습득\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_26.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"기량이 <FONT color='#99ff99'>100</font> 증가한다.<br><br>기량은 적에게 주는 피해량 및 아군 공격력 강화에 영향을 미친다.||<BR>\"}}"
+    }
+   ]
+  },
+  "ArkGrid": {
+   "Slots": [
+    {
+     "Index": 0,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_96.png",
+     "Name": "질서의 해 코어 : 샷건 오버로드",
+     "Point": 17,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>질서의 해 코어 : 샷건 오버로드</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"질서 - 해\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 샷건 스킬의 피해량이 <FONT COLOR='#99ff99'>1.7%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 샷건 스킬의 적에게 주는 무력화 피해가 <FONT COLOR='#ff9999'>12.0%</FONT> 감소한다.<BR><FONT COLOR='#bf9ef6'>'운명'</FONT> 발동 시 <FONT COLOR='#ffff99'>30.0</FONT>초 동안 <FONT COLOR='#bf9ef6'>'운명: 샷건 오버로드'</FONT> 효과를 획득한다.<BR><FONT COLOR='#bf9ef6'>'운명: 샷건 오버로드'</FONT> : 초각성 스킬을 제외한 샷건 스킬의 피해량이 <FONT COLOR='#ff9999'>22.0%</FONT> 감소하지만, 샷건 스킬 사용 시, 초각성 스킬을 제외한 샷건 스킬의 재사용 대기시간이 <FONT COLOR='#99ff99'>1.4</FONT>초 감소한다.<BR>샷건 스킬이 적에게 적중 시 급소 노출 효과가 적용되어, 대상이 자신 및 파티원에게 받는 치명타 저항률이 <FONT COLOR='#ffff99'>8.0</FONT>초 동안 <FONT COLOR='#99ff99'>9.0%</FONT> 감소한다.<br><FONT color='#FFD200'>[17P]</FONT> <FONT COLOR='#bf9ef6'>'운명: 샷건 오버로드'</FONT> 효과를 보유 중일 때 샷건 스킬 사용 시 최대 마나의 <FONT COLOR='#99ff99'>6.0%</FONT>를 회복하고, 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>15.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.\"}}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션 발동 조건</FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>전술 탄환 전용<br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>아크 패시브 전략적 군장 활성화 필요\"}}, \"Element_007\": null, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 1,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_97.png",
+     "Name": "질서의 달 코어 : 광란의 해결사",
+     "Point": 17,
+     "Grade": "유물",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>질서의 달 코어 : 광란의 해결사</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"질서 - 달\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>15</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 샷건 스킬의 피해량이 <FONT COLOR='#99ff99'>1.7%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 샷건의 지배자 사용 시 <FONT COLOR='#bf9ef6'>'운명'</FONT> 이 발동한다.<br><FONT color='#FFD200'>[17P]</FONT> 샷건 스킬의 시전 속도가 <FONT COLOR='#99ff99'>10.0%</FONT> 증가하고, 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>12.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.\"}}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션 발동 조건</FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>전술 탄환 전용<br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>아크 패시브 전략적 군장 활성화 필요\"}}, \"Element_007\": null, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 2,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_98.png",
+     "Name": "질서의 별 코어 : 지배자의 탄환",
+     "Point": 17,
+     "Grade": "유물",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>질서의 별 코어 : 지배자의 탄환</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"질서 - 별\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>15</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>3.5%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 샷건의 지배자의 '슈퍼 샷건' 트라이포드 적용 시 피해량이 <FONT COLOR='#99ff99'>17.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[17P]</FONT> 샷건의 지배자의 '지배자의 의지' 트라이포드 적용 시 피해량이 <FONT COLOR='#99ff99'>24.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 샷건의 지배자의 피해량이 <FONT COLOR='#99ff99'>0.6%</FONT> 증가한다.\"}}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션 발동 조건</FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>전술 탄환 전용<br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>아크 패시브 전략적 군장 활성화 필요\"}}, \"Element_007\": null, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 3,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_100.png",
+     "Name": "혼돈의 달 코어 : 불타는 일격",
+     "Point": 19,
+     "Grade": "유물",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>혼돈의 달 코어 : 불타는 일격</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"혼돈 - 달\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>15</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 보스 이상 적에게 공격 적중 시 <FONT COLOR='#ffff99'>6.0</FONT>초 간 화상 상태로 만들어 피해를 입힌다. <br><FONT color='#FFD200'>[14P]</FONT> 보스 이상 적에게 주는 피해가 <FONT COLOR='#99ff99'>0.50%</FONT> 증가한다.<br><FONT color='#FFD200'>[17P]</FONT> 보스 이상 적에게 주는 피해가 <FONT COLOR='#99ff99'>1.00%</FONT> 추가로 증가하고, 화상의 피해량이 <FONT COLOR='#99ff99'>100%</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 보스 이상 적에게 주는 피해가 <FONT COLOR='#99ff99'>0.16%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 보스 이상 적에게 주는 피해가 <FONT COLOR='#99ff99'>0.16%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 보스 이상 적에게 주는 피해가 <FONT COLOR='#99ff99'>0.16%</FONT> 증가한다.\"}}, \"Element_006\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 4,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_99.png",
+     "Name": "혼돈의 해 코어 : 재빠른 공격",
+     "Point": 17,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>혼돈의 해 코어 : 재빠른 공격</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"혼돈 - 해\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 공격 속도가 <FONT COLOR='#99ff99'>1.00%</FONT> 증가한다. <br><FONT color='#FFD200'>[14P]</FONT> 치명타 피해가 <FONT COLOR='#99ff99'>1.40%</FONT> 증가한다. <br><FONT color='#FFD200'>[17P]</FONT> 공격 속도가 <FONT COLOR='#99ff99'>3.00%</FONT> 증가하고, 치명타 피해가 <FONT COLOR='#99ff99'>5.60%</FONT> 증가한다. <br><FONT color='#FFD200'>[18P]</FONT> 치명타 피해가 <FONT COLOR='#99ff99'>0.45%</FONT> 증가한다. <br><FONT color='#FFD200'>[19P]</FONT> 치명타 피해가 <FONT COLOR='#99ff99'>0.45%</FONT> 증가한다. <br><FONT color='#FFD200'>[20P]</FONT> 치명타 피해가 <FONT COLOR='#99ff99'>0.45%</FONT> 증가한다. \"}}, \"Element_006\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 5,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_101.png",
+     "Name": "혼돈의 별 코어 : 공격",
+     "Point": 17,
+     "Grade": "유물",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>혼돈의 별 코어 : 공격</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"혼돈 - 별\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>15</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 공격력이 <FONT COLOR='#99ff99'>900</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 공격력이 <FONT COLOR='#99ff99'>0.55%</FONT> 증가한다.<br><FONT color='#FFD200'>[17P]</FONT> 공격력이 <FONT COLOR='#99ff99'>1.10%</FONT> 증가하고, 추가로 <FONT COLOR='#99ff99'>1800</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 공격력이 <FONT COLOR='#99ff99'>0.16%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 공격력이 <FONT COLOR='#99ff99'>0.16%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 공격력이 <FONT COLOR='#99ff99'>0.16%</FONT> 증가한다.\"}}, \"Element_006\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   ],
+   "Effects": [
+    {
+     "Name": "공격력",
+     "Level": 25,
+     "Tooltip": "공격력 <font color='#ffd200'>+1.35%</font>"
+    },
+    {
+     "Name": "아군 피해 강화",
+     "Level": 27,
+     "Tooltip": "아군 피해량 강화 효과 <font color='#ffd200'>+1.41%</font>"
+    },
+    {
+     "Name": "낙인력",
+     "Level": 11,
+     "Tooltip": "낙인력 <font color='#ffd200'>+1.83%</font>"
+    },
+    {
+     "Name": "추가 피해",
+     "Level": 17,
+     "Tooltip": "추가 피해 <font color='#ffd200'>+1.37%</font>"
+    },
+    {
+     "Name": "보스 피해",
+     "Level": 18,
+     "Tooltip": "보스 등급 이상 몬스터에게 주는 피해 <font color='#ffd200'>+1.95%</font>"
+    },
+    {
+     "Name": "아군 공격 강화",
+     "Level": 5,
+     "Tooltip": "아군 공격력 강화 효과 <font color='#ffd200'>+0.65%</font>"
+    }
+   ]
+  }
+ },
+ "support": {
+  "ArmoryProfile": {
+   "CharacterImage": "https://cdn-lostark.game.onstove.com/armory/sample.png",
+   "ExpeditionLevel": 300,
+   "TownLevel": 70,
+   "TownName": "샘플영지",
+   "Title": "샘플 칭호",
+   "GuildMemberGrade": "일반 길드원",
+   "GuildName": "샘플길드",
+   "UsingSkillPoint": 482,
+   "TotalSkillPoint": 483,
+   "Stats": [
+    {
+     "Type": "치명",
+     "Value": "32",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 치명타 적중률이 <font color='#99ff99'>1.14%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>32</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "특화",
+     "Value": "1232",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 저무는 달 스킬의 버프 효율이 <font color='#99ff99'>35.25%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 떠오르는 해 스킬의 회복량이 <font color='#99ff99'>21.15%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 조화 게이지 획득량이 <font color='#99ff99'>21.15%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 각성 스킬의 피해량이 <font color='#99ff99'>26.93%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>32</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "신속",
+     "Value": "1792",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 공격 속도가 <font color='#99ff99'>30.78%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 이동 속도가 <font color='#99ff99'>30.78%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 스킬 재사용 대기시간이 <font color='#99ff99'>38.48%</font> 감소합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>32</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "최대 생명력",
+     "Value": "643795",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 캐릭터의 최대 생명력을 나타냅니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><textformat indent='-21' leftMargin='10'><font> </font> 체력으로 최대 생명력이 <font color='#99ff99'>532404</font> 증가되었습니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 생명 활성력으로 최대 생명력이 <font color='#99ff99'>15.16%</font> 증가되었습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "공격력",
+     "Value": "894616",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 적에게 주는 피해를 계산할 때 기준이 되는 값입니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 힘, 민첩, 지능과 무기 공격력을 기반으로 증가한 기본 공격력은 <font color='#99ff99'>888397</font> 입니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 공격력 증감 효과로 공격력이 <font color='#99ff99'>6219</font> 증가되었습니다.</textformat>"
+     ]
+    },
+    {
+     "Type": "기량",
+     "Value": "432",
+     "Tooltip": [
+      "<textformat indent='-21' leftMargin='10'><font> </font> 적에게 주는 피해가 <font color='#99ff99'>12.36%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 아군 공격력 강화 효과가 <font color='#99ff99'>10.82%</font> 증가합니다.</textformat>",
+      "<textformat indent='-21' leftMargin='10'><font> </font> 물약 및 원정대 레벨 보상 효과로 <font color='#99ff99'>0</font>만큼 영구적으로 증가되었습니다.</textformat>",
+      " 카드 도감 누적 효과가 반영된 값으로 전투정보실에서는 별도 수치를 표기하지 않습니다.</textformat>"
+     ]
+    }
+   ],
+   "CombatPower": "9,900.00",
+   "HonorPoint": 100,
+   "ServerName": "샘플서버",
+   "CharacterName": "샘플서폿",
+   "CharacterLevel": 70,
+   "CharacterClassName": "도화가",
+   "ItemAvgLevel": "1,800.62"
+  },
+  "ArmoryEquipment": [
+   {
+    "Type": "무기",
+    "Name": "운명의 붓",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/sdm_item/sdm_item_170.png",
+    "Grade": "고대",
+    "EnhanceLevel": 25,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>운명의 붓</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 붓</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1815 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +141933\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>25단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +2679\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT>\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "투구",
+    "Name": "운명의 머리장식",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/sdm_item/sdm_item_160.png",
+    "Grade": "유물",
+    "EnhanceLevel": 21,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 머리장식</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 투구</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1790 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +7207<BR>마법 방어력 +7631<BR><FONT COLOR='#686660'>힘 +171750</FONT><BR><FONT COLOR='#686660'>민첩 +171750</FONT><BR>지능 +171750<BR>체력 +19454\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>21단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +662<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +369\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "상의",
+    "Name": "운명의 상의",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/sdm_item/sdm_item_157.png",
+    "Grade": "유물",
+    "EnhanceLevel": 22,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 상의</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 상의</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1795 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +9888<BR>마법 방어력 +8598<BR><FONT COLOR='#686660'>힘 +141705</FONT><BR><FONT COLOR='#686660'>민첩 +141705</FONT><BR>지능 +141705<BR>체력 +26331\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>22단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +717<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +388\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>4단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "하의",
+    "Name": "운명의 하의",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/sdm_item/sdm_item_164.png",
+    "Grade": "유물",
+    "EnhanceLevel": 21,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 하의</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 하의</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1790 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +8903<BR>마법 방어력 +9327<BR><FONT COLOR='#686660'>힘 +149782</FONT><BR><FONT COLOR='#686660'>민첩 +149782</FONT><BR>지능 +149782<BR>체력 +22048\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>21단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +662<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +369\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "장갑",
+    "Name": "운명의 장갑",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/sdm_item/sdm_item_159.png",
+    "Grade": "유물",
+    "EnhanceLevel": 22,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 장갑</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 장갑</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1795 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +6018<BR>마법 방어력 +6018<BR><FONT COLOR='#686660'>힘 +211532</FONT><BR><FONT COLOR='#686660'>민첩 +211532</FONT><BR>지능 +211532<BR>체력 +13165\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>22단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +717<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +388\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>4단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "견갑",
+    "Name": "운명의 어깨장식",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/sdm_item/sdm_item_158.png",
+    "Grade": "유물",
+    "EnhanceLevel": 21,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 어깨장식</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 견갑</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1790 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +7207<BR>마법 방어력 +6783<BR><FONT COLOR='#686660'>힘 +183733</FONT><BR><FONT COLOR='#686660'>민첩 +183733</FONT><BR>지능 +183733<BR>체력 +16860\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>21단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +662<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +369\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "목걸이",
+    "Name": "운명의 목걸이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_215.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 5,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 목걸이</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 목걸이</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1790 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +4409<BR>마법 방어력 +4748<BR><FONT COLOR='#686660'>힘 +195715</FONT><BR><FONT COLOR='#686660'>민첩 +195715</FONT><BR>지능 +195715<BR>체력 +19973\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>5단계</font></font><br><FONT COLOR='#A9D0F5'>위상 기본 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 +0.31%\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#FE9600'>+0.27%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#91FE02'>+0.08%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#FFFFFF'>+0.04%</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"\"}}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}, \"Element_011\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "귀걸이",
+    "Name": "운명의 귀걸이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_115.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 귀걸이</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 귀걸이</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1790 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +6359<BR>마법 방어력 +5087<BR><FONT COLOR='#686660'>힘 +169753</FONT><BR><FONT COLOR='#686660'>민첩 +169753</FONT><BR>지능 +169753<BR>체력 +25939\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#CE43FC'>+0.12%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#00B5FF'>+0.05%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#91FE02'>+0.04%</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "귀걸이",
+    "Name": "운명의 귀걸이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_115.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 귀걸이</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 귀걸이</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1795 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +6448<BR>마법 방어력 +5159<BR><FONT COLOR='#686660'>힘 +174565</FONT><BR><FONT COLOR='#686660'>민첩 +174565</FONT><BR>지능 +174565<BR>체력 +26331\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#CE43FC'>+0.12%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#00B5FF'>+0.05%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#91FE02'>+0.04%</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>4단계</font></font>\", \"Element_001\": \"\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "반지",
+    "Name": "운명의 반지",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_22.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 5,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 반지</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 반지</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1790 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +8055<BR>마법 방어력 +8903<BR><FONT COLOR='#686660'>힘 +139796</FONT><BR><FONT COLOR='#686660'>민첩 +139796</FONT><BR>지능 +139796<BR>체력 +24383\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>5단계</font></font><br><FONT COLOR='#A9D0F5'>위상 기본 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 +0.31%\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#FE9600'>+0.27%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#91FE02'>+0.08%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#FFFFFF'>+0.04%</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"\"}}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}, \"Element_011\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "반지",
+    "Name": "운명의 반지",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_22.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 5,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>운명의 반지</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 반지</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1795 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +8168<BR>마법 방어력 +9028<BR><FONT COLOR='#686660'>힘 +143759</FONT><BR><FONT COLOR='#686660'>민첩 +143759</FONT><BR>지능 +143759<BR>체력 +24752\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>5단계</font></font><br><FONT COLOR='#A9D0F5'>위상 기본 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 +0.31%\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#FE9600'>+0.27%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#91FE02'>+0.08%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 피해 지원 <FONT COLOR='#FFFFFF'>+0.04%</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>4단계</font></font>\", \"Element_001\": \"\"}}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}, \"Element_011\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "팔찌",
+    "Name": "운명의 팔찌",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_327.png",
+    "Grade": "고대",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>운명의 팔찌</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 팔찌</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1815 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +5273<BR>마법 방어력 +5819<BR><FONT COLOR='#686660'>힘 +211292</FONT><BR><FONT COLOR='#686660'>민첩 +211292</FONT><BR>지능 +211292<BR>체력 +23763\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#00B5FF'>+0.06%</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>힘 / 민첩 / 지능 <FONT COLOR='#91FE02'>+1130</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#CE43FC'>+0.12%</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>힘 / 민첩 / 지능 <FONT COLOR='91fe02'>+2080</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>최대 마나 <FONT COLOR='91fe02'>+6</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='00b5ff'>+360</FONT>\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "보주",
+    "Name": "생명의 대지 보주",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_336.png",
+    "Grade": "유물",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#FA5D00'>생명의 대지 보주</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#FA5D00'>유물 보주</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>보주 효과</font>\", \"Element_001\": \"<FONT SIZE='14' COLOR='#CE43FC'>[등걸들녘]</FONT><BR> 초각성 스킬 사용 시, <FONT COLOR='#ffff99'>10.0m</FONT> 반경의 영역을 만들어냅니다. 영역 내부의 적에게 매 초 <FONT COLOR='#FF7F00'>70,628,272</FONT>의 고정 피해를 주고, 나와 아군에게 매 초 <FONT COLOR='#99ff99'>5,000</FONT>의 보호막을 부여합니다. <FONT COLOR='#ffff99'>5</FONT>초 간 지속되며, 소멸 시 내부의 아군의 생명력을 <FONT COLOR='#99ff99'>5,000</FONT>만큼 회복시킵니다.<BR>(재사용 대기시간 45초)<BR><br><font color='#c24b46'>시즌3에 달성한 최대 낙원력에 따라 특수 효과 수치가 변동됩니다.</font><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>시즌3 달성 최대 낙원력 : 1000000\"}}, \"Element_005\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "완갑",
+    "Name": "운명의 완갑",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/bracer/bracer_42.png",
+    "Grade": "고대",
+    "EnhanceLevel": 22,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>운명의 완갑</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 완갑</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1815 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +139177\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>22단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +2155\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT>\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "인장",
+    "Name": "운명의 인장",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_504.png",
+    "Grade": "고대",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 1,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>운명의 인장</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 </FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1815 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +133665\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>1단계</font></font><br><FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>물리 방어력 <FONT COLOR='#FFFFFF'>+290</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>최대 마나 <FONT COLOR='#FFFFFF'>+12</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>스킬 위력 지원 <FONT COLOR='#CE43FC'>+0.37%</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT>\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "허리띠",
+    "Name": "운명의 허리띠",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/belt/belt_42.png",
+    "Grade": "고대",
+    "EnhanceLevel": 14,
+    "EnhanceTier": 4,
+    "EnchantLevel": 0,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>운명의 허리띠</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 허리띠</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1815 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"물리 방어력 +8183<BR>마법 방어력 +9092<BR><FONT COLOR='#686660'>힘 +172249</FONT><BR><FONT COLOR='#686660'>민첩 +172249</FONT><BR>지능 +172249<BR>체력 +20967\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[재련]</FONT> <FONT COLOR='#FFD200'>14단계</FONT></FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>공격 증폭력 +373<BR><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>생명 활성력 +240\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+200</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+200</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+200</FONT>\"}}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+   },
+   {
+    "Type": "성물",
+    "Name": "운명의 성물",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/acc/acc_404.png",
+    "Grade": "고대",
+    "EnhanceLevel": 0,
+    "EnhanceTier": 0,
+    "EnchantLevel": 2,
+    "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>운명의 성물</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 </FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 레벨 1815 (티어 4)</FONT>\", \"qualityValue\": -1}}, \"Element_003\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>기본 효과</FONT>\", \"Element_001\": \"무기 공격력 +136421\"}}, \"Element_005\": null, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[마력 주입]</font> <FONT COLOR='#FFFFFF'>위상</FONT> <FONT COLOR='#FFD200'>2단계</font></font><br><FONT COLOR='#A9D0F5'>위상 기본 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 +0.23%\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>마력 주입 효과</font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>힘 / 민첩 / 지능 <FONT COLOR='#FE9600'>+19550</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>마법 방어력 <FONT COLOR='#FFFFFF'>+333</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>물리 방어력 <FONT COLOR='#CE43FC'>+1104</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT SIZE='14'><FONT COLOR='#d4ff88'>[연마]</font> <FONT COLOR='#FFD200'>3단계</font></font>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT><br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>기본 공격력 <FONT COLOR='91fe02'>+600</FONT>\"}}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}, \"Element_011\": {\"type\": \"Progress\", \"value\": null}}"
+   }
+  ],
+  "ArmorySkills": [
+   {
+    "Name": "필법 : 먹물세례",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_5.png",
+    "Level": 1,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "동글 방울",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_131.png",
+      "IsSelected": false
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": null
+   },
+   {
+    "Name": "필법 : 흩뿌리기",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_12.png",
+    "Level": 11,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "동글 방울",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_131.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 3,
+      "Name": "넓은 공격",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_7.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "직선 긋기",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_87.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "먹의 비호",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_75.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "필법 : 콩콩이",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_6.png",
+    "Level": 14,
+    "Type": "콤보",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "기운 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_151.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "노란색 먹물",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_135.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 1,
+      "Name": "먹물 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_138.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "묵법 : 난치기",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_11.png",
+    "Level": 10,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "동글 방울",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_131.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 3,
+      "Name": "날렵한 필력",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_65.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 3,
+      "Name": "먹물 낙인",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_132.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 1,
+      "Name": "꽃길만 걷자",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_144.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "묵법 : 미리내",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_14.png",
+    "Level": 14,
+    "Type": "홀딩",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "기운 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_151.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "강인함",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_23.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 1,
+      "Name": "푸른 별빛",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_65.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "묵법 : 환영의 문",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_7.png",
+    "Level": 14,
+    "Type": "지점",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "재빠른 손놀림",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_6.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 2,
+      "Name": "정신 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_34.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 2,
+      "Name": "정화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_126.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 2,
+      "Name": "공간 중첩",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_83.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "묵법 : 해우물",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_10.png",
+    "Level": 14,
+    "Type": "지점",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "빠른 준비",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_56.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 1,
+      "Name": "마나 회복",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_79.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 1,
+      "Name": "발산",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_96.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br>지원 효과 <FONT COLOR='#99ff99'>10%</FONT> 증가 (지원 스킬 전용)\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "필법 : 올려치기",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_20.png",
+    "Level": 7,
+    "Type": "콤보",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "동글 방울",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_131.png",
+      "IsSelected": false
+     },
+     {
+      "Tier": 0,
+      "Slot": 2,
+      "Name": "기운 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_151.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 3,
+      "Name": "강인함",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_23.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": null,
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "묵법 : 해그리기",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/yy_skill/yy_skill_01_9.png",
+    "Level": 14,
+    "Type": "일반",
+    "SkillType": 0,
+    "Tripods": [
+     {
+      "Tier": 0,
+      "Slot": 1,
+      "Name": "강인함",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_1_23.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 1,
+      "Slot": 2,
+      "Name": "보호 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_2_117.png",
+      "IsSelected": true
+     },
+     {
+      "Tier": 2,
+      "Slot": 1,
+      "Name": "공격 강화",
+      "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/tripod_tier/tripod_tier_3_96.png",
+      "IsSelected": true
+     }
+    ],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br>지원 효과 <FONT COLOR='#99ff99'>10%</FONT> 증가 (지원 스킬 전용)\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>피해량 44% 증가</FONT><br><FONT COLOR='#787878'>무력화 10% 증가</FONT><br><FONT COLOR='#787878'>지원 효과 10% 증가 (지원 스킬 전용)</FONT>\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"재사용 대기시간 <FONT COLOR='#99ff99'>24%</FONT> 감소<br>스킬 시전 속도 <FONT COLOR='#99ff99'>10%</FONT> 증가\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   },
+   {
+    "Name": "음양 스킬",
+    "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_18.png",
+    "Level": 1,
+    "Type": "일반",
+    "SkillType": 102,
+    "Tripods": [],
+    "DamageGem": {
+     "Name": "10레벨 광휘의 보석",
+     "Level": "Lv.10",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_55.png",
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>10레벨 광휘의 보석</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 보석</FONT></FONT>\", \"leftStr2\": \"<FONT SIZE='14'>아이템 티어 4</FONT>\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|거래가능\"}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#FE9600'>피해 슬롯 효과</font>\", \"Element_001\": \"피해량 <FONT COLOR='#99ff99'>44%</FONT> 증가<br>무력화 <FONT COLOR='#99ff99'>10%</FONT> 증가<br>지원 효과 <FONT COLOR='#99ff99'>10%</FONT> 증가 (지원 스킬 전용)\"}}, \"Element_007\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#00B5FF'>가속 슬롯 효과</font>\", \"Element_001\": \"<FONT COLOR='#787878'>재사용 대기시간 24% 감소</FONT><br><FONT COLOR='#787878'>스킬 시전 속도 10% 증가</FONT>\"}}, \"Element_008\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<font color='#91FE02'>슬롯 공용 효과</font>\", \"Element_001\": \"기본 공격력 <FONT COLOR='#99ff99'>1.2%</FONT> 증가\"}}, \"Element_009\": null, \"Element_011\": {\"type\": \"Progress\", \"value\": null}, \"Element_012\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    "HasteGem": null
+   }
+  ],
+  "ArmoryEngraving": {
+   "Effects": [
+    {
+     "Name": "각성",
+     "Description": "각성기의 재사용 대기시간이 <FONT COLOR='#99ff99'>60.50%</FONT> 감소하고, 사용 제한 횟수가 <FONT COLOR='#99ff99'>5</FONT>회 증가한다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 7
+    },
+    {
+     "Name": "구슬동자",
+     "Description": "적을 타격 시 일정 확률로 자신의 <FONT COLOR='#ffff99'>8m</FONT> 이내에 자신만 획득 가능한 <FONT COLOR='#99ff99'>37.00%</FONT> 강화된 에테르 1개와 파티원만 획득 가능한 <FONT COLOR='#99ff99'>37.00%</FONT> 강화된 에테르 1개를 생성한다. (발동 재사용 대기시간 <FONT COLOR='#ffff99'>10.0</FONT>초)",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 7
+    },
+    {
+     "Name": "전문의",
+     "Description": "자신 및 파티원에게 사용하는 실드 및 생명력 회복 효과가 <FONT COLOR='#99ff99'>28.00%</FONT> 증가하고, 대상의 생명력이 <FONT COLOR='#ffff99'>50.00%</FONT> 이하인 경우 해당 효과가 추가로 <FONT COLOR='#99ff99'>8.00%</FONT> 증가한다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 0
+    },
+    {
+     "Name": "마나의 흐름",
+     "Description": "이동기 및 기본공격을 제외한 스킬 사용 시 <FONT COLOR='#ffff99'>20</FONT>초 동안 마나 회복 속도가 <FONT COLOR='#99ff99'>4.00%</FONT> 증가하며 (최대 <FONT COLOR='#ffff99'>5</FONT>중첩) 해당 효과가 최대 중첩 도달 시 스킬 재사용 대기시간이 추가로 <FONT COLOR='#99ff99'>10.00%</FONT> 감소한다. 해당 효과는 스킬 취소에 따른 재사용 대기시간 감소가 적용되는 경우, 스킬 종료 후 적용된다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 0
+    },
+    {
+     "Name": "중갑 착용",
+     "Description": "모든 방어력이 <FONT COLOR='#99ff99'>106.00%</FONT> 증가한다. 중갑 착용으로 인해 증가된 방어력은 방어력 감소 효과에 영향받지 않는다.",
+     "Grade": "유물",
+     "Level": 4,
+     "EnhanceLevel": 0
+    }
+   ]
+  },
+  "ArkPassive": {
+   "Title": "만개",
+   "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_7.png",
+   "Styles": [
+    {
+     "Name": "저물어 가는 달",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_7.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"저물어 가는 달\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"만개\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_7.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"보유한 조화의 구슬이 <FONT COLOR='#ffff99'>2</FONT>개 미만일 때 저무는 달을 사용하면 조화의 구슬이 <FONT COLOR='#ffff99'>1</FONT>개만 소모되며, <FONT COLOR='#ffff99'>5</FONT>초간 적에게 주는 피해량을 <FONT COLOR='#99ff99'>10.0%</FONT> 증가시킨다. 또한 조화의 구슬 <FONT COLOR='#ffff99'>2</FONT>개를 소모하여 발동한 저무는 달의 경우, 소모된 조화 게이지의 <FONT COLOR='#99ff99'>5.0%</FONT>를 돌려받는다.<BR>전투 중 자신 및 주변 파티원에게 <FONT COLOR='#ffff99'>180.0</FONT>초간 <FONT COLOR='#FFFF99'>'먹물 지원'</FONT> 효과를 적용한다.<BR>먹물 지원 : 적에게 주는 피해량이 <FONT COLOR='#99ff99'>8.0%</FONT> 증가하고, 공격 및 이동 속도가 <FONT COLOR='#99ff99'>9.0%</FONT> 증가한다.||<BR>\"}}"
+    },
+    {
+     "Name": "만개",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_1.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"만개\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"만개\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_1.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"떠오르는 해 시전 시 자신 및 <FONT COLOR='#ffff99'>24.0m</FONT> 범위 내 파티원에게 자신의 최대 생명력 <FONT COLOR='#99ff99'>15.0%</FONT>에 해당하는 생명력을 회복시킨다.||<BR>\"}}"
+    },
+    {
+     "Name": "해의 축복",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_3.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"해의 축복\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"만개\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_3.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"저무는 달 시전 시 추가로 <FONT COLOR='#ffff99'>10.0</FONT>초간 자신 및 파티원에게 이동속도 증가 <FONT COLOR='#99ff99'>10.0%</FONT> 효과를 추가로 부여한다.||<BR>\"}}"
+    },
+    {
+     "Name": "오누이",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_18.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"오누이\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"만개\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_18.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"이동기, 기상기 및 각성기를 제외한 스킬 재사용 대기시간이 <FONT COLOR='#99ff99'>5.0%</FONT> 감소하며, 아군 공격력 강화 효과가 <FONT COLOR='#99ff99'>44.0%</FONT> 증가한다.<BR><BR>저무는 달, 떠오르는 해 스킬 사용 시 자신 및 <FONT COLOR='#ffff99'>24.0m</FONT> 범위 내 파티원에게 <FONT COLOR='#ffff99'>5.0</FONT>초간 자신의 최대 생명력의 <FONT COLOR='#99ff99'>8.0%</FONT> 만큼 보호막을 부여한다.||<BR>\"}}"
+    },
+    {
+     "Name": "묵법 : 접무",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_16.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"묵법 : 접무\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"만개\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_16.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"저무는 달 효과가 <FONT COLOR='#99ff99'>20.0%</FONT>, 지속 시간이 <FONT COLOR='#99ff99'>20.0%</FONT> 증가한다. 저무는 달 효과 보유 중일 경우에는 소모한 조화의 구슬에 따라 지속 시간이 증가한다.  또한, 조화의 구슬을 소모한 만큼 '수묵의 기운'을 획득한다. (최대 <FONT COLOR='#ffff99'>9</FONT>중첩) 저무는 달 스킬 사용 시 '수묵의 기운'이 <FONT COLOR='#ffff99'>8</FONT>중첩 이상이면 <FONT COLOR='#ffff99'>8</FONT>중첩을 소모하여 각성기 및 초각성기, 초각성 스킬을 제외한 스킬의 재사용 대기시간을 <FONT COLOR='#99ff99'>15.0%</FONT> 감소시키고, 묵법 : 미르 새김의 재사용 대기시간을 <FONT COLOR='#99ff99'>4.0</FONT>초 감소시킨다.||<BR>\"}}"
+    },
+    {
+     "Name": "낙인 강화",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_6.png",
+     "IsLearned": true,
+     "Tooltip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"낙인 강화\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"\",\"name\":\"만개\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_yy/ark_passive_yy_6.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"공격 적중 시 조화 게이지 획득량이 <FONT COLOR='#99ff99'>20.0%</FONT> 증가하고, 낙인력이 <FONT COLOR='#99ff99'>32.0%</FONT> 증가한다.<BR><BR>저무는 달, 떠오르는 해 스킬 사용 시 <FONT COLOR='#ffff99'>12m</FONT> 범위 내에 있는 적들에게 '먹물 낙인'을 찍어 <FONT COLOR='#ffff99'>7.0</FONT>초간 적이 받는 피해가 <FONT COLOR='#99ff99'>10.0%</FONT> 증가한다.||<BR>\"}}"
+    }
+   ],
+   "Stats": [
+    {
+     "Name": "치명",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_1.png",
+     "Point": 0,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"치명\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"미습득\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_1.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"치명이 <FONT color='#99ff99'>100</font> 증가한다.<br><br>치명은 치명타가 발생할 확률에 영향을 미친다.||<BR>\"}}"
+    },
+    {
+     "Name": "특화",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_2.png",
+     "Point": 12,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"특화\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"12 포인트 투자\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_2.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"특화가 <FONT color='#99ff99'>1200</font> 증가한다.<br><br>특화는 클래스 고유한 효과 및 각성기 피해량에 영향을 미친다.||<BR>\"}}"
+    },
+    {
+     "Name": "신속",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_4.png",
+     "Point": 16,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"신속\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"16 포인트 투자\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_4.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"신속이 <FONT color='#99ff99'>1600</font> 증가한다.<br><br>신속은 공격 및 이동 속도와 재사용 대기 시간에 영향을 미친다.||<BR>\"}}"
+    },
+    {
+     "Name": "기량",
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_26.png",
+     "Point": 4,
+     "ToolTip": "{\"Element_000\":{\"type\":\"NameTagBox\",\"value\":\"기량\"},\"Element_001\":{\"type\":\"CommonSkillTitle\",\"value\":{\"leftText\":\"\",\"level\":\"4 포인트 투자\",\"name\":\"전투 특성\",\"slotData\":{\"iconGrade\":0,\"iconPath\":\"https://cdn-lostark.game.onstove.com/efui_iconatlas/ark_passive_evolution/ark_passive_evolution_26.png\",\"imagePath\":\"\"}}},\"Element_002\":{\"type\":\"MultiTextBox\",\"value\":\"기량이 <FONT color='#99ff99'>400</font> 증가한다.<br><br>기량은 적에게 주는 피해량 및 아군 공격력 강화에 영향을 미친다.||<BR>\"}}"
+    }
+   ]
+  },
+  "ArkGrid": {
+   "Slots": [
+    {
+     "Index": 0,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_96.png",
+     "Name": "질서의 해 코어 : 몽글몽글",
+     "Point": 18,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>질서의 해 코어 : 몽글몽글</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"질서 - 해\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 아군 공격력 강화 효과가 <FONT COLOR='#99ff99'>1.3%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> <FONT COLOR='#bf9ef6'>'운명'</FONT> 발동 시 <FONT COLOR='#ffff99'>60.0</FONT>초 동안 <FONT COLOR='#bf9ef6'>'운명: 몽글몽글'</FONT> 효과를 획득한다.<BR><FONT COLOR='#bf9ef6'>'운명: 몽글몽글'</FONT> : 최대 생명력이 <FONT COLOR='#99ff99'>10,000</FONT> 증가한다.<br><FONT color='#FFD200'>[17P]</FONT> <FONT COLOR='#bf9ef6'>'운명'</FONT> 발동 시 <FONT COLOR='#ffff99'>60.0</FONT>초 동안 <FONT COLOR='#bf9ef6'>'운명: 온새미르'</FONT> 효과를 획득한다.<BR><FONT COLOR='#bf9ef6'>'운명: 온새미르'</FONT> : 묵법 : 미르 새김의 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>40.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 아군 공격력 강화 효과가 <FONT COLOR='#99ff99'>0.15%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 아군 공격력 강화 효과가 <FONT COLOR='#99ff99'>0.15%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 아군 공격력 강화 효과가 <FONT COLOR='#99ff99'>0.15%</FONT> 증가한다.\"}}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션 발동 조건</FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>만개 전용<br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>아크 패시브 낙인 강화 활성화 필요\"}}, \"Element_007\": null, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 1,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_97.png",
+     "Name": "질서의 달 코어 : 환영문짝",
+     "Point": 18,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>질서의 달 코어 : 환영문짝</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"질서 - 달\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>1.5%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 묵법 : 환영의 문 사용 시 <FONT COLOR='#bf9ef6'>'운명'</FONT>이 발동한다.<br><FONT color='#FFD200'>[17P]</FONT> 묵법 : 미르 새김의 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>40.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.17%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.17%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.17%</FONT> 증가한다.\"}}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션 발동 조건</FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>만개 전용<br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>아크 패시브 낙인 강화 활성화 필요\"}}, \"Element_007\": null, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 2,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_98.png",
+     "Name": "질서의 별 코어 : 붓 콩콩",
+     "Point": 17,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>질서의 별 코어 : 붓 콩콩</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"질서 - 별\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 필법 : 콩콩이의 시전 속도가 <FONT COLOR='#99ff99'>20.0%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 필법 : 콩콩이 사용 중 피격이상에 면역이 된다.<br><FONT color='#FFD200'>[17P]</FONT> 필법 : 콩콩이 적중 시 조화 게이지 회복량이 <FONT COLOR='#99ff99'>9.0%</FONT> 증가한다. ‘노란색 먹물’ 트라이포드 적용 시 부여되는 보호막 지속시간이 <FONT COLOR='#99ff99'>0.5</FONT>초 증가하며, ‘노란색 먹물’과 ‘먹물 강화’를 함께 적용하면 보호막 지속시간이 총 <FONT COLOR='#99ff99'>1.0</FONT>초 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 필법 : 콩콩이의 재사용 대기시간이 <FONT COLOR='#99ff99'>1.0%</FONT> 감소한다.<br><FONT color='#FFD200'>[19P]</FONT> 필법 : 콩콩이의 재사용 대기시간이 <FONT COLOR='#99ff99'>1.0%</FONT> 감소한다.<br><FONT color='#FFD200'>[20P]</FONT> 필법 : 콩콩이의 재사용 대기시간이 <FONT COLOR='#99ff99'>1.0%</FONT> 감소한다.\"}}, \"Element_006\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션 발동 조건</FONT>\", \"Element_001\": \"<img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>만개 전용<br><img src='emoticon_sign_greenDot' width='0' height='0' vspace='-3'></img>아크 패시브 낙인 강화 활성화 필요\"}}, \"Element_007\": null, \"Element_009\": {\"type\": \"Progress\", \"value\": null}, \"Element_010\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 3,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_99.png",
+     "Name": "혼돈의 해 코어 : 신념의 강화",
+     "Point": 20,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>혼돈의 해 코어 : 신념의 강화</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"혼돈 - 해\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 아이덴티티 게이지 획득량이 <FONT COLOR='#99ff99'>0.60%</FONT> 증가한다. <br><FONT color='#FFD200'>[14P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.70%</FONT> 증가한다. <br><FONT color='#FFD200'>[17P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>2.80%</FONT> 증가하며, 아이덴티티 게이지 획득량이 <FONT COLOR='#99ff99'>1.80%</FONT> 증가한다. <br><FONT color='#FFD200'>[18P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.20%</FONT> 증가한다. <br><FONT color='#FFD200'>[19P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.20%</FONT> 증가한다. <br><FONT color='#FFD200'>[20P]</FONT> 아군 피해량 강화 효과가 <FONT COLOR='#99ff99'>0.20%</FONT> 증가한다. \"}}, \"Element_006\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 4,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_100.png",
+     "Name": "혼돈의 달 코어 : 낙인의 흔적",
+     "Point": 20,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>혼돈의 달 코어 : 낙인의 흔적</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"혼돈 - 달\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 낙인 효과 적용 시, 대상이 <FONT COLOR='#ffff99'>15.0</FONT>초 간 자신 및 파티원에게 받는 피해가 <FONT COLOR='#99ff99'>0.10%</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 낙인력이 <FONT COLOR='#99ff99'>1.20%</FONT> 증가한다. <br><FONT color='#FFD200'>[17P]</FONT> 낙인력이 <FONT COLOR='#99ff99'>3.60%</FONT> 증가하며, 낙인 효과 적용 시 <FONT COLOR='#ffff99'>15.0</FONT>초 간 대상이 자신 및 파티원에게 받는 피해가 <FONT COLOR='#99ff99'>0.40%</FONT> 추가로 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 낙인력이 <FONT COLOR='#99ff99'>0.40%</FONT> 증가한다. <br><FONT color='#FFD200'>[19P]</FONT> 낙인력이 <FONT COLOR='#99ff99'>0.40%</FONT> 증가한다. <br><FONT color='#FFD200'>[20P]</FONT> 낙인력이 <FONT COLOR='#99ff99'>0.40%</FONT> 증가한다. \"}}, \"Element_006\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+    },
+    {
+     "Index": 5,
+     "Icon": "https://cdn-lostark.game.onstove.com/efui_iconatlas/use/use_13_101.png",
+     "Name": "혼돈의 별 코어 : 무기",
+     "Point": 17,
+     "Grade": "고대",
+     "Tooltip": "{\"Element_000\": {\"type\": \"NameTagBox\", \"value\": \"<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>혼돈의 별 코어 : 무기</FONT></P>\"}, \"Element_001\": {\"type\": \"ItemTitle\", \"value\": {\"leftStr0\": \"<FONT SIZE='12'><FONT COLOR='#E3C7A1'>고대 아크 그리드 코어</FONT></FONT>\", \"leftStr2\": \"\", \"qualityValue\": -1}}, \"Element_002\": {\"type\": \"MultiTextBox\", \"value\": \"|<font color='#C24B46'>거래 불가</font>\"}, \"Element_003\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 타입</FONT>\", \"Element_001\": \"혼돈 - 별\"}}, \"Element_004\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 공급 의지력</FONT>\", \"Element_001\": \"<FONT COLOR = '#B7FB00'>17</FONT> 포인트\"}}, \"Element_005\": {\"type\": \"ItemPartBox\", \"value\": {\"Element_000\": \"<FONT COLOR='#A9D0F5'>코어 옵션</FONT>\", \"Element_001\": \"<FONT color='#FFD200'>[10P]</FONT> 무기 공격력이 <FONT COLOR='#99ff99'>1300</FONT> 증가한다.<br><FONT color='#FFD200'>[14P]</FONT> 무기 공격력이 <FONT COLOR='#99ff99'>0.75%</FONT> 증가한다.<br><FONT color='#FFD200'>[17P]</FONT> 무기 공격력이 <FONT COLOR='#99ff99'>2.25%</FONT> 증가하고, 추가로 <FONT COLOR='#99ff99'>3900</FONT> 증가한다.<br><FONT color='#FFD200'>[18P]</FONT> 무기 공격력이 <FONT COLOR='#99ff99'>0.23%</FONT> 증가한다.<br><FONT color='#FFD200'>[19P]</FONT> 무기 공격력이 <FONT COLOR='#99ff99'>0.23%</FONT> 증가한다.<br><FONT color='#FFD200'>[20P]</FONT> 무기 공격력이 <FONT COLOR='#99ff99'>0.23%</FONT> 증가한다.\"}}, \"Element_006\": null, \"Element_008\": {\"type\": \"Progress\", \"value\": null}, \"Element_009\": {\"type\": \"Progress\", \"value\": null}}"
+    }
+   ],
+   "Effects": [
+    {
+     "Name": "아군 피해 강화",
+     "Level": 45,
+     "Tooltip": "아군 피해량 강화 효과 <font color='#ffd200'>+2.36%</font>"
+    },
+    {
+     "Name": "낙인력",
+     "Level": 53,
+     "Tooltip": "낙인력 <font color='#ffd200'>+8.83%</font>"
+    },
+    {
+     "Name": "아군 공격 강화",
+     "Level": 44,
+     "Tooltip": "아군 공격력 강화 효과 <font color='#ffd200'>+5.72%</font>"
+    },
+    {
+     "Name": "공격력",
+     "Level": 13,
+     "Tooltip": "공격력 <font color='#ffd200'>+0.70%</font>"
+    },
+    {
+     "Name": "추가 피해",
+     "Level": 11,
+     "Tooltip": "추가 피해 <font color='#ffd200'>+0.88%</font>"
+    }
+   ]
+  }
+ }
+}

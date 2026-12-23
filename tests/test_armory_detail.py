@@ -32,25 +32,24 @@ ARMORY_RAW = {
             "Name": "심판의 빛",
             "Level": 10,
             "Tripods": [{"Tier": 0, "Slot": 1, "Name": "선택됨", "IsSelected": True}],
-            "Rune": None,
         }
     ],
     "ArkPassive": {
         "Title": "해방자",
-        "Points": [{"Name": "진화", "Value": 140, "Description": "6랭크 27레벨"}],
-        "Effects": [],
+        "Styles": [{"Name": "빛의 기사", "IsLearned": True, "Tooltip": "{}"}],
+        "Stats": [{"Name": "신속", "Point": 16, "ToolTip": "{}"}],
     },
     "ArmoryEquipment": [
         {
             "Type": "목걸이",
             "Name": "목걸이",
             "Grade": "고대",
+            "EnchantLevel": 5,
             "Tooltip": json.dumps(
-                {"Element_001": {"type": "ItemTitle", "value": {"qualityValue": 88}}}
+                {"Element_001": {"type": "ItemTitle", "value": {"leftStr2": "아이템 레벨 1790 (티어 4)"}}}
             ),
         }
     ],
-    "ArmoryGem": {"Gems": []},
     "ArkGrid": {"Slots": [], "Effects": []},
 }
 
@@ -81,7 +80,8 @@ def test_get_character_armory_detail_returns_parsed_data(client, monkeypatch):
     result = asyncio.run(armory_service.get_character_armory_detail("111", "발키리"))
     assert result["character_name"] == "발키리"
     assert len(result["skills"]) == 1
-    assert result["accessories"][0]["quality"] == 88
+    assert result["accessories"][0]["slot"]["level"] == 5
+    assert result["accessories"][0]["item"]["item_level"] == 1790
 
 
 def test_get_character_armory_detail_returns_error_when_not_registered(client):
@@ -109,7 +109,7 @@ def test_armory_detail_endpoint_returns_parsed_data(client, monkeypatch):
     assert resp.status_code == 200
     body = resp.json()
     assert body["character_name"] == "발키리"
-    assert body["ark_passive"]["points"][0]["description"] == "6랭크 27레벨"
+    assert body["ark_passive"]["stats"][0]["point"] == 16
 
 
 # ── 캐시 우선 조회 — "동기화" 버튼을 눌러야만 API를 다시 호출한다 ──────────

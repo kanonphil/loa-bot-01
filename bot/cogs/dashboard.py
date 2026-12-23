@@ -28,8 +28,8 @@ async def _send_dashboard(
         else:
             await interaction.response.send_message(msg, ephemeral=True)
         return
-    if armory is None:
-        msg = f"**{char_name}** 캐릭터를 찾을 수 없습니다."
+    if loa.is_empty_armory(armory):
+        msg = f"**{char_name}** — {loa.ARMORY_EMPTY_MESSAGE}"
         if followup:
             await interaction.followup.send(msg, ephemeral=True)
         else:

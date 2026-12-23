@@ -61,6 +61,11 @@ async def verify_and_register_api_key(
             armory = await loa.get_armory(key, name)
         except RuntimeError as e:
             return False, f"❌ 길드 확인 중 오류: {e}", None, None
+        if loa.is_empty_armory(armory):  # 길드 미가입으로 잘못 안내하지 않는다
+            return False, (
+                f"❌ **{name}** 캐릭터의 길드를 확인하지 못했습니다. {loa.ARMORY_EMPTY_MESSAGE}\n"
+                "접속한 뒤 다시 시도해주세요. API 키는 저장되지 않았습니다."
+            ), None, None
         profile = (armory or {}).get("ArmoryProfile") or {}
         guild_name = profile.get("GuildName") or ""
         if guild_name != config.REQUIRED_GUILD_NAME:
