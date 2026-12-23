@@ -9,7 +9,15 @@ sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2]
 import os
 os.environ.setdefault("DISCORD_CLIENT_ID", "x"); os.environ.setdefault("DISCORD_CLIENT_SECRET", "x")
 os.environ.setdefault("BOT_API_WEBAPP_KEY", "k"); os.environ.setdefault("DISCORD_GUILD_ID", "1"); os.environ.setdefault("SESSION_SECRET", "s")
-from webapp.tests.test_character_detail_route import DETAIL  # noqa: E402
+import json
+from pathlib import Path
+
+# 캐릭터 상세 — SHOT_ARMORY_FILE={이름: detail} JSON을 주면 그 데이터로 찍는다. 기본은 2부(V11) 딜러 샘플, "옛캐시"는 2부 이전 캐시.
+_FIX = Path(__file__).resolve().parents[2] / "webapp" / "tests" / "fixtures"
+_V11 = json.loads((_FIX / "armory_v11_detail.json").read_text(encoding="utf-8"))
+ARMORY = {"옛캐시": json.loads((_FIX / "armory_v10_detail.json").read_text(encoding="utf-8")), "서폿": _V11["support"]}
+if os.environ.get("SHOT_ARMORY_FILE"):
+    ARMORY.update(json.loads(Path(os.environ["SHOT_ARMORY_FILE"]).read_text(encoding="utf-8")))
 
 KST = timezone(timedelta(hours=9))
 now = datetime.now(KST)
@@ -138,7 +146,7 @@ async def rank(metric: str = "combat_power", role: str = "dps", limit: int = 100
         {"discord_id": "444", "character_name": "바드님", "character_class": "바드", "item_level": 1720.0, "combat_power": 3900000, "value": 3900000, "rank": 3},
         {"discord_id": "555", "character_name": "건슬", "character_class": "건슬링어", "item_level": 1712.0, "combat_power": 3700000, "value": 3700000, "rank": 4}]})
 @app.get("/api/internal/armory-detail")
-async def armory(discord_id: str, character_name: str): return j({**DETAIL, "synced_at": (datetime.utcnow() - timedelta(hours=2)).isoformat()})
+async def armory(discord_id: str, character_name: str): return j({**ARMORY.get(character_name, _V11["dealer"]), "synced_at": (datetime.utcnow() - timedelta(hours=2)).isoformat()})
 @app.get("/api/internal/subscriptions")
 async def subs(discord_id: str): return j([{"raid_name": "종막", "difficulty": "전체", "created_at": now.isoformat()}])
 @app.get("/api/internal/preferences")

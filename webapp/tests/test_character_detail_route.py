@@ -1,5 +1,8 @@
 """캐릭터 상세 정보(/characters/{character_name}, /party-member-card) 웹 라우트 검증
 — 봇 서버는 respx로 모킹."""
+import copy
+import json
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -422,13 +425,11 @@ def test_party_member_card_shows_error_message(client):
 # ── 2부 개편 대비(F1) ────────────────────────────────────────────────
 
 def test_stale_sections_banner_and_new_equipment_tag(client):
-    import copy
-
     detail = copy.deepcopy(DETAIL)
     detail["stale_sections"] = ["gems", "cards"]
     detail["stale_since"] = "2026-11-28 01:00:00"
     detail["extra_equipment"] = list(detail.get("extra_equipment") or []) + [
-        {"type": "완갑", "name": "+20 완갑", "icon": None, "grade": "고대", "sections": [], "is_new": True, "item_level": 1730}
+        {"type": "망토", "name": "망토", "icon": None, "grade": "고대", "sections": [], "is_new": True, "item_level": 1730}
     ]
     with respx.mock:
         log_in(client)
@@ -440,17 +441,74 @@ def test_stale_sections_banner_and_new_equipment_tag(client):
     assert "새 부위 · 1730" in resp.text
 
 
-def test_part2_mode_hides_removed_systems(client):
-    import copy
+OLD_NOTICE = "2부 이전 정보입니다. 동기화하면 새 정보로 바뀝니다."
 
-    on = copy.deepcopy(DETAIL)
-    on["part2_mode"] = True
+
+def _fixture(name):
+    return json.loads((Path(__file__).parent / "fixtures" / name).read_text(encoding="utf-8"))
+
+
+def _render(client, detail, **params):
     with respx.mock:
         log_in(client)
-        respx.get(ARMORY_URL).mock(return_value=httpx.Response(200, json=on))
-        resp_on = client.get("/characters/발키리")
-        respx.get(ARMORY_URL).mock(return_value=httpx.Response(200, json=DETAIL))
-        resp_off = client.get("/characters/발키리")
-    assert "char-rune-badge" in resp_off.text and "char-rune-badge" not in resp_on.text
-    assert "char-engraving-stone" in resp_off.text and "char-engraving-stone" not in resp_on.text
-    assert "armory-stale-banner" not in resp_off.text
+        respx.get(ARMORY_URL).mock(return_value=httpx.Response(200, json=detail))
+        resp = client.get("/characters/샘플", params=params)
+    assert resp.status_code == 200
+    return resp.text
+
+
+def test_old_cache_renders_as_before_with_notice(client):
+    """개편 전 실제 응답을 당시 파서로 저장한 캐시 — 판 번호가 없다. 없어진 항목도 저장된 그대로 보인다."""
+    detail = _fixture("armory_v10_detail.json")
+    assert "schema" not in detail
+    html = _render(client, detail)
+    assert OLD_NOTICE in html
+    for marker in ("char-rune-badge", "char-engraving-stone", "stone-engraving", "card-set-name", "arkp-category-진화"):
+        assert marker in html
+    assert "gear-stage" not in html
+    assert "주인만" in _render(client, detail, discord_id="222")
+
+
+def test_in_between_cache_does_not_tag_known_slots_as_new(client):
+    """업데이트 직후 옛 파서로 저장된 캐시에는 견갑이 is_new로 남아 있다."""
+    detail = copy.deepcopy(DETAIL)
+    detail["extra_equipment"].append(
+        {"type": "견갑", "name": "운명의 견갑", "icon": None, "grade": "전설", "sections": [], "is_new": True, "item_level": 1755}
+    )
+    html = _render(client, detail)
+    assert "운명의 견갑" in html and "새 부위" not in html
+
+
+def test_v11_detail_renders_new_sections_without_removed_ones(client):
+    for key in ("dealer", "support"):
+        detail = _fixture("armory_v11_detail.json")[key]
+        html = _render(client, detail)
+        assert OLD_NOTICE not in html and "새 부위" not in html and "armory-stale-banner" not in html
+        assert html.count('class="equip-acc-card gear-card"') == 17
+        assert html.count("재련 <b>") == 8 and html.count("위상 <b>") == 8
+        assert html.count('class="gem-row"') == 11
+        assert html.count('class="char-engraving-row"') == 5
+        assert "슬롯 7단계" in html and "기량" in html and "전투 특성 포인트" in html
+        for gone in ("char-rune-badge", "stone-gem", ">카드<", "진화", "제압", "인내", "숙련"):
+            assert gone not in html, gone
+        assert detail["ark_passive"]["styles"][0]["name"] in html
+    assert "재련 <b>25</b>" in html and "연마 <b>3</b>" in html and "Lv. <b>1815</b>" in html
+    assert "gear-tone-FE9600" in html
+
+
+def test_v11_detail_with_empty_sections_renders(client):
+    detail = {k: ([] if isinstance(v, list) else {} if isinstance(v, dict) else v)
+              for k, v in _fixture("armory_v11_detail.json")["dealer"].items()}
+    detail["stale_sections"] = ["gems"]
+    detail["stale_since"] = None
+    html = _render(client, detail)
+    assert "장비 정보가 없습니다." in html and "아직 정상 확인된 정보가 없어" in html
+
+
+def test_party_member_card_marks_old_cache(client):
+    for detail, marked in ((DETAIL, True), (_fixture("armory_v11_detail.json")["dealer"], False)):
+        with respx.mock:
+            log_in(client)
+            respx.get(PARTY_MEMBER_CARD_URL).mock(return_value=httpx.Response(200, json=detail))
+            resp = client.get("/party-member-card", params={"discord_id": "222", "character_name": "샘플"})
+        assert ("2부 이전 정보" in resp.text) is marked

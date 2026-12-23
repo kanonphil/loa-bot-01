@@ -238,3 +238,32 @@
 @media (max-width: 380px) {
   .exp-order-grip { display: none; }
 }
+
+/* ── 캐릭터 상세 · 2부 장비 칸 ── 칸에 남는 단계(재련·위상)는 강조색, 장비에 붙은 것(아이템 레벨·연마)은 회색 */
+.gear-stages { display: flex; flex-wrap: wrap; gap: 4px; }
+.gear-stage {
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.gear-stage b { color: var(--text); font-variant-numeric: tabular-nums; }
+.gear-stage.is-slot { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+.gear-stage.is-slot b { color: inherit; }
+.gear-lines { flex-direction: row; flex-wrap: wrap; }
+/* 마력 효과 — API가 입힌 글자색을 그대로 옮긴다(등급 이름은 확인된 것만 데이터에 있다) */
+.acc-effect-line.gear-tone-FE9600 { color: var(--c-yellow); background: color-mix(in srgb, var(--c-yellow) 10%, transparent); }
+.acc-effect-line.gear-tone-CE43FC { color: var(--c-violet); background: color-mix(in srgb, var(--c-violet) 10%, transparent); }
+.acc-effect-line.gear-tone-00B5FF { color: var(--c-sky); background: color-mix(in srgb, var(--c-sky) 10%, transparent); }
+.acc-effect-line.gear-tone-91FE02 { color: var(--c-green); background: color-mix(in srgb, var(--c-green) 10%, transparent); }
+/* style.css의 다크 테마에는 --c-* 값이 없어 등급·효과 색이 전부 본문색으로 떨어진다. 이 화면에서만 채운다. */
+:root[data-theme="dark"] .armory {
+  --c-blue: #4db4ff; --c-sky: #5cb8ff; --c-cyan: #4fd0e6; --c-orange: #ffa24d; --c-coral: #ff8a5c;
+  --c-red: #ff7088; --c-green: #8fdc5a; --c-yellow: #ffb02e; --c-purple: #c07cff; --c-violet: #c98bff;
+  --c-legend: #f0a030; --c-relic: #ff7a3c; --c-ancient: #e3c7a1; --c-sun: #ff7088; --c-sat: #5cb8ff;
+}
+/* 장비 열이 길어진 만큼 영수증은 안쪽 스크롤 없이 다 보이게. 1열 아래 보주는 바로 붙인다. */
+.equip-grid.is-v11 .equip-receipt { max-height: none; }
+@media (min-width: 901px) { .equip-grid.is-v11 { grid-template-rows: auto 1fr; } }

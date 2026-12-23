@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 import discord
 from datetime import datetime, timezone, timedelta
 
@@ -54,7 +53,7 @@ def _item_level(char: dict) -> str:
 
 def _combat_power(profile: dict) -> str | None:
     """전투력(CombatPower)은 Stats 배열이 아니라 프로필 최상위 필드다 — Stats에는
-    치명/특화/제압/신속/인내/숙련/최대 생명력/공격력만 있고 "전투력" 타입 항목은
+    치명/특화/신속/기량/최대 생명력/공격력만 있고 "전투력" 타입 항목은
     없어서, 예전에는 이 함수가 항상 None을 반환해 /대시보드에 전투력이 표시되지
     않았다. lostark.parse_combat_power로 콤마 파싱 문제를 해결해서 포맷한다."""
     from bot.api.lostark import parse_combat_power
@@ -63,40 +62,37 @@ def _combat_power(profile: dict) -> str | None:
     return f"{cp:,.2f}" if cp is not None else None
 
 
-def _gem_skill_from_tooltip(tooltip_str: str) -> str:
-    """Tooltip JSON에서 #FFD200 색상(스킬명) 추출."""
-    try:
-        import json as _json
-        tooltip = _json.loads(tooltip_str)
-        for elem in tooltip.values():
-            if not isinstance(elem, dict):
-                continue
-            if elem.get("type") == "ItemPartBox":
-                text = (elem.get("value") or {}).get("Element_001", "")
-                m = re.search(r"<FONT COLOR='#FFD200'>([^<]+)</FONT>", text)
-                if m:
-                    return m.group(1).strip()
-    except Exception:
-        pass
-    return ""
+def _clip_lines(lines: list[str], limit: int = 1024) -> str:
+    """임베드 필드 한도(1024자)를 넘으면 들어가는 줄까지만 넣고 남은 개수를 적는다."""
+    out = "\n".join(lines)
+    kept = list(lines)
+    while len(out) > limit:
+        kept.pop()
+        out = "\n".join([*kept, f"외 {len(lines) - len(kept)}개"])
+    return out
 
 
-def _format_gems(armory_gem: dict) -> str | None:
-    """보석 목록을 '레벨 타입 (스킬명)' 형식으로 포맷"""
-    gems = armory_gem.get("Gems") or []
+def _format_gems(skills: list[dict] | None) -> str | None:
+    """보석을 'Lv.10 광휘의 보석 · 피해 (스킬명)' 줄로 — 레벨 높은 순."""
+    from bot.api.armory_parser import parse_gems
+
+    gems = sorted(parse_gems(skills), key=lambda g: -(g["level"] or 0))
     if not gems:
         return None
+    return _clip_lines([f"Lv.{g['level']} {g['name']} · {g['kind']} ({g['skill_name']})" for g in gems])
 
-    # 레벨 내림차순, 같은 레벨이면 슬롯 번호 오름차순
-    sorted_gems = sorted(gems, key=lambda g: (-g.get("Level", 0), g.get("Slot", 99)))
 
+def _format_growth(equipment: list[dict] | None) -> str | None:
+    """슬롯 성장 두 줄 — 재련 8칸, 마력 주입(위상) 8칸."""
+    from bot.api.armory_parser import parse_accessories, parse_extra_equipment, parse_weapon_armor
+
+    pieces = [*parse_weapon_armor(equipment), *parse_extra_equipment(equipment), *parse_accessories(equipment)]
     lines = []
-    for gem in sorted_gems:
-        gem_name = re.sub(r"<[^>]+>", "", gem.get("Name", "?")).strip()
-        skill    = _gem_skill_from_tooltip(gem.get("Tooltip", ""))
-        lines.append(f"{gem_name} ({skill})" if skill else gem_name)
-
-    return "\n".join(lines)
+    for group, label in (("재련", "재련"), ("마력 주입", "위상")):
+        slots = [f"{p['type']} {p['slot']['level']}" for p in pieces if p["group"] == group]
+        if slots:
+            lines.append(f"**{label}** " + " · ".join(slots))
+    return "\n".join(lines) or None
 
 
 def character_embed(armory: dict) -> discord.Embed:
@@ -123,14 +119,29 @@ def character_embed(armory: dict) -> discord.Embed:
     if profile.get("Title"):
         embed.add_field(name="칭호", value=profile["Title"], inline=False)
 
+    # ── 전투 특성 ─────────────────────────────────────
+    from bot.api.armory_parser import parse_profile_stats
+
+    combat = parse_profile_stats(profile.get("Stats"))["combat"]
+    if combat:
+        embed.add_field(name="전투 특성", value=" · ".join(f"{s['type']} {s['value']}" for s in combat), inline=False)
+
+    # ── 장비 슬롯 성장 ─────────────────────────────────
+    growth = _format_growth(armory.get("ArmoryEquipment"))
+    if growth:
+        embed.add_field(name="장비 성장", value=growth, inline=False)
+
     # ── 전투 각인 ─────────────────────────────────────
     effects = (armory.get("ArmoryEngraving") or {}).get("Effects") or []
     if effects:
-        lines = [f"`{e['Name']} Lv.{e['Level']}`" for e in effects[:6]]
+        lines = [
+            f"`{e['Name']} Lv.{e['Level']}" + (f" · 슬롯 {e['EnhanceLevel']}단계`" if e.get("EnhanceLevel") else "`")
+            for e in effects[:6]
+        ]
         embed.add_field(name="🔮 전투 각인", value="  ".join(lines), inline=False)
 
     # ── 보석 ─────────────────────────────────────────
-    gem_text = _format_gems(armory.get("ArmoryGem") or {})
+    gem_text = _format_gems(armory.get("ArmorySkills"))
     if gem_text:
         embed.add_field(name="💎 보석", value=gem_text, inline=False)
 

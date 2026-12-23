@@ -18,6 +18,7 @@
     </div>
     {% endif %}
   </div>
+  {% if (detail.schema or 0) < 11 %}<span class="member-card-class">2부 이전 정보</span>{% endif %}
   <a class="member-card-link" href="/characters/{{ detail.character_name | urlencode }}?discord_id={{ discord_id }}{% if message_id %}&back=party:{{ message_id }}{% endif %}">자세히 보기 →</a>
 </div>
 {% endif %}

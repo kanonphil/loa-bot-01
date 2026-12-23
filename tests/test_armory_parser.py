@@ -1,7 +1,20 @@
-"""bot/api/armory_parser.py 검증 — 실제 로스트아크 API 응답 샘플 구조를 기반으로 한 픽스처 사용."""
-import json
+"""bot/api/armory_parser.py 검증 — V11(2부) 구조.
 
-from bot.api import armory_parser as parser
+fixtures/armory_v11.json은 업데이트 직후 실제 응답 2건(딜러·서포터)에서 이름·칭호·영지·길드·서버를 가리고
+안 쓰는 칸을 뺀 것이다. 2부 이전 응답 모양의 검증은 webapp/tests/test_character_detail_route.py의
+옛 캐시 렌더 테스트가 맡는다(옛 응답은 이제 오지 않고, 남아 있는 것은 저장된 캐시뿐이다)."""
+import json
+import os
+from pathlib import Path
+
+for _key in ("DISCORD_TOKEN", "ADMIN_API_KEY", "WEBAPP_API_KEY"):  # 임베드 모듈이 config를 불러온다
+    os.environ.setdefault(_key, f"test-{_key}")
+
+from bot.api import armory_parser as parser  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = json.loads((ROOT / "tests/fixtures/armory_v11.json").read_text(encoding="utf-8"))
+DEALER, SUPPORT = RAW["dealer"], RAW["support"]
 
 
 def test_strip_html_converts_br_to_newline_and_removes_tags():
@@ -22,264 +35,6 @@ def test_parse_tooltip_json_handles_invalid_json():
 def test_parse_tooltip_json_parses_valid_payload():
     raw = json.dumps({"Element_000": {"type": "NameTagBox", "value": "테스트"}})
     assert parser.parse_tooltip_json(raw) == {"Element_000": {"type": "NameTagBox", "value": "테스트"}}
-
-
-ACCESSORY_TOOLTIP = json.dumps(
-    {
-        "Element_000": {"type": "NameTagBox", "value": "도래한 결전의 목걸이"},
-        "Element_001": {
-            "type": "ItemTitle",
-            "value": {"qualityValue": 96, "leftStr2": "아이템 티어 4"},
-        },
-        "Element_004": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>기본 효과</FONT>", "Element_001": "힘 +17697"},
-        },
-        "Element_006": {
-            "type": "ItemPartBox",
-            "value": {
-                "Element_000": "<FONT COLOR='#A9D0F5'>연마 효과</FONT>",
-                "Element_001": (
-                    "<img src='x'></img>낙인력 <FONT COLOR='FE9600'>+8.00%</FONT><br>"
-                    "<img src='x'></img>최대 마나 <FONT COLOR='00B5FF'>+6</FONT>"
-                ),
-            },
-        },
-        "Element_007": {
-            "type": "ItemPartBox",
-            "value": {
-                "Element_000": "<FONT COLOR='#A9D0F5'>아크 패시브 포인트 효과</FONT>",
-                "Element_001": "깨달음 +13",
-            },
-        },
-    }
-)
-
-
-def test_find_quality_extracts_from_item_title():
-    tooltip = parser.parse_tooltip_json(ACCESSORY_TOOLTIP)
-    assert parser.find_quality(tooltip) == 96
-
-
-def test_find_quality_returns_none_for_non_quality_items():
-    tooltip = {"Element_001": {"type": "ItemTitle", "value": {"qualityValue": -1}}}
-    assert parser.find_quality(tooltip) is None
-
-
-def test_find_item_part_matches_by_header_substring():
-    tooltip = parser.parse_tooltip_json(ACCESSORY_TOOLTIP)
-    honing = parser.find_item_part(tooltip, "연마 효과")
-    assert "낙인력 +8.00%" in honing
-    assert "최대 마나 +6" in honing
-
-
-def test_find_item_part_returns_none_when_not_found():
-    tooltip = parser.parse_tooltip_json(ACCESSORY_TOOLTIP)
-    assert parser.find_item_part(tooltip, "존재하지 않는 섹션") is None
-
-
-def test_quality_tier_thresholds():
-    assert parser.quality_tier(96) == "상"
-    assert parser.quality_tier(90) == "상"
-    assert parser.quality_tier(89) == "중"
-    assert parser.quality_tier(70) == "중"
-    assert parser.quality_tier(69) == "하"
-    assert parser.quality_tier(0) == "하"
-
-
-def test_parse_accessories_extracts_quality_honing_and_ark_passive_bonus():
-    equipment = [
-        {
-            "Type": "목걸이", "Name": "도래한 결전의 목걸이", "Icon": "https://example.com/necklace.png",
-            "Grade": "고대", "Tooltip": ACCESSORY_TOOLTIP,
-        },
-        {"Type": "무기", "Name": "어떤 무기", "Grade": "유물", "Tooltip": "{}"},
-    ]
-    result = parser.parse_accessories(equipment)
-    assert len(result) == 1  # 무기는 장신구가 아니므로 제외
-    acc = result[0]
-    assert acc["type"] == "목걸이"
-    assert acc["icon"] == "https://example.com/necklace.png"
-    assert acc["grade"] == "고대"
-    assert acc["quality"] == 96
-    assert acc["quality_tier"] == "상"
-    assert acc["base_stat_lines"] == ["힘 +17697"]  # 품질 대신 화면에 보여줄 기본 효과
-    assert acc["honing_effects"] == ["낙인력 +8.00%", "최대 마나 +6"]
-    assert acc["honing_options"] == [
-        {"text": "낙인력 +8.00%", "tier": "상"},
-        {"text": "최대 마나 +6", "tier": "하"},
-    ]
-    assert acc["ark_passive_bonus"] == "깨달음 +13"
-    assert acc["detail_text"] == "낙인력 +8.00%\n최대 마나 +6\n깨달음 +13"
-
-
-def test_grind_tier_reads_font_color_from_raw_line():
-    """연마 효과 등급은 수치를 확률표와 대조하는 대신, API가 이미 입혀준
-    <FONT COLOR>를 그대로 읽는다(bracelet_line_tier와 동일한 색 체계 공유)."""
-    assert parser.grind_tier("낙인력 <FONT COLOR='FE9600'>+8.00%</FONT>") == "상"
-    assert parser.grind_tier("최대 마나 <FONT COLOR='00B5FF'>+6</FONT>") == "하"
-    assert parser.grind_tier("힘 <FONT COLOR='CE43FC'>+15168</FONT>") == "중"
-
-
-def test_grind_tier_returns_none_for_unknown_color_or_missing_color():
-    assert parser.grind_tier("알 수 없는 옵션 <FONT COLOR='#FFFFFF'>+1.00%</FONT>") is None
-    assert parser.grind_tier("수치 없는 줄") is None
-
-
-RUNE_TOOLTIP = json.dumps(
-    {
-        "Element_003": {
-            "type": "ItemPartBox",
-            "value": {
-                "Element_000": "<FONT COLOR='#A9D0F5'>스킬 룬 효과</FONT>",
-                "Element_001": "스킬 사용 시 일정 확률로 전체 재사용 대기 시간이 12% 감소",
-            },
-        }
-    }
-)
-
-SKILLS = [
-    {
-        "Name": "간파 베기",
-        "Icon": "https://example.com/skill-ganpa.png",
-        "Level": 1,
-        "Tripods": [
-            {"Tier": 0, "Slot": 1, "Name": "강화 베기", "Icon": "https://example.com/t1.png", "IsSelected": False},
-            {"Tier": 0, "Slot": 2, "Name": "약육강식", "Icon": "https://example.com/t2.png", "IsSelected": False},
-        ],
-        "Rune": None,
-    },
-    {
-        "Name": "계시의 검",
-        "Icon": "https://example.com/skill-gyesi.png",
-        "Level": 10,
-        "Tripods": [
-            {"Tier": 0, "Slot": 2, "Name": "부위파괴 강화", "Icon": "https://example.com/t3.png", "IsSelected": True},
-            {"Tier": 1, "Slot": 3, "Name": "신앙심", "Icon": "https://example.com/t4.png", "IsSelected": True},
-            {"Tier": 2, "Slot": 2, "Name": "더블 크로스", "Icon": "https://example.com/t5.png", "IsSelected": True},
-            {"Tier": 2, "Slot": 1, "Name": "선택 안 한 것", "Icon": "https://example.com/t6.png", "IsSelected": False},
-        ],
-        "Rune": {"Name": "속행", "Grade": "영웅", "Tooltip": RUNE_TOOLTIP},
-    },
-]
-
-
-def test_parse_skills_excludes_skills_without_selected_tripods():
-    result = parser.parse_skills(SKILLS)
-    assert len(result) == 1
-    assert result[0]["name"] == "계시의 검"
-
-
-def test_parse_skills_returns_tripods_sorted_by_tier():
-    result = parser.parse_skills(SKILLS)
-    tiers = [t["tier"] for t in result[0]["tripods"]]
-    assert tiers == [0, 1, 2]
-    assert result[0]["tripods"][0]["name"] == "부위파괴 강화"
-
-
-def test_parse_skills_includes_skill_and_tripod_icons():
-    result = parser.parse_skills(SKILLS)
-    assert result[0]["icon"] == "https://example.com/skill-gyesi.png"
-    assert result[0]["tripods"][0]["icon"] == "https://example.com/t3.png"
-
-
-def test_parse_skills_includes_rune_effect_when_present():
-    result = parser.parse_skills(SKILLS)
-    rune = result[0]["rune"]
-    assert rune["name"] == "속행"
-    assert rune["grade"] == "영웅"
-    assert "12% 감소" in rune["effect"]
-
-
-def test_parse_skills_rune_none_when_not_equipped():
-    only_unselected = [SKILLS[0]]
-    result = parser.parse_skills(only_unselected)
-    assert result == []  # 트라이포드 미선택이라 애초에 걸러짐
-
-
-ARK_PASSIVE = {
-    "Title": "해방자",
-    "IsArkPassive": True,
-    "Points": [
-        {"Name": "진화", "Value": 140, "Description": "6랭크 27레벨"},
-        {"Name": "깨달음", "Value": 101, "Description": "6랭크 28레벨"},
-        {"Name": "도약", "Value": 70, "Description": "6랭크 21레벨"},
-    ],
-    "Effects": [
-        {"Name": "깨달음", "Description": "<FONT color='#83E9FF'>깨달음</FONT> 1티어 해방자 Lv.1"},
-        {"Name": "깨달음", "Description": "깨달음 2티어 활력 Lv.3"},
-        {"Name": "진화", "Description": "진화 1티어 예리한 둔기 Lv.2"},
-    ],
-}
-
-
-def test_parse_ark_passive_points_use_api_description_directly():
-    result = parser.parse_ark_passive(ARK_PASSIVE)
-    names = {p["name"]: p["description"] for p in result["points"]}
-    assert names["진화"] == "6랭크 27레벨"
-    assert names["깨달음"] == "6랭크 28레벨"
-    assert names["도약"] == "6랭크 21레벨"
-
-
-def test_parse_ark_passive_groups_effects_by_category():
-    result = parser.parse_ark_passive(ARK_PASSIVE)
-    assert len(result["effects_by_category"]["깨달음"]) == 2
-    assert len(result["effects_by_category"]["진화"]) == 1
-    assert "해방자 Lv.1" in result["effects_by_category"]["깨달음"][0]
-
-
-def test_parse_ark_passive_orders_categories_evolution_realization_leap():
-    """API가 내려주는 Effects 순서(이 픽스처는 깨달음이 먼저 나옴)와 무관하게
-    항상 진화 → 깨달음 → 도약 순으로 정렬돼야 한다 (가로 배치 UI가 이 순서를 그대로 씀)."""
-    result = parser.parse_ark_passive(ARK_PASSIVE)
-    assert list(result["effects_by_category"].keys()) == ["진화", "깨달음"]
-
-
-def test_parse_ark_passive_handles_none():
-    result = parser.parse_ark_passive(None)
-    assert result["points"] == []
-    assert result["effects_by_category"] == {}
-
-
-GEM_TOOLTIP = json.dumps(
-    {
-        "Element_006": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>효과</FONT>", "Element_001": "추가 피해 +8.00%"},
-        }
-    }
-)
-
-
-def test_parse_gems_extracts_effect():
-    gem_data = {
-        "Gems": [
-            {
-                "Slot": 0,
-                "Name": "8레벨 광휘의 보석",
-                "Level": 8,
-                "Grade": "유물",
-                "Icon": "https://example.com/gem.png",
-                "Tooltip": GEM_TOOLTIP,
-            }
-        ]
-    }
-    result = parser.parse_gems(gem_data)
-    assert len(result) == 1
-    assert result[0]["level"] == 8
-    assert result[0]["grade"] == "유물"
-    assert result[0]["effect"] == "추가 피해 +8.00%"
-
-
-def test_parse_gems_strips_redundant_level_prefix_from_name():
-    """이름에 이미 "8레벨"이 붙어있는데(API 원본 특성) level을 따로 보여주므로 중복 제거."""
-    gem_data = {"Gems": [{"Slot": 0, "Name": "8레벨 광휘의 보석", "Level": 8, "Grade": "유물", "Tooltip": "{}"}]}
-    result = parser.parse_gems(gem_data)
-    assert result[0]["name"] == "광휘의 보석"
-
-
-def test_parse_gems_handles_none():
-    assert parser.parse_gems(None) == []
 
 
 CORE_TOOLTIP = json.dumps(
@@ -418,164 +173,6 @@ def test_format_combat_power_handles_none_and_non_numeric():
     assert parser._format_combat_power("모름") is None
 
 
-def test_parse_armory_detail_combines_all_sections():
-    raw = {
-        "ArmoryProfile": {
-            "CharacterName": "테스트캐릭",
-            "CharacterClassName": "홀리나이트",
-            "ItemAvgLevel": "1680.00",
-            "CombatPower": "4,368.47",
-            "CharacterImage": "https://example.com/char.png",
-            "CharacterLevel": 70,
-            "ExpeditionLevel": 293,
-            "GuildName": "동물롱장",
-            "GuildMemberGrade": "일반 길드원",
-            "HonorPoint": 220,
-            "TownLevel": 70,
-            "TownName": "졸타뉴 마을",
-            "ServerName": "루페온",
-        },
-        "ArmorySkills": SKILLS,
-        "ArkPassive": ARK_PASSIVE,
-        "ArmoryEquipment": [
-            {"Type": "목걸이", "Name": "도래한 결전의 목걸이", "Grade": "고대", "Tooltip": ACCESSORY_TOOLTIP}
-        ],
-        "ArmoryGem": {
-            "Gems": [
-                {"Slot": 0, "Name": "8레벨 광휘의 보석", "Level": 8, "Grade": "유물", "Tooltip": GEM_TOOLTIP}
-            ]
-        },
-        "ArkGrid": ARK_GRID,
-    }
-    result = parser.parse_armory_detail(raw)
-    assert result["character_name"] == "테스트캐릭"
-    assert result["character_class"] == "홀리나이트"
-    assert result["combat_power"] == "4,368.47"
-    assert result["guild_name"] == "동물롱장"
-    assert result["guild_member_grade"] == "일반 길드원"
-    assert result["character_level"] == 70
-    assert result["expedition_level"] == 293
-    assert result["honor_point"] == 220
-    assert result["town_level"] == 70
-    assert result["town_name"] == "졸타뉴 마을"
-    assert result["server_name"] == "루페온"
-    assert len(result["skills"]) == 1
-    assert len(result["ark_passive"]["points"]) == 3
-    assert len(result["accessories"]) == 1
-    assert len(result["gems"]) == 1
-    assert len(result["ark_grid"]["cores"]) == 1
-    assert len(result["ark_grid"]["effects"]) == 2
-
-
-# ── 무기/방어구 (실제 API 응답 샘플 기반) ──────────────────────
-
-WEAPON_TOOLTIP = json.dumps(
-    {
-        "Element_000": {"type": "NameTagBox", "value": "<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>+18 운명의 전율 한손검</FONT></P>"},
-        "Element_001": {
-            "type": "ItemTitle",
-            "value": {"leftStr0": "고대 한손검", "qualityValue": 100, "rightStr0": "장착중"},
-        },
-        "Element_005": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>기본 효과</FONT>", "Element_001": "무기 공격력 +203054"},
-        },
-        "Element_007": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>추가 효과</FONT>", "Element_001": "추가 피해 +30.00%"},
-        },
-    }
-)
-
-ARMOR_TOOLTIP = json.dumps(
-    {
-        "Element_000": {"type": "NameTagBox", "value": "<P ALIGN='CENTER'><FONT COLOR='#E3C7A1'>+17 운명의 전율 투구</FONT></P>"},
-        "Element_001": {
-            "type": "ItemTitle",
-            "value": {"leftStr0": "고대 머리 방어구", "qualityValue": 99, "rightStr0": "장착중"},
-        },
-        "Element_005": {
-            "type": "ItemPartBox",
-            "value": {
-                "Element_000": "<FONT COLOR='#A9D0F5'>기본 효과</FONT>",
-                "Element_001": "물리 방어력 +9497<BR>마법 방어력 +10552<BR>힘 +114358<BR>체력 +11117",
-            },
-        },
-        "Element_007": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>추가 효과</FONT>", "Element_001": "생명 활성력 +1373"},
-        },
-        "Element_009": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>아크 패시브 포인트 효과</FONT>", "Element_001": "진화 +24"},
-        },
-    }
-)
-
-WEAPON_ARMOR_EQUIPMENT = [
-    {
-        "Type": "무기",
-        "Name": "+18 운명의 전율 한손검",
-        "Icon": "https://example.com/weapon.png",
-        "Grade": "고대",
-        "Tooltip": WEAPON_TOOLTIP,
-    },
-    {
-        "Type": "투구",
-        "Name": "+17 운명의 전율 투구",
-        "Icon": "https://example.com/helmet.png",
-        "Grade": "고대",
-        "Tooltip": ARMOR_TOOLTIP,
-    },
-    {"Type": "목걸이", "Name": "장신구는 여기 안 나옴", "Grade": "고대", "Tooltip": "{}"},
-]
-
-
-def test_parse_weapon_armor_extracts_honing_level_and_strips_from_name():
-    result = parser.parse_weapon_armor(WEAPON_ARMOR_EQUIPMENT)
-    weapon = next(i for i in result if i["type"] == "무기")
-    assert weapon["honing_level"] == "18"
-    assert weapon["name"] == "운명의 전율 한손검"
-
-
-def test_parse_weapon_armor_excludes_accessories():
-    result = parser.parse_weapon_armor(WEAPON_ARMOR_EQUIPMENT)
-    assert len(result) == 2
-    assert all(i["type"] != "목걸이" for i in result)
-
-
-def test_parse_weapon_armor_extracts_quality_and_effects():
-    result = parser.parse_weapon_armor(WEAPON_ARMOR_EQUIPMENT)
-    weapon = next(i for i in result if i["type"] == "무기")
-    assert weapon["quality"] == 100
-    assert weapon["quality_tier"] == "상"
-    assert weapon["base_stat_lines"] == ["무기 공격력 +203054"]
-    assert weapon["bonus_effect"] == "추가 피해 +30.00%"
-    assert weapon["ark_passive_bonus"] is None  # 무기는 아크 패시브 포인트 효과가 없음
-
-    armor = next(i for i in result if i["type"] == "투구")
-    assert armor["quality"] == 99
-    assert armor["base_stat_lines"] == [
-        "물리 방어력 +9497",
-        "마법 방어력 +10552",
-        "힘 +114358",
-        "체력 +11117",
-    ]
-    assert armor["bonus_effect"] == "생명 활성력 +1373"
-    assert armor["ark_passive_bonus"] == "진화 +24"
-
-
-def test_parse_weapon_armor_builds_detail_text_for_hover_tooltip():
-    """목록은 아이콘/이름/품질만 컴팩트하게 보여주고, 세부 스탯은 title 툴팁으로 몰아넣는다."""
-    result = parser.parse_weapon_armor(WEAPON_ARMOR_EQUIPMENT)
-    armor = next(i for i in result if i["type"] == "투구")
-    assert armor["detail_text"] == (
-        "물리 방어력 +9497\n마법 방어력 +10552\n힘 +114358\n체력 +11117\n생명 활성력 +1373\n진화 +24"
-    )
-
-
-# ── 전투특성 효과 (실제 API 응답 샘플 기반) ────────────────────
-
 STATS_SAMPLE = [
     {
         "Type": "신속",
@@ -609,455 +206,222 @@ def test_parse_stat_effects_handles_none():
     assert parser.parse_stat_effects(None) == []
 
 
-# ── 각인 (실제 API 응답 샘플 기반 — 구 Engravings는 null, ArkPassiveEffects에 들어있음) ──
-
-ENGRAVING_SAMPLE = {
-    "Engravings": None,
-    "Effects": None,
-    "ArkPassiveEffects": [
-        {
-            "AbilityStoneLevel": 3,
-            "Grade": "유물",
-            "Level": 4,
-            "Name": "각성",
-            "Description": "각성기의 재사용 대기시간이 <FONT COLOR='#99ff99'>60.50%</FONT> 감소하고, 사용 제한 횟수가 <FONT COLOR='#99ff99'>5</FONT>회 증가한다.",
-        },
-        {
-            "AbilityStoneLevel": None,
-            "Grade": "유물",
-            "Level": 4,
-            "Name": "급소 타격",
-            "Description": "무력화 공격 시 주는 무력화 수치가 <FONT COLOR='#99ff99'>37.00%</FONT> 증가한다.",
-        },
-    ],
-}
+def test_find_item_part_matches_by_header_substring_and_skips_null():
+    tooltip = {
+        "Element_000": None,
+        "Element_001": {"type": "ItemPartBox", "value": {"Element_000": None, "Element_001": "x"}},
+        "Element_002": {"type": "ItemPartBox", "value": {"Element_000": "<b>코어 타입</b>", "Element_001": "질서 - 해"}},
+    }
+    assert parser.find_item_part(tooltip, "코어 타입") == "질서 - 해"
+    assert parser.find_item_part(tooltip, "없는 제목") is None
 
 
-def test_parse_engravings_extracts_name_grade_level_description():
-    result = parser.parse_engravings(ENGRAVING_SAMPLE)
-    assert len(result) == 2
-    assert result[0]["name"] == "각성"
-    assert result[0]["grade"] == "유물"
-    assert result[0]["level"] == 4
-    assert "60.50%" in result[0]["description"]
-    assert "<FONT" not in result[0]["description"]  # HTML 태그 제거 확인
+# ── 디스코드 /대시보드 임베드 ────────────────────────────
+
+def test_dashboard_embed_shows_v11_growth_engravings_and_gems():
+    from bot.ui.embeds import _clip_lines, character_embed
+
+    fields = {f.name: f.value for f in character_embed(SUPPORT).fields}
+    assert "기량 432" in fields["전투 특성"]
+    assert "무기 25" in fields["장비 성장"] and "성물 2" in fields["장비 성장"]
+    assert "`각성 Lv.4 · 슬롯 7단계`" in fields["🔮 전투 각인"]
+    assert len(fields["💎 보석"].split("\n")) == 11
+    assert "Lv.10 광휘의 보석 · 피해 (음양 스킬)" in fields["💎 보석"]
+    clipped = _clip_lines(["가" * 100] * 20)
+    assert len(clipped) <= 1024 and clipped.endswith("외 10개")
 
 
-def test_parse_engravings_includes_ability_stone_level():
-    """어빌리티 스톤으로 활성화된 각인은 스톤 세공 레벨을 함께 보여줘야 한다."""
-    result = parser.parse_engravings(ENGRAVING_SAMPLE)
-    assert result[0]["ability_stone_level"] == 3  # 각성 — 스톤 세공 3레벨
-    assert result[1]["ability_stone_level"] is None  # 급소 타격 — 스톤 아님
+# ── 장비 17칸 ───────────────────────────────────────────
+
+def _pieces(raw):
+    detail = parser.parse_armory_detail(raw)
+    return detail["equipment"] + detail["accessories"] + detail["extra_equipment"]
 
 
-def test_parse_engravings_handles_none():
+def _one(raw, item_type):
+    return next(p for p in _pieces(raw) if p["type"] == item_type)
+
+
+def test_every_equipment_slot_matches_the_raw_response():
+    for raw in (DEALER, SUPPORT):
+        pieces = _pieces(raw)
+        assert len(pieces) == len(raw["ArmoryEquipment"]) == 17
+        assert not any(p.get("is_new") for p in pieces)
+        assert [p["group"] for p in pieces].count("재련") == 8
+        assert [p["group"] for p in pieces].count("마력 주입") == 8
+        expected = sorted((e["Type"], max(e["EnhanceLevel"], e["EnchantLevel"])) for e in raw["ArmoryEquipment"])
+        assert sorted((p["type"], p["slot"]["level"]) for p in pieces) == expected
+
+
+def test_enhanced_slot_splits_slot_growth_from_item():
+    weapon = _one(SUPPORT, "무기")
+    assert weapon["slot"] == {"level": 25, "effects": ["공격 증폭력 +2679"], "phase_effect": None, "magic_effects": []}
+    item = weapon["item"]
+    assert (item["name"], item["grade"], item["item_level"], item["item_tier"]) == ("운명의 붓", "고대", 1815, 4)
+    assert item["polish_level"] == 3
+    assert item["polish_effects"] == ["기본 공격력 +600"] * 3
+    assert item["base_effects"] == ["무기 공격력 +141933"]
+
+
+def test_infused_slot_reads_phase_and_magic_effects_from_doubled_header():
+    """표제가 "[마력 주입] 위상 5단계<br>위상 기본 효과"로 겹쳐 온다 — '위상 기본 효과'가 '기본 효과'로 새면 안 된다."""
+    necklace = _one(SUPPORT, "목걸이")
+    assert necklace["slot"]["level"] == 5
+    assert necklace["slot"]["phase_effect"] == "기본 공격력 +0.31%"
+    assert [m["text"] for m in necklace["slot"]["magic_effects"]] == [
+        "스킬 위력 지원 +0.27%", "스킬 위력 지원 +0.08%", "스킬 피해 지원 +0.04%",
+    ]
+    assert necklace["item"]["polish_level"] == 3
+    assert necklace["item"]["polish_effects"] == []  # 유물 장비는 연마해도 효과가 없다
+    assert len(necklace["item"]["base_effects"]) == 4
+
+
+def test_magic_effect_tier_is_only_set_for_the_confirmed_color():
+    effects = _one(DEALER, "목걸이")["slot"]["magic_effects"]
+    assert [(m["tier"], m["color"]) for m in effects] == [(None, "#CE43FC"), ("중급", "#00B5FF"), (None, "#91FE02")]
+
+
+def test_inactive_main_stats_are_dropped():
+    """다른 직업의 주 스탯은 회색(#686660)으로 같이 온다."""
+    assert _one(DEALER, "투구")["item"]["base_effects"] == ["물리 방어력 +6444", "마법 방어력 +6823", "민첩 +137335", "체력 +17246"]
+
+
+def test_unenhanced_slot_and_orb():
+    assert _one(DEALER, "허리띠")["slot"]["level"] == 0
+    orb = _one(DEALER, "보주")
+    assert orb["group"] == "보주"
+    assert orb["item"]["item_level"] is None
+    assert orb["item"]["base_effects"][0] == "[천둥채움]"
+
+
+def test_tooltip_with_null_elements_does_not_break():
+    tooltip = json.dumps({
+        "Element_000": None,
+        "Element_001": {"type": "ItemTitle", "value": None},
+        "Element_002": {"type": "ItemPartBox", "value": None},
+        "Element_003": {"type": "ItemPartBox", "value": {"Element_000": None, "Element_001": None}},
+    })
+    piece = parser.parse_gear_item({"Type": "무기", "Name": None, "Tooltip": tooltip})
+    assert piece["slot"]["level"] == 0 and piece["item"]["base_effects"] == []
+
+
+def test_equipment_parsers_handle_none():
+    assert parser.parse_weapon_armor(None) == parser.parse_accessories(None) == parser.parse_extra_equipment(None) == []
+
+
+# ── 스킬 · 보석 ──────────────────────────────────────────
+
+def test_gems_come_from_skills_and_counts_match():
+    for raw, damage, cooldown in ((DEALER, 5, 6), (SUPPORT, 3, 8)):
+        expected = sum(bool(s.get(k)) for s in raw["ArmorySkills"] for k in ("DamageGem", "HasteGem"))
+        detail = parser.parse_armory_detail(raw)
+        assert len(detail["gems"]) == expected == 11
+        assert len(detail["gem_summary"]["damage"]) == damage
+        assert len(detail["gem_summary"]["cooldown"]) == cooldown
+
+
+def test_gem_shows_only_the_effects_of_its_slot():
+    """툴팁에는 피해·가속 양쪽 효과가 다 오고, 적용되지 않는 쪽은 회색(#787878)이다."""
+    gems = parser.parse_gems(DEALER["ArmorySkills"])
+    damage = next(g for g in gems if g["level"] == 11)
+    assert (damage["name"], damage["kind"], damage["skill_name"]) == ("성휘의 보석", "피해", "샷건의 지배자")
+    assert damage["effect_lines"] == ["피해량 48% 증가", "무력화 10% 증가", "기본 공격력 1.4% 증가"]
+    haste = next(g for g in gems if g["kind"] == "쿨감")
+    assert haste["effect_lines"] == ["재사용 대기시간 24% 감소", "스킬 시전 속도 10% 증가", "기본 공격력 1.2% 증가"]
+
+
+def test_summarize_gems_totals_base_attack_once_per_gem():
+    assert parser.parse_armory_detail(DEALER)["gem_summary"]["base_attack_total"] == "13.40%"  # 1.2 x 10 + 1.4
+    assert parser.summarize_gems([])["base_attack_total"] is None
+
+
+def test_skills_keep_used_ones_with_sorted_tripods_and_gem_badges():
+    skills = {s["name"]: s for s in parser.parse_armory_detail(DEALER)["skills"]}
+    assert len(skills) == 12
+    assert "메테오 스트림" not in skills  # 트라이포드도 보석도 없는 스킬
+    judgement = skills["심판의 날"]
+    assert [t["tier"] for t in judgement["tripods"]] == [0, 1, 2]
+    assert [(g["level"], g["kind"]) for g in judgement["gems"]] == [(10, "피해"), (10, "쿨감")]
+    assert "rune" not in judgement
+
+
+def test_skill_with_gem_but_no_tripod_is_kept():
+    skills = {s["name"]: s for s in parser.parse_armory_detail(SUPPORT)["skills"]}
+    assert skills["음양 스킬"]["tripods"] == [] and len(skills["음양 스킬"]["gems"]) == 1
+
+
+# ── 각인 · 아크 패시브 · 전투 특성 ────────────────────────
+
+def test_engravings_have_grade_level_and_slot_upgrade():
+    engravings = parser.parse_engravings(DEALER["ArmoryEngraving"])
+    assert [(e["name"], e["grade"], e["level"], e["enhance_level"]) for e in engravings] == [
+        ("원한", "유물", 4, 7), ("기습의 대가", "유물", 4, 7), ("돌격대장", "유물", 3, 0),
+        ("질량 증가", "유물", 4, 0), ("아드레날린", "유물", 4, 0),
+    ]
+    assert "26.25%" in engravings[0]["description"] and "<" not in engravings[0]["description"]
     assert parser.parse_engravings(None) == []
 
 
-# ── 카드 ────────────────────────────────────────────────
-
-CARD_SAMPLE = {
-    "Cards": [
-        {"Slot": 0, "Name": "아만", "Icon": "https://example.com/card.png", "AwakeCount": 5, "AwakeTotal": 5, "Grade": "전설"},
-    ],
-    "Effects": [
-        {"Name": "남겨진 바람의 절벽", "Description": "암속성 피해 감소 <FONT COLOR='#99ff99'>+25.00%</FONT>"},
-    ],
-}
+def test_ark_passive_styles_and_stat_points():
+    ark = parser.parse_ark_passive(SUPPORT["ArkPassive"])
+    assert ark["title"] == "만개"
+    assert len(ark["styles"]) == 6 and all(s["learned"] for s in ark["styles"])
+    assert "조화의 구슬" in ark["styles"][0]["description"] and "|" not in ark["styles"][0]["description"]
+    assert [(s["name"], s["point"]) for s in ark["stats"]] == [("치명", 0), ("특화", 12), ("신속", 16), ("기량", 4)]
+    assert parser.parse_ark_passive(None) == {"title": None, "icon": None, "styles": [], "stats": []}
 
 
-def test_parse_cards_extracts_card_list_and_set_effects():
-    result = parser.parse_cards(CARD_SAMPLE)
-    assert result["cards"][0]["name"] == "아만"
-    assert result["cards"][0]["awake_count"] == 5
-    assert result["effects"][0]["name"] == "남겨진 바람의 절벽"
-    assert result["effects"][0]["text"] == "암속성 피해 감소 +25.00%"
+def test_profile_stats_include_proficiency_and_drop_removed_ones():
+    stats = parser.parse_profile_stats(SUPPORT["ArmoryProfile"]["Stats"] + [{"Type": "제압", "Value": "1"}])
+    assert stats["attack_power"] == "894,616" and stats["max_hp"] == "643,795"
+    assert [s["type"] for s in stats["combat"]] == ["치명", "특화", "신속", "기량"]
+    assert stats["combat"][3]["value"] == "432"
+    assert parser.parse_profile_stats(None) == {"attack_power": None, "max_hp": None, "combat": []}
 
 
-def test_parse_cards_unwraps_items_nested_effects_and_sums_awakening():
-    """실제 응답의 Effects는 Items로 한 겹 감싸져 있고 세트 이름이
-    "남겨진 바람의 절벽 6세트 (12각성)" 형태로 Items 안에 들어있다 — 평면 형태만
-    처리하던 기존 파서에서는 세트효과가 화면에 아예 안 떴다."""
-    card_data = {
-        "Cards": [
-            {"Slot": 0, "Name": "아만", "AwakeCount": 5, "AwakeTotal": 5, "Grade": "전설"},
-            {"Slot": 1, "Name": "니나브", "AwakeCount": 4, "AwakeTotal": 5, "Grade": "전설"},
-        ],
-        "Effects": [
-            {
-                "Index": 0,
-                "Items": [
-                    {"Name": "남겨진 바람의 절벽 6세트", "Description": "암속성 피해 감소 +20.00%"},
-                    {"Name": "남겨진 바람의 절벽 6세트 (12각성)", "Description": "암속성 피해 감소 <FONT COLOR='#99ff99'>+25.00%</FONT>"},
-                ],
-            }
-        ],
-    }
-    result = parser.parse_cards(card_data)
-    assert result["total_awake"] == 9  # 5 + 4
-    assert result["set_name"] == "남겨진 바람의 절벽"  # "N세트 (M각성)" 접미어 제거
-    assert [e["name"] for e in result["effects"]] == [
-        "남겨진 바람의 절벽 6세트",
-        "남겨진 바람의 절벽 6세트 (12각성)",
-    ]
-    assert result["effects"][1]["text"] == "암속성 피해 감소 +25.00%"
+# ── 효과 영수증 ──────────────────────────────────────────
+
+def _receipt(raw):
+    return [e["text"] for e in parser.parse_armory_detail(raw)["aggregate_effects"]]
 
 
-def test_parse_cards_handles_none():
-    assert parser.parse_cards(None) == {"cards": [], "effects": [], "total_awake": 0, "set_name": None}
+def test_receipt_sums_each_source_once():
+    dealer = _receipt(DEALER)
+    assert "공격 증폭력 +4,447" in dealer  # 무기·완갑 1211 x 2 + 방어구 405 x 5
+    assert "스킬 피해 +4.70%" in dealer  # 장신구 (0.37+0.14+0.11) x 5 + 인장 1.60
+    assert "적에게 주는 피해 +33.61%" in dealer  # 기습 12.35 + 질량 19.00 + 기량 2.26
+    assert "공격 속도 +21.55%" in dealer  # 신속 31.55 - 질량 '공격속도' 10.00
+    support = _receipt(SUPPORT)
+    assert "기본 공격력 +8,160" in support  # 연마 600 x 12 + 허리띠 200 x 3 + 팔찌 360
+    assert "기본 공격력 +1.16%" in support  # 위상 0.31 x 3 + 0.23
 
 
-def test_parse_cards_skips_effect_entries_without_name_or_text():
-    """실제 응답에서 Name/Description(Tooltip)이 둘 다 없는 항목이 섞여 나온 적이 있어서
-    (화면에 "None —"으로 깨져 보였음), 그런 항목은 건너뛰어야 한다."""
-    card_data = {"Cards": [], "Effects": [{"Name": None}, {"Description": ""}]}
-    result = parser.parse_cards(card_data)
-    assert result["effects"] == []
-
-
-# ── 종합 효과(효과 영수증) — 전투특성/각인/장비/장신구에서 % 효과를 모아 이름별로 합산 ──
-
-def test_parse_aggregate_effects_sums_same_named_stat_across_sources():
-    stats = [{"Type": "신속", "Tooltip": ["공격 속도가 <font>30.99%</font> 증가합니다."]}]
-    engravings = [{"description": "무력화 공격 시 주는 무력화 수치가 37.00% 증가한다."}]
-    equipment = [{"bonus_effect": "추가 피해 +30.00%"}]
-    accessories = [{"honing_effects": ["낙인력 +8.00%", "낙인력 +2.00%"]}]
-
-    result = parser.parse_aggregate_effects(stats, engravings, equipment, accessories)
-    by_name = {r["name"]: r["text"] for r in result}
-    assert by_name["공격 속도"] == "공격 속도 +30.99%"
-    assert by_name["추가 피해"] == "추가 피해 +30.00%"
-    assert by_name["낙인력"] == "낙인력 +10.00%"  # 8.00 + 2.00 합산
+def test_receipt_skips_values_already_inside_other_numbers():
+    for raw in (DEALER, SUPPORT):
+        names = [e["name"] for e in parser.parse_armory_detail(raw)["aggregate_effects"]]
+        assert "무기 공격력" not in names and "체력" not in names  # 공격력·최대 생명력에 이미 포함
+        assert not any("최대 생명력" in n for n in names)  # 생명 활성력을 환산한 값
+        assert all(len(n) <= 20 for n in names)
 
 
 def test_parse_aggregate_effects_handles_all_none():
-    assert parser.parse_aggregate_effects(None, None, None, None) == []
+    assert parser.parse_aggregate_effects(None, None, None) == []
 
 
-def test_parse_aggregate_effects_drops_sentence_fragments_and_strips_bracket_tags():
-    """팔찌 특수효과 같은 긴 설명 문장이 영수증 항목으로 새어 들어오면 화면이 세로로
-    한없이 길어진다 — 이름이 스탯명 길이를 넘는 항목은 버리고, "[비수] 무기 공격력"
-    같은 대괄호 태그 접두어는 떼고 합산해야 한다."""
-    extras = [
-        {
-            "sections": [
-                {
-                    "header": "팔찌 효과",
-                    "lines": [
-                        "[비수] 무기 공격력 +3000",
-                        "공격 적중 시 대상이 자신 및 파티원에게 받는 성속성 피해량 강화 효과가 3.5% 증가한다.",
-                    ],
-                }
-            ]
-        }
-    ]
-    result = parser.parse_aggregate_effects(None, None, None, None, extras)
-    names = [r["name"] for r in result]
-    assert "무기 공격력" in names  # 대괄호 태그 제거 후 합산
-    assert all(len(n) <= 20 for n in names)  # 문장 조각은 통째로 제외
+# ── 전체 ────────────────────────────────────────────────
+
+def test_detail_has_schema_and_no_removed_sections():
+    detail = parser.parse_armory_detail(DEALER)
+    assert detail["schema"] == 11
+    assert "cards" not in detail
+    assert detail["failed_sections"] == [] and detail["unknown_equipment_types"] == []
+    assert detail["character_class"] == "데빌헌터"
+    assert (detail["using_skill_point"], detail["total_skill_point"]) == (480, 483)
+    assert len(detail["ark_grid"]["cores"]) == 6
 
 
-def test_parse_aggregate_effects_includes_flat_values_and_value_text():
-    """레퍼런스 "효과 영수증"처럼 %가 아닌 고정 수치(최대 마나 +6, 치명 +195)도 합산하고,
-    우측 정렬 표시용 value_text를 제공해야 한다."""
-    accessories = [{"honing_effects": ["낙인력 +8.00%", "최대 마나 +6"]}]
-    extras = [{"sections": [{"header": "팔찌 효과", "lines": ["치명 +100", "치명 +95"]}]}]
-
-    result = parser.parse_aggregate_effects(None, None, None, accessories, extras)
-    by_name = {r["name"]: r["value_text"] for r in result}
-    assert by_name["낙인력"] == "+8.00%"
-    assert by_name["최대 마나"] == "+6"
-    assert by_name["치명"] == "+195"
-
-
-# ── 팔찌/어빌리티 스톤 등 기타 장착 장비 ────────────────────
-
-# 2026-08 사용자가 scripts/inspect_armory.py로 직접 떠서 준 "찬란한 구원자의 팔찌" 원본
-# Tooltip 그대로(아이콘/색 태그 포함) — 색 기반 등급 판정을 실제 API 응답으로 검증한다.
-BRACELET_EFFECT_RAW = (
-    "<img src='emoticon_tooltip_bracelet_locked' vspace='-5'></img> 체력 <FONT COLOR='#91FE02'>+4620</FONT>"
-    "<BR><img src='emoticon_tooltip_bracelet_locked' vspace='-5'></img> 신속 <FONT COLOR='#91FE02'>+67</FONT>"
-    "<BR><img src='emoticon_tooltip_bracelet_changeable' width='20' height='20' vspace='-6'></img>"
-    "몬스터에게 공격 적중 시 8초 동안 대상의 방어력을 <FONT COLOR='#FE9600'>2.5%</FONT> 감소시킨다."
-    "<BR>해당 효과는 한 파티 당 하나만적용된다."
-    "<BR>아군 공격력 강화 효과가 <FONT COLOR='#FE9600'>3%</FONT> 증가한다."
-    "<BR><img src='emoticon_tooltip_bracelet_changeable' width='20' height='20' vspace='-6'></img>"
-    "아군 공격력 강화 효과 <font color='#00B5FF'>+4.00%</font>"
-    "<BR><img src='emoticon_tooltip_bracelet_changeable' width='20' height='20' vspace='-6'></img>"
-    "힘 <FONT COLOR='#CE43FC'>+15168</FONT>"
-)
-
-BRACELET_TOOLTIP = json.dumps(
-    {
-        "Element_001": {"type": "ItemTitle", "value": {"qualityValue": -1}},
-        "Element_004": {
-            "type": "ItemPartBox",
-            "value": {
-                "Element_000": "<FONT COLOR='#A9D0F5'>팔찌 효과</FONT>",
-                "Element_001": BRACELET_EFFECT_RAW,
-            },
-        },
-        "Element_005": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "아이템 획득처", "Element_001": "쿠르잔 전선"},
-        },
-    }
-)
-
-STONE_TOOLTIP = json.dumps(
-    {
-        "Element_001": {"type": "ItemTitle", "value": {"qualityValue": -1}},
-        "Element_004": {
-            "type": "ItemPartBox",
-            "value": {"Element_000": "<FONT COLOR='#A9D0F5'>기본 효과</FONT>", "Element_001": "체력 +30000"},
-        },
-        "Element_005": {
-            "type": "ItemPartBox",
-            "value": {
-                "Element_000": "<FONT COLOR='#A9D0F5'>세공 단계 보너스</FONT>",
-                "Element_001": "각성 Lv.4<BR>구원 Lv.3",
-            },
-        },
-    }
-)
-
-EXTRA_EQUIPMENT = [
-    {"Type": "무기", "Name": "무기는 제외", "Grade": "고대", "Tooltip": "{}"},
-    {"Type": "나침반", "Name": "복래 확장 나침반", "Grade": "유물", "Tooltip": "{}"},
-    {"Type": "보주", "Name": "생명의 대지 보주", "Grade": "유물", "Tooltip": "{}"},
-    {"Type": "어빌리티 스톤", "Name": "위대한 비상", "Icon": "https://example.com/stone.png", "Grade": "유물", "Tooltip": STONE_TOOLTIP},
-    {"Type": "팔찌", "Name": "천선의 구슬치", "Icon": "https://example.com/bracelet.png", "Grade": "고대", "Tooltip": BRACELET_TOOLTIP},
-]
-
-
-def test_parse_extra_equipment_keeps_only_bracelet_stone_orb_in_fixed_order():
-    """팔찌/어빌리티 스톤은 반지 열 아래, 보주는 귀걸이 열 아래에 배치되므로 이 순서로
-    정렬하고, 나침반/부적처럼 전투와 무관한 아이템은 아예 제외해야 한다."""
-    result = parser.parse_extra_equipment(EXTRA_EQUIPMENT)
-    assert [x["type"] for x in result] == ["팔찌", "어빌리티 스톤", "보주"]
-    bracelet = result[0]
-    assert bracelet["name"] == "천선의 구슬치"
-    assert bracelet["grade"] == "고대"
-    assert bracelet["sections"][0]["header"] == "팔찌 효과"
-    assert bracelet["sections"][0]["lines"][0] == "체력 +4620"
-
-
-def test_parse_extra_equipment_skips_non_effect_sections():
-    """아이템 획득처 같은 잡다한 섹션은 제외돼야 한다."""
-    result = parser.parse_extra_equipment(EXTRA_EQUIPMENT)
-    bracelet = result[0]
-    assert all("획득처" not in s["header"] for s in bracelet["sections"])
-
-
-def test_parse_extra_equipment_handles_none():
-    assert parser.parse_extra_equipment(None) == []
-
-
-def test_bracelet_line_tier_reads_font_color():
-    """등급은 수치 추정이 아니라 API가 이미 입혀준 <FONT COLOR>를 그대로 읽는다."""
-    assert parser.bracelet_line_tier("몬스터에게 공격을 <FONT COLOR='#FE9600'>2.5%</FONT> 감소시킨다.") == "상"
-    assert parser.bracelet_line_tier("아군 공격력 강화 효과 <font color='#00B5FF'>+4.00%</font>") == "하"
-    assert parser.bracelet_line_tier("힘 <FONT COLOR='#CE43FC'>+15168</FONT>") == "중"
-
-
-def test_bracelet_line_tier_returns_none_for_unknown_or_missing_color():
-    """등급 3색(상/중/하)에 없는 색(예: 고정 스탯의 연두색)이나 색 자체가 없는 줄은
-    등급을 매기지 않는다 — 틀리게 우기는 것보다 안전하다."""
-    assert parser.bracelet_line_tier("체력 <FONT COLOR='#91FE02'>+4620</FONT>") is None
-    assert parser.bracelet_line_tier("체력 +15000") is None
-    assert parser.bracelet_line_tier("[쇄빙] 방어력 감소 461 증가한다.") is None
-
-
-def test_group_bracelet_option_lines_merges_multi_sentence_special_effect():
-    """조건문 + 부가설명 + "아군 OOO 강화 효과" 보너스로 이어지는 여러 줄(원본 HTML)은
-    한 옵션으로 묶이고, 그 안에 있는 색이 묶음 전체의 등급이 된다. "이름 <색>+숫자</색>"
-    같은 짧은 스탯 줄은 그대로 한 줄 = 한 옵션."""
-    raw_lines = parser._split_raw_html_lines(BRACELET_EFFECT_RAW)
-    options = parser._group_bracelet_option_lines(raw_lines)
-
-    assert options[0] == {"text": "체력 +4620", "tier": None}
-    assert options[1] == {"text": "신속 +67", "tier": None}
-
-    assert options[2]["tier"] == "상"
-    assert options[2]["text"] == (
-        "몬스터에게 공격 적중 시 8초 동안 대상의 방어력을 2.5% 감소시킨다.\n"
-        "해당 효과는 한 파티 당 하나만적용된다.\n"
-        "아군 공격력 강화 효과가 3% 증가한다."
-    )
-
-    assert options[3] == {"text": "아군 공격력 강화 효과 +4.00%", "tier": "하"}
-    assert options[4] == {"text": "힘 +15168", "tier": "중"}
-
-
-def test_parse_extra_equipment_bracelet_lines_carry_tier():
-    result = parser.parse_extra_equipment(EXTRA_EQUIPMENT)
-    bracelet = next(x for x in result if x["type"] == "팔찌")
-    options = bracelet["sections"][0]["options"]
-    by_text = {o["text"]: o["tier"] for o in options}
-    assert by_text["체력 +4620"] is None  # 고정 효과(locked) — 색이 3등급 표에 없음
-    assert by_text["힘 +15168"] == "중"
-    assert by_text["아군 공격력 강화 효과 +4.00%"] == "하"
-    # 어빌리티 스톤 줄에는 팔찌 등급 판정을 적용하지 않는다
-    stone = next(x for x in result if x["type"] == "어빌리티 스톤")
-    assert all(o["tier"] is None for section in stone["sections"] for o in section["options"])
-
-
-# ── 프로필 전투특성 수치 ─────────────────────────────────
-
-PROFILE_STATS = [
-    {"Type": "치명", "Value": "76", "Tooltip": []},
-    {"Type": "특화", "Value": "575", "Tooltip": []},
-    {"Type": "신속", "Value": "1804", "Tooltip": []},
-    {"Type": "제압", "Value": "75", "Tooltip": []},
-    {"Type": "인내", "Value": "71", "Tooltip": []},
-    {"Type": "숙련", "Value": "71", "Tooltip": []},
-    {"Type": "최대 생명력", "Value": "405670", "Tooltip": []},
-    {"Type": "공격력", "Value": "184894", "Tooltip": []},
-]
-
-
-def test_parse_profile_stats_extracts_attack_hp_and_combat_stats_in_game_order():
-    result = parser.parse_profile_stats(PROFILE_STATS)
-    assert result["attack_power"] == "184,894"
-    assert result["max_hp"] == "405,670"
-    assert [s["type"] for s in result["combat"]] == ["치명", "특화", "신속", "제압", "인내", "숙련"]
-    assert result["combat"][0]["value"] == "76"
-
-
-def test_parse_profile_stats_handles_none():
-    result = parser.parse_profile_stats(None)
-    assert result == {"attack_power": None, "max_hp": None, "combat": []}
-
-
-# ── 보석: 스킬 매핑 + 피해/쿨감 분류 + 총합 ─────────────────
-
-GEM_DATA_WITH_SKILLS = {
-    "Gems": [
-        {"Slot": 0, "Name": "9레벨 광휘의 보석", "Level": 9, "Grade": "유물", "Icon": "https://example.com/g0.png", "Tooltip": "{}"},
-        {"Slot": 1, "Name": "8레벨 광휘의 보석", "Level": 8, "Grade": "유물", "Icon": "https://example.com/g1.png", "Tooltip": "{}"},
-    ],
-    "Effects": {
-        "Description": "장착 중인 보석 효과",
-        "Skills": [
-            {
-                "GemSlot": 0,
-                "Name": "송고한 도약",
-                "Icon": "https://example.com/skill-doyak.png",
-                "Description": ["피해 40.00% 증가", "지원 효과 9.00% 증가", "기본 공격력 1.00% 증가"],
-            },
-            {
-                "GemSlot": 1,
-                "Name": "계시의 검",
-                "Icon": "https://example.com/skill-gyesi.png",
-                "Description": ["재사용 대기시간 20.00% 감소", "기본 공격력 0.80% 증가"],
-            },
-        ],
-    },
-}
-
-
-def test_parse_gems_maps_skill_name_and_icon_from_effects():
-    result = parser.parse_gems(GEM_DATA_WITH_SKILLS)
-    assert result[0]["skill_name"] == "송고한 도약"
-    assert result[0]["skill_icon"] == "https://example.com/skill-doyak.png"
-    assert result[1]["skill_name"] == "계시의 검"
-
-
-def test_parse_gems_classifies_damage_vs_cooldown():
-    result = parser.parse_gems(GEM_DATA_WITH_SKILLS)
-    assert result[0]["kind"] == "피해"
-    assert result[1]["kind"] == "쿨감"
-
-
-def test_parse_gems_classifies_by_name_when_no_effect_text():
-    gem_data = {"Gems": [{"Slot": 0, "Name": "10레벨 겁화의 보석", "Level": 10, "Grade": "고대", "Tooltip": "{}"}]}
-    result = parser.parse_gems(gem_data)
-    assert result[0]["kind"] == "피해"
-
-
-def test_summarize_gems_groups_and_totals():
-    gems = parser.parse_gems(GEM_DATA_WITH_SKILLS)
-    summary = parser.summarize_gems(gems)
-    assert len(summary["damage"]) == 1
-    assert len(summary["cooldown"]) == 1
-    assert summary["base_attack_total"] == "1.80%"  # 1.00 + 0.80
-    assert summary["support_total"] == "9.00%"
-
-
-def test_summarize_gems_handles_empty():
-    summary = parser.summarize_gems([])
-    assert summary["damage"] == []
-    assert summary["base_attack_total"] is None
-
-
-def test_summarize_gems_falls_back_to_tooltip_effect_for_missing_items():
-    """스킬 매핑(Effects.Skills) 설명에 기본 공격력이 빠져 있어도, 보석 툴팁 효과 본문에
-    있으면 총합에 반영돼야 한다 (실서비스에서 기본 공격력 총합이 0으로 비던 문제)."""
-    gems = [
-        {
-            "kind": "쿨감",
-            "effect_lines": ["재사용 대기시간 20.00% 감소"],  # 매핑 설명엔 기본 공격력 없음
-            "effect": "재사용 대기시간 20.00% 감소\n기본 공격력 0.80% 증가\n지원 효과 2.00% 증가",
-        }
-    ]
-    summary = parser.summarize_gems(gems)
-    assert summary["base_attack_total"] == "0.80%"
-    assert summary["support_total"] == "2.00%"
-
-
-# ── 아크패시브 구조화 노드 ───────────────────────────────
-
-def test_parse_ark_passive_builds_structured_nodes():
-    result = parser.parse_ark_passive(ARK_PASSIVE)
-    nodes = result["nodes_by_category"]["진화"]
-    assert nodes[0] == {"tier": 1, "name": "예리한 둔기", "level": 2, "icon": None}
-    realization = result["nodes_by_category"]["깨달음"]
-    assert realization[0]["tier"] == 1
-    assert realization[0]["name"] == "해방자"
-    assert realization[0]["level"] == 1
-
-
-def test_parse_ark_passive_node_falls_back_to_raw_text_when_unparsable():
-    ark = {"Effects": [{"Name": "진화", "Description": "특이한 형식의 효과"}]}
-    result = parser.parse_ark_passive(ark)
-    node = result["nodes_by_category"]["진화"][0]
-    assert node["tier"] is None
-    assert node["name"] == "특이한 형식의 효과"
-
-
-def test_parse_armory_detail_attaches_stone_engravings_to_stone_card():
-    """어빌리티 스톤 카드에 "어떤 각인이 세공 몇 레벨인지"를 각인 목록(AbilityStoneLevel)에서
-    가져와 붙인다 — 스톤 Tooltip 자체는 구조가 달라 직접 파싱하지 않는다."""
-    raw = {
-        "ArmoryProfile": {"CharacterName": "테스트"},
-        "ArmoryEquipment": EXTRA_EQUIPMENT,
-        "ArmoryEngraving": ENGRAVING_SAMPLE,
-    }
-    result = parser.parse_armory_detail(raw)
-    stone = next(x for x in result["extra_equipment"] if x["type"] == "어빌리티 스톤")
-    assert stone["stone_engravings"] == [{"name": "각성", "level": 3}]
-    bracelet = next(x for x in result["extra_equipment"] if x["type"] == "팔찌")
-    assert "stone_engravings" not in bracelet
-
-
-# ── parse_armory_detail: 스킬-보석 배지 연결 ─────────────────
-
-def test_parse_armory_detail_attaches_gems_to_matching_skills():
-    raw = {
-        "ArmoryProfile": {"CharacterName": "테스트", "UsingSkillPoint": 480, "TotalSkillPoint": 483},
-        "ArmorySkills": SKILLS,
-        "ArmoryGem": {
-            "Gems": [{"Slot": 0, "Name": "8레벨 광휘의 보석", "Level": 8, "Grade": "유물", "Tooltip": "{}"}],
-            "Effects": {
-                "Skills": [
-                    {"GemSlot": 0, "Name": "계시의 검", "Icon": "x", "Description": ["재사용 대기시간 20.00% 감소"]}
-                ]
-            },
-        },
-    }
-    result = parser.parse_armory_detail(raw)
-    skill = next(s for s in result["skills"] if s["name"] == "계시의 검")
-    assert skill["gems"] == [{"level": 8, "kind": "쿨감", "name": "광휘의 보석"}]
-    assert result["using_skill_point"] == 480
-    assert result["total_skill_point"] == 483
-    assert result["gem_summary"]["cooldown"][0]["skill_name"] == "계시의 검"
+def test_web_render_fixture_is_the_current_parser_output():
+    """웹 렌더 테스트는 봇 코드를 불러오지 않고 저장된 결과를 쓴다 — 파서를 바꾸면 이 파일도 다시 만들어야 한다
+    ({키: parse_armory_detail(raw)}를 json.dumps(ensure_ascii=False, indent=1)로 저장)."""
+    saved = json.loads((ROOT / "webapp/tests/fixtures/armory_v11_detail.json").read_text(encoding="utf-8"))
+    assert saved == {key: parser.parse_armory_detail(raw) for key, raw in RAW.items()}

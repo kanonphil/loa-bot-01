@@ -25,11 +25,13 @@ async def _record_alert(kind: str, signature: str, detail: str, example: str) ->
 
 async def _merge_failed_sections(detail: dict, previous: dict | None, character_name: str) -> dict:
     """파싱에 실패한 구역은 이전 캐시의 같은 구역으로 되돌리고 stale_sections에 적는다.
-    이전 캐시도 없으면 빈 값 그대로 두되, 화면이 '반영 중'으로 표시하도록 똑같이 적는다."""
+    판 번호(schema)가 다른 캐시는 구역 모양이 달라 섞지 않는다. 쓸 수 있는 이전 캐시가 없으면 빈 값 그대로 두되, 화면이 '반영 중'으로 표시하도록 똑같이 적는다."""
     failed = detail.get("failed_sections") or []
     reasons = detail.pop("failed_reasons", {}) or {}
     stale: list[str] = []
     old = (previous or {}).get("detail") or {}
+    if old.get("schema") != detail.get("schema"):
+        old = {}
     for section in failed:
         for key in ARMORY_SECTIONS.get(section, ()):
             if key in old:
@@ -40,18 +42,9 @@ async def _merge_failed_sections(detail: dict, previous: dict | None, character_
         await _record_alert("new_equipment_type", f"new_equipment_type:{t}", f"처음 보는 장비 부위: {t}", character_name)
     if stale:
         detail["stale_sections"] = stale
-        detail["stale_since"] = (previous or {}).get("synced_at")
+        detail["stale_since"] = (previous or {}).get("synced_at") if old else None
     else:
         detail.pop("stale_sections", None)
-    return detail
-
-
-async def _with_flags(detail: dict) -> dict:
-    try:
-        from bot.database import schema_part2
-        detail["part2_mode"] = await schema_part2.get_part2_mode()
-    except Exception:
-        detail["part2_mode"] = False
     return detail
 
 
@@ -64,7 +57,7 @@ async def get_character_armory_detail(discord_id: str, character_name: str) -> d
     if cached:
         detail = cached["detail"]
         detail["synced_at"] = cached["synced_at"]
-        return await _with_flags(detail)
+        return detail
     return await sync_character_armory_detail(discord_id, character_name)
 
 
@@ -84,10 +77,12 @@ async def sync_character_armory_detail(discord_id: str, character_name: str) -> 
     except RuntimeError as e:
         return {"error": str(e)}
 
-    if raw is None:
-        return {"error": "캐릭터 정보를 찾을 수 없습니다."}
-
     previous = await db.get_character_armory_cache(discord_id, character_name)
+    if loa.is_empty_armory(raw):
+        # 저장하지 않는다 — 예전에 받아 둔 정보가 있으면 그대로 남는다.
+        kept = " 이전에 받아 둔 정보는 그대로 있습니다." if previous else ""
+        return {"error": loa.ARMORY_EMPTY_MESSAGE + kept}
+
     try:
         detail = parse_armory_detail(raw)
     except Exception as e:
@@ -128,4 +123,4 @@ async def sync_character_armory_detail(discord_id: str, character_name: str) -> 
         cached = await db.get_character_armory_cache(discord_id, character_name)
         detail["synced_at"] = cached["synced_at"] if cached else None
 
-    return await _with_flags(detail)
+    return detail
