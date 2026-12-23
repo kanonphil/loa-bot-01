@@ -9,7 +9,7 @@ import json
 from contextlib import aclosing
 
 from fastapi import APIRouter, Depends, Request
-from starlette.responses import StreamingResponse
+from starlette.responses import PlainTextResponse, StreamingResponse
 
 from webapp import party_events, sse
 from webapp.auth.dependencies import get_current_user
@@ -22,14 +22,22 @@ def _render(event) -> str:
     return f"event: parties-changed\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
 
+TOO_MANY = "실시간 연결이 너무 많습니다. 쓰지 않는 탭을 닫아 주세요."
+
+
 async def _stream(request: Request):
+    discord_id = (request.session.get("user") or {}).get("discord_id")
     queue = party_events.subscribe()
     # aclosing: 바깥 제너레이터가 닫힐 때 안쪽 sse.stream도 같이 닫혀 구독이 확실히 해제된다.
-    async with aclosing(sse.stream(request, queue, party_events.unsubscribe, _render)) as inner:
+    async with aclosing(sse.stream(
+        request, queue, party_events.unsubscribe, _render, slot=("parties", discord_id) if discord_id else None,
+    )) as inner:
         async for chunk in inner:
             yield chunk
 
 
 @router.get("/events/parties")
 async def party_events_stream(request: Request, user: dict = Depends(get_current_user)):
+    if not sse.has_room("parties", user["discord_id"]):
+        return PlainTextResponse(TOO_MANY, status_code=429)
     return StreamingResponse(_stream(request), media_type="text/event-stream")
