@@ -76,3 +76,24 @@ def test_stalled_connection_does_not_queue_events_forever():
         assert queue.qsize() == sse.MAX_QUEUED_EVENTS
 
     asyncio.run(run())
+
+
+def test_party_stream_counts_the_logged_in_user():
+    """실제 라우트가 쓰는 제너레이터(events._stream)가 세션의 유저로 연결 수를 센다."""
+    from webapp.routes import events
+
+    class _SessionRequest(_Request):
+        session = {"user": {"discord_id": "111"}}
+
+    async def run():
+        gen = events._stream(_SessionRequest())
+        task = asyncio.ensure_future(gen.__anext__())
+        await asyncio.sleep(0)
+        for queue in list(party_events._subscribers):
+            queue.put_nowait({"type": "slots", "message_id": "m1"})
+        await task
+        assert sse._open == {("parties", "111"): 1}
+        await gen.aclose()
+        assert sse._open == {}
+
+    asyncio.run(run())

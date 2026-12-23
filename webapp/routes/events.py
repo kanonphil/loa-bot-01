@@ -26,7 +26,7 @@ TOO_MANY = "실시간 연결이 너무 많습니다. 쓰지 않는 탭을 닫아
 
 
 async def _stream(request: Request):
-    discord_id = (request.session.get("user") or {}).get("discord_id")
+    discord_id = ((getattr(request, "session", None) or {}).get("user") or {}).get("discord_id")
     queue = party_events.subscribe()
     # aclosing: 바깥 제너레이터가 닫힐 때 안쪽 sse.stream도 같이 닫혀 구독이 확실히 해제된다.
     async with aclosing(sse.stream(
