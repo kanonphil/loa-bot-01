@@ -7,7 +7,7 @@ from fastapi import APIRouter, Request
 from starlette.responses import RedirectResponse
 
 from webapp import config
-from webapp.auth import discord_oauth
+from webapp.auth import discord_oauth, session_revocation
 from webapp.auth.dependencies import remember_registered
 from webapp.clients import bot_client
 from webapp.templating import templates
@@ -77,6 +77,7 @@ async def callback(
     else:
         avatar_url = f"https://cdn.discordapp.com/embed/avatars/{(int(discord_id) >> 22) % 6}.png"
 
+    request.session["sid"] = session_revocation.new_sid()
     request.session["user"] = {
         "discord_id": discord_id,
         "username": discord_user.get("username"),
@@ -92,6 +93,9 @@ async def callback(
 @router.post("/logout")
 async def logout(request: Request):
     """로그아웃은 POST만(로그아웃 버튼은 폼) — CSRF 미들웨어(webapp/csrf.py)가 같은 사이트 출처인지 확인한다."""
+    # 쿠키만 지우면 복사해 둔 쿠키는 계속 통한다 — 이 세션의 sid를 막아 둔다
+    if request.session.get("user"):
+        await session_revocation.revoke(request.session.get("sid"))
     request.session.clear()
     return RedirectResponse("/", status_code=303)
 

@@ -58,6 +58,9 @@ def _reset_auth_and_guild_state():
 
     from webapp import rate_limit
 
+    from webapp.auth import session_revocation
+
+    session_revocation.reset()
     dependencies.clear_registration_cache()
     _reset_party_events()
     rate_limit.reset()  # 테스트끼리 IP("testclient")가 같아 횟수가 쌓이지 않게
