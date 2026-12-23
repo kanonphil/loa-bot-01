@@ -736,11 +736,19 @@ async def admin_stats_page(
     return await _render(request, "admin_stats.html", user, "admin_stats", ctx)
 
 
+def _csv_cell(value):
+    """엑셀·구글 시트는 = + - @ 로 시작하는 칸을 수식으로 실행한다 — 글자 칸은 앞에 '를 붙여 글자로만 읽히게 한다."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
+
+
 def _csv_response(filename: str, header: list[str], rows: list[list]) -> Response:
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(header)
-    writer.writerows(rows)
+    writer.writerows([_csv_cell(v) for v in row] for row in rows)
+    filename = "".join(ch for ch in filename if ch.isalnum() or ch in "-_.") or "export.csv"
     # BOM — 엑셀이 UTF-8 한글을 깨뜨리지 않게
     return Response(
         "﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",

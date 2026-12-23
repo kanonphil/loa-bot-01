@@ -56,6 +56,12 @@ CREATE TABLE IF NOT EXISTS poll_state (
     value TEXT NOT NULL
 );
 
+-- 로그아웃한 세션(sid) — 만료 시각(epoch 초)까지 그 쿠키를 받지 않는다(webapp/auth/session_revocation.py).
+CREATE TABLE IF NOT EXISTS revoked_sessions (
+    sid        TEXT PRIMARY KEY,
+    expires_at REAL NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON notifications(created_at);
 """
 

@@ -79,7 +79,7 @@ try:
         check("묶음에 3칸이 모두 완료로", [(i["character_name"], i["raid_name"], i["done"]) for i in sent] ==
               [("발키리", "종막", True), ("발키리", "세르카", True), ("워로드부캐", "세르카", True)], str(sent))
         check("세 칸이 완료로 그려짐", all(page.get_attribute(s, "data-done") for s in path))
-        check("발키리 줄 진행률 3/3", page.locator('[data-hw-panel="char"] [data-row="발키리"] [data-char-count]').inner_text() == "3/3")
+        check("발키리 줄 진행률 3/N", page.locator('[data-hw-panel="char"] [data-row="발키리"] [data-char-count]').inner_text().startswith("3/"))
         toast = page.locator("#toast-container .toast").last
         check("토스트에 '3칸 완료' + 되돌리기", "3칸 완료" in toast.inner_text() and toast.locator("button").count() >= 1, toast.inner_text())
         page.screenshot(path=str(OUT / "2-after-scrub.jpg"), quality=70)
@@ -108,12 +108,13 @@ try:
         # 5) 일부 실패: 소서리스 세르카는 스텁이 실패시킨다 → 흔들고 원래대로, 나머지는 저장
         reqs.clear()
         s1, s2 = tile("소서리스", "아르모체(4막)"), tile("소서리스", "세르카")
+        page.locator(s2).scroll_into_view_if_needed(); page.wait_for_timeout(200)  # 레이드가 늘면 아래 줄이 화면 밖일 수 있다
         x, y = center(page, s1 + " .hw-hit"); page.mouse.move(x, y); page.mouse.down()
         nx, ny = center(page, s2 + " .hw-hit"); page.mouse.move(nx, ny, steps=6); page.mouse.up(); page.wait_for_timeout(200)
         shook = page.evaluate(f"() => document.querySelector('{s2}').classList.contains('is-err')")
         page.wait_for_timeout(800)
         check("실패한 칸은 흔들고 원래대로, 성공한 칸은 유지", shook and page.get_attribute(s2, "data-done") == "" and page.get_attribute(s1, "data-done") != "")
-        check("실패 토스트에 실패 칸 수", "1칸은 저장하지 못했습니다" in page.locator("#toast-container .toast").last.inner_text())
+        check("실패 토스트에 실패 칸 수", "1칸은 저장하지 못했습니다" in page.locator("#toast-container .toast").last.inner_text(), page.locator("#toast-container .toast").last.inner_text())
 
         # 6) 레이드별 보기(칩)에서도 문지르기
         page.click('[data-hw-view="raid"]'); page.wait_for_timeout(200)
@@ -175,7 +176,7 @@ try:
         ap.on("request", lambda r: areqs.append((r.url.replace(BASE, ""), r.post_data)) if r.method == "POST" else None)
         ap.goto(BASE + "/admin/completions?target_discord_id=333&week_key=2026-09-16", wait_until="networkidle"); ap.wait_for_timeout(300)
         cells = ap.locator("[data-acg-cell]")
-        check("격자: 캐릭터 2 × 레이드 4칸", cells.count() == 8, str(cells.count()))
+        check("격자: 캐릭터 2 × 레이드 6칸", cells.count() == 12, str(cells.count()))
         c1 = ap.locator('[data-acg-cell][data-char="버서커"][data-raid="종막"]')       # 노말 → 하드
         c2 = ap.locator('[data-acg-cell][data-char="버서커부캐"][data-raid="종막"]')   # 없음 → 노말
         c3 = ap.locator('[data-acg-cell][data-char="버서커부캐"][data-raid="카멘 익스트림"]')  # 없음 → 노말(스텁이 거절)

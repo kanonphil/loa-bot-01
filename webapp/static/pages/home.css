@@ -59,7 +59,7 @@
 /* ── 큰 칸 / 작은 칸 ── */
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 16px; align-items: start; }
 .home-main, .home-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.home-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; min-width: 0; }
+.home-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; min-width: 0; }
 
 /* ── 할 일 ── */
 .hc-todo .item { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: 10px; border-top: 1px solid var(--hc-line); min-width: 0; }

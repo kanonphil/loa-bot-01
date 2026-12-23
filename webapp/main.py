@@ -22,6 +22,7 @@ from webapp.body_limit import BodySizeLimitMiddleware
 from webapp.rate_limit import RateLimitMiddleware
 from webapp.security_headers import SecurityHeadersMiddleware
 from webapp.clients import bot_client
+from webapp.auth import session_revocation
 from webapp.auth.dependencies import AdminModeOff, NotAuthenticated
 from webapp.flash import redirect_with_toast
 from webapp.routes import (
@@ -78,6 +79,7 @@ async def _cleanup_loop() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await notification_store.init_db()
+    await session_revocation.load()
     await guild_info.refresh()
     cleanup_task = asyncio.create_task(_cleanup_loop())
     party_poll_task = asyncio.create_task(party_events.poll_loop())

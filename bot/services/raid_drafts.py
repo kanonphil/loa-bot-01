@@ -236,8 +236,9 @@ def html_to_lines(html: str) -> tuple[list[str], str]:
     lines = []
     for raw in text.split("\n"):
         line = re.sub(r"[ \t ​]+", " ", raw).strip()
-        line = re.sub(r"(\s*\|\s*)+$", "", line)
-        line = re.sub(r"^(\s*\|\s*)+", "", line)
+        # 양 끝의 빈 칸 구분자 제거 — 묶음 반복((\s*\|\s*)+)은 빈 칸이 많은 줄에서 시간이 폭증한다
+        line = re.sub(r"[\s|]+$", "", line)
+        line = re.sub(r"^[\s|]+", "", line)
         if line:
             lines.append(_normalize_quotes(line))
     return lines, re.sub(r"\s+", " ", p.title).strip()

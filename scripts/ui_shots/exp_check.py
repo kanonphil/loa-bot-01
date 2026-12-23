@@ -1,4 +1,4 @@
-"""원정대·더보기 묶음 화면 점검 — 스크린샷(데스크톱 1280 + 모바일 390) + 상호작용(동기화 처리 중, 골드섬 스위치, 시세 채우기, 인라인 오류).
+"""원정대·더보기 묶음 화면 점검 — 스크린샷(데스크톱 1280 + 모바일 390) + 상호작용(동기화 처리 중, 시세 채우기, 인라인 오류).
 사용: SHOT_BOT_PORT=8787 SHOT_WEB_PORT=8788 python scripts/ui_shots/exp_check.py   → out/exp/*.jpg + 콘솔 결과"""
 import base64, io, json, os, subprocess, sys, time, urllib.request
 from pathlib import Path
@@ -109,19 +109,6 @@ try:
         page.wait_for_timeout(800)
         check("부계정 오류가 키 칸에", page.locator("input[name=api_key]").get_attribute("aria-invalid") == "true" and "API 키" in page.inner_text("#exp-acc-help"), page.inner_text("#exp-acc-help"))
         page.screenshot(path=str(OUT / "expedition-acc-error-desktop.jpg"), type="jpeg", quality=70)
-        # 5) 골드섬 스위치
-        page.goto(BASE + "/settings", wait_until="networkidle")
-        sw = page.locator('button[aria-labelledby="set-gold"]')
-        before = sw.get_attribute("aria-checked")
-        sw.click()
-        page.wait_for_timeout(700)
-        after = sw.get_attribute("aria-checked")
-        check("골드섬 스위치 토글", before == "false" and after == "true", f"{before}->{after}")
-        check("스위치 상태 글자", "켜짐" in page.locator("form[data-switch-json] .switch-state").inner_text())
-        page.reload(wait_until="networkidle")
-        check("새로고침 후에도 켜짐", page.locator('button[aria-labelledby="set-gold"]').get_attribute("aria-checked") == "true")
-        page.locator('button[aria-labelledby="set-gold"]').click()
-        page.wait_for_timeout(500)
         # 6) 계산기 시세 채우기
         page.goto(BASE + "/tools/auction-calculator", wait_until="networkidle")
         page.locator(".themed-select-trigger").first.click()

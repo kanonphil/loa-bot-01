@@ -550,3 +550,19 @@ def test_home_gold_card_splits_bound_gold(client):
     body = get_home(client, sm=sm).text
     assert "캐릭터당 주 2회" in body and "남은 횟수 2회" in body and "111,500" in body and "86,500" in body
     assert "귀속만" in body and "나머지 캐릭터는 귀속 골드만" in body and "파티 모드 기준" in body
+
+
+def test_home_tiles_show_gold_and_fragment_carries_unpaid_rows(client):
+    """칸에 고른 난이도의 일반/귀속, /main/gold 조각에는 캐릭터별 합계와 골드 없는 칸(home.js가 읽는다)."""
+    raids = {name: {"difficulties": {"하드": {"clear_gold": g, "bound_gold": b, "party_mode": True}}}
+             for name, g, b in (("가", 50000, 25000), ("나", 42000, 31500), ("다", 40000, 40000))}
+    char = _char("발키리", 1750, raids=[_raid(n, n, ["하드"]) for n in raids], gold=(0, 92000))
+    sm = summary([char], extreme=False, gold={"earned": 0, "total": 92000})
+    with respx.mock:
+        log_in(client)
+        mock_home(sm=sm)
+        respx.get(f"{B}/raids").mock(return_value=httpx.Response(200, json=raids))
+        home = client.get("/main").text
+        part = client.get("/main/gold").text
+    assert "일반 25,000" in home and "귀속 31,500" in home and "골드 없음" in home
+    assert 'data-gold-char="발키리"' in part and 'data-total="92000"' in part and 'data-unpaid="다|"' in part

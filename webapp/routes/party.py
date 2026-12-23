@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from starlette.responses import JSONResponse, RedirectResponse
 
 from webapp import config, party_events, party_logic
-from webapp.auth.dependencies import get_current_user, require_admin
+from webapp.auth.dependencies import AdminModeOff, get_current_user, require_admin
 from webapp.clients import bot_client, bot_party
 from webapp.flash import redirect_with_toast
 from webapp.format import KST, _parse, party_view, period_view
@@ -509,6 +509,16 @@ def _redirect_with_result(
     return redirect_with_toast(f"/parties/{message_id}", done)
 
 
+async def leader_or_admin_mode(message_id: str, user: dict = Depends(get_current_user)) -> dict:
+    """파티장 관리 동작(마감·강퇴·일정 변경·초대 등)용 — 봇은 관리자면 파티장이 아니어도 통과시키므로,
+    관리자 모드가 꺼진 관리자는 여기서 일반 유저처럼 본인이 파티장인 공대만 다루게 한다."""
+    if user.get("is_admin") and not user.get("admin_mode"):
+        party = await bot_client.get_party(message_id)
+        if party and party.get("leader_id") != user["discord_id"]:
+            raise AdminModeOff()
+    return user
+
+
 @router.post("/parties/{message_id}/join")
 async def join(
     request: Request,
@@ -546,14 +556,14 @@ async def invite(
     message_id: str,
     target_discord_id: str = Form(...),
     slot_number: int = Form(...),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     result = await bot_client.create_invite(message_id, user["discord_id"], target_discord_id, slot_number)
     return _redirect_with_result(message_id, result, "초대를 보내지 못했습니다.", "초대를 보냈습니다. 상대가 1시간 안에 응답하면 슬롯이 채워집니다.")
 
 
 @router.get("/parties/{message_id}/guest-invite")
-async def guest_invite_form(request: Request, message_id: str, user: dict = Depends(get_current_user)):
+async def guest_invite_form(request: Request, message_id: str, user: dict = Depends(leader_or_admin_mode)):
     """게스트(API 미등록 서버 멤버) 초대 폼 — 디스코드 GuestUserSelectView의 웹판.
     서버 멤버 전체를 훑는 조회라 상세 페이지를 열 때마다 하지 않고, 파티장이
     "게스트 초대" 버튼을 눌렀을 때만 htmx로 불러온다."""
@@ -571,7 +581,7 @@ async def invite_guest(
     message_id: str,
     target_discord_id: str = Form(...),
     slot_number: int = Form(...),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     # 초대 자체는 등록 유저 초대와 같은 경로 — 수락하는 쪽(디스코드 DM)에서 API 미등록이면
     # 게스트 흐름(캐릭터 닉네임 입력 → 관리자 키로 조회)으로 이어진다.
@@ -669,7 +679,7 @@ async def switch_role_submit(
 
 @router.post("/parties/{message_id}/close")
 async def close_party(
-    request: Request, message_id: str, user: dict = Depends(get_current_user)
+    request: Request, message_id: str, user: dict = Depends(leader_or_admin_mode)
 ):
     result = await bot_client.close_party(message_id, user["discord_id"])
     return _redirect_with_result(message_id, result, "마감하지 못했습니다.", "모집을 마감했습니다.")
@@ -677,7 +687,7 @@ async def close_party(
 
 @router.post("/parties/{message_id}/reopen")
 async def reopen_party(
-    request: Request, message_id: str, user: dict = Depends(get_current_user)
+    request: Request, message_id: str, user: dict = Depends(leader_or_admin_mode)
 ):
     result = await bot_client.reopen_party(message_id, user["discord_id"])
     return _redirect_with_result(message_id, result, "재개하지 못했습니다.", "모집을 다시 열었습니다.")
@@ -685,7 +695,7 @@ async def reopen_party(
 
 @router.post("/parties/{message_id}/clear")
 async def clear_party(
-    request: Request, message_id: str, user: dict = Depends(get_current_user)
+    request: Request, message_id: str, user: dict = Depends(leader_or_admin_mode)
 ):
     result = await bot_client.clear_party(message_id, user["discord_id"])
     return _redirect_with_result(message_id, result, "클리어 처리하지 못했습니다.", "클리어 처리했습니다. 참여자 전원의 이번 주 완료 체크가 자동 반영됐습니다.")
@@ -696,7 +706,7 @@ async def cancel_party(
     request: Request,
     message_id: str,
     reason: str = Form(""),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     result = await bot_client.cancel_party(message_id, user["discord_id"], reason.strip()[:200] or None)
     if not result.get("success"):
@@ -712,7 +722,7 @@ async def kick_member(
     request: Request,
     message_id: str,
     target_discord_id: str = Form(...),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     result = await bot_client.kick_member(message_id, user["discord_id"], target_discord_id)
     return _redirect_with_result(message_id, result, "강제 퇴장시키지 못했습니다.", "강제 퇴장시켰습니다.")
@@ -724,7 +734,7 @@ async def reschedule_party(
     message_id: str,
     scheduled_datetime: str = Form(...),
     memo: str | None = Form(None),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     # 메모는 이제 /memo로 따로 저장한다. 예전 폼처럼 memo 필드를 보내면 그대로 반영하고,
     # 필드가 아예 없으면 봇에 memo를 빼고 보내 기존 메모를 유지한다.
@@ -742,7 +752,7 @@ async def update_party_memo(
     request: Request,
     message_id: str,
     memo: str = Form(""),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     """메모만 저장 — 일정 변경과 달리 파티원에게 DM이 가지 않는다."""
     result = await bot_client.update_party_memo(message_id, user["discord_id"], memo.strip()[:150] or None)
@@ -754,7 +764,7 @@ async def transfer_leader(
     request: Request,
     message_id: str,
     new_leader_discord_id: str = Form(...),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     result = await bot_client.transfer_leader(
         message_id, user["discord_id"], new_leader_discord_id
@@ -768,7 +778,7 @@ async def edit_party_difficulty(
     message_id: str,
     difficulty: str = Form(...),
     proficiency: str = Form(...),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(leader_or_admin_mode),
 ):
     result = await bot_client.edit_party_difficulty(
         message_id, user["discord_id"], difficulty, proficiency

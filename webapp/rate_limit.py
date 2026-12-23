@@ -5,6 +5,7 @@
 
 한도는 길드원이 평소 쓰는 양의 몇 배로 넉넉히 잡았다(같은 PC방·공유기에서 여러 명이 써도 걸리지 않게).
 실시간 연결(/events/*)·정적 파일·헬스 체크는 세지 않는다."""
+import ipaddress
 import time
 from collections import deque
 
@@ -26,13 +27,29 @@ def reset() -> None:
     _hits.clear()
 
 
+def _bucket(ip: str) -> str:
+    """횟수를 세는 단위. IPv6는 회선 하나에 /64(주소 2^64개)가 통째로 배정되므로 주소 하나하나로 세면
+    요청마다 주소를 바꿔 한도를 피할 수 있다 — 앞 64비트로 묶는다. IPv4·형식이 틀린 값은 그대로."""
+    if ":" not in ip:
+        return ip
+    try:
+        addr = ipaddress.ip_address(ip.split("%", 1)[0])
+    except ValueError:
+        return ip[:64]
+    if addr.version == 6:
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.ip_network((int(addr) >> 64 << 64, 64)).network_address) + "/64"
+    return str(addr)
+
+
 def client_ip(scope) -> str:
     headers = {k.lower(): v for k, v in scope.get("headers", [])}
     ip = headers.get(b"cf-connecting-ip") or b""
     if ip:
-        return ip.decode("latin-1").strip()
+        return _bucket(ip.decode("latin-1").strip())
     client = scope.get("client")
-    return client[0] if client else "?"
+    return _bucket(client[0]) if client else "?"
 
 
 def _check(key: tuple[str, str], window: int, limit: int, now: float) -> float | None:

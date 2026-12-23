@@ -5,6 +5,7 @@ import httpx
 from fastapi import Depends, HTTPException, Request, status
 
 from webapp import config
+from webapp.auth import session_revocation
 from webapp.clients import bot_client
 
 logger = logging.getLogger("webapp.auth")
@@ -66,6 +67,14 @@ async def get_current_user(request: Request) -> dict:
     user = request.session.get("user")
     if not user:
         raise NotAuthenticated()
+    sid = request.session.get("sid")
+    if session_revocation.is_revoked(sid):
+        # 로그아웃한 세션의 쿠키를 다시 들고 온 경우
+        request.session.clear()
+        raise NotAuthenticated()
+    if not sid:
+        # sid가 생기기 전에 로그인한 세션 — 다시 로그인시키지 않고 지금 붙인다
+        request.session["sid"] = session_revocation.new_sid()
     discord_id = user.get("discord_id")
     if not discord_id or not await _still_registered(discord_id):
         request.session.clear()
