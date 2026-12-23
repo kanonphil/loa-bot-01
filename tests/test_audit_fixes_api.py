@@ -228,19 +228,19 @@ def test_notify_all_rejects_identical_broadcast_within_window(client, monkeypatc
 
 def test_raid_check_summary_shape(client):
     week = db.get_week_key()
-    asyncio.run(db.add_completion(ME, "본캐", "종막", "노말", week))
-    asyncio.run(db.set_selected_raids(ME, "본캐", ["종막", "세르카"]))
+    asyncio.run(db.add_completion(ME, "본캐", "지평의 성당", "노말", week))
+    asyncio.run(db.set_selected_raids(ME, "본캐", ["지평의 성당", "세르카"]))
     data = client.get("/api/internal/raid-check-summary", params={"discord_id": ME}, headers=WEB).json()
     assert data["week_key"] == week
     assert set(data) >= {"characters", "raids", "categories", "support_classes", "extreme"}
     char = data["characters"][0]
     assert char["character_name"] == "본캐" and char["is_support"] is True
-    assert char["completions"] == ["종막_노말"]
-    assert char["selection"] == {"customized": True, "selected_raids": ["종막", "세르카"]} or \
+    assert char["completions"] == ["지평의 성당_노말"]
+    assert char["selection"] == {"customized": True, "selected_raids": ["지평의 성당", "세르카"]} or \
         char["selection"]["customized"] is True
     names = [r["raid_name"] for r in char["applicable_raids"]]
-    assert "종막" in names and "account_label" in char
-    assert set(char["visible_raid_names"]) <= {"종막", "세르카"}
+    assert "지평의 성당" in names and "account_label" in char
+    assert set(char["visible_raid_names"]) <= {"지평의 성당", "세르카"}
     assert char["done_count"] == 1 and char["total_slots"] == len(char["visible_raid_names"])
 
     # 기존 raid-progress와 같은 숫자

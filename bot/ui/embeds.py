@@ -3,7 +3,8 @@ from __future__ import annotations
 import discord
 from datetime import datetime, timezone, timedelta
 
-from bot.data.raids import RAIDS, get_applicable_raids, CIRCLE_NUMBERS
+from bot.data.raid_entry import requirement_text
+from bot.data.raids import RAIDS, get_applicable_raids, get_power_locked, power_note, CIRCLE_NUMBERS
 from bot.database.manager import get_week_key
 
 KST = timezone(timedelta(hours=9))
@@ -16,7 +17,7 @@ CLASS_COLORS: dict[str, int] = {
     "스트라이커": 0xD35400, "브레이커": 0x6D214F,
 
     "데빌헌터": 0x7F8C8D, "호크아이": 0x00B894, "스카우터": 0x0984E3, "블래스터": 0xB2BEC3, 
-    "건슬링어": 0x95A5A6,  
+    "건슬링어": 0x95A5A6, "트레이서": 0x00CEC9,  
 
     "블레이드": 0xC0392B, "데모닉": 0x6C3483, "소울이터": 0x2D3436, "리퍼": 0x636E72,
 
@@ -221,11 +222,12 @@ def _extreme_field_value(extreme_status: list[dict]) -> str:
 
 def raid_checklist_embed(
     character_name: str, item_level: float, completions: set[str],
-    extreme_status: list[dict] | None = None,
+    extreme_status: list[dict] | None = None, *, combat_power=None, combat_power_at=None,
 ) -> discord.Embed:
     """캐릭터 체크리스트. 익스트림은 원정대당 주 1회라 캐릭터 목록에서 빼고(get_applicable_raids
     기본 제외), extreme_status가 주어지면 원정대 단위 필드로 따로 붙인다."""
-    applicable  = get_applicable_raids(item_level)
+    power = {"combat_power": combat_power, "combat_power_at": combat_power_at}
+    applicable  = get_applicable_raids(item_level, **power)
     raid_names  = dict.fromkeys(r for r, _, _ in applicable)  # 순서 유지 unique
     total       = len(raid_names)
     done_count  = sum(1 for r in raid_names if any(k.startswith(f"{r}_") for k in completions))
@@ -240,6 +242,9 @@ def raid_checklist_embed(
         )
     else:
         desc = f"아이템 레벨 **{item_level:.0f}** — 입장 가능한 레이드가 없습니다"
+    note = power_note(item_level, **power)
+    if note:
+        desc += f"\n⚠️ {note}"
 
     embed = discord.Embed(title=f"📋 {character_name}의 레이드 체크리스트", description=desc, color=0x9B59B6)
 
@@ -256,8 +261,12 @@ def raid_checklist_embed(
             done      = f"{raid_name}_{diff_name}" in completions
             name_text = f"**{raid_name} {diff_name}**" if done else f"{raid_name} {diff_name}"
             status    = "✅" if done else "⬜"
-            lines.append(f"{status} {icon} {name_text}  _최소 {diff_info['min_level']}_")
+            lines.append(f"{status} {icon} {name_text}  _{requirement_text(diff_info['min_level'], diff_info.get('min_combat_power'))}_")
         embed.add_field(name=f"◈ {cat}", value="\n".join(lines), inline=False)
+
+    locked = [f"🔒 {raid} {diff} — {why}" for raid, diff, why in get_power_locked(item_level, **power)]
+    if locked:
+        embed.add_field(name="◈ 전투력이 모자란 난이도", value="\n".join(locked)[:1000], inline=False)
 
     if extreme_status is not None:
         embed.add_field(
@@ -356,10 +365,12 @@ def party_embed(party: dict, slots: list[dict], reserved: dict[int, str] | None 
             except ValueError:
                 pass
 
+    diff_info = (raid_info.get("difficulties") or {}).get(difficulty) or {}
+    need = requirement_text(min_level, diff_info.get("min_combat_power"))
     embed.description = (
         f"📅 {ts_display}\n"
         f"👑 <@{party['leader_id']}>\n"
-        f"{status_text} ({filled}/{total_slots}) | 최소 {min_level}"
+        f"{status_text} ({filled}/{total_slots}) | 최소 {need}"
         + period_line
         + (f"\n📌 {party['memo']}" if party.get("memo") else "")
     )

@@ -359,7 +359,6 @@ def test_refresh_content_hands_new_notices_to_watch(env, monkeypatch):
     monkeypatch.setattr(loa_content, "_server_key", key)
     monkeypatch.setattr(loa_content.loa, "get_notices", notices)
     monkeypatch.setattr(loa_content.loa, "get_events", empty)
-    monkeypatch.setattr(loa_content.loa, "get_calendar", empty)
     assert run(loa_content.refresh_content(NOW))
     assert env == []  # 첫 실행
     pages["n"] = pages["n"] + [{"Title": "2부 개편 안내", "Date": "2026-12-09T11:00:00", "Link": "https://lostark/n/2"}]
@@ -378,6 +377,51 @@ def test_maintenance_done_notice_triggers_switch_check(env, monkeypatch):
     run(notice_watch.on_notices([]))
     run(notice_watch.on_notices([_notice(9, "12월 10일 정기 점검 완료 안내")]))
     assert len(calls) == 1
+
+
+def test_update_notice_without_maintenance_done_also_checks(env, monkeypatch):
+    """2026-12-23에는 '점검 완료' 공지가 없었다 — 업데이트 내역 공지로도 확인한다."""
+    calls = []
+
+    async def check(bot, now=None):
+        calls.append(now)
+        return {"changed": False}
+
+    monkeypatch.setattr(part2_watch, "check_after_maintenance", check)
+    run(notice_watch.on_notices([]))
+    run(notice_watch.on_notices([_notice(9, "12월 23일(수) 업데이트 내역 안내")], now=NOW))
+    assert len(calls) == 1
+    # 아직 바뀐 게 없으면 1시간마다 다시, 24시간 뒤에는 그만
+    assert run(part2_watch.check_tick(None, NOW + timedelta(minutes=59))) is None
+    assert run(part2_watch.check_tick(None, NOW + timedelta(minutes=60))) == {"changed": False}
+    assert run(part2_watch.check_tick(None, NOW + timedelta(minutes=61))) is None
+    assert run(part2_watch.check_tick(None, NOW + timedelta(hours=24))) is None
+    assert run(part2_watch.check_tick(None, NOW + timedelta(hours=24, minutes=1))) is None
+    assert len(calls) == 2
+
+
+def test_check_uses_next_sample_when_first_has_not_logged_in(env, monkeypatch):
+    run(schema_part2.replace_samples("before", [
+        {"sample_key": k, "character_name": n, "discord_id": "1", "raw": raw_for(n), "shape": part2_shape.shape_of(raw_for(n))}
+        for k, n in (("a", "미접속"), ("b", "접속"))]))
+    asked = []
+
+    async def fetch(discord_id, name, api_key_id=None):
+        asked.append(name)
+        return None if name == "미접속" else raw_for(name, equipment=("무기", "완갑"))
+
+    monkeypatch.setattr(part2_samples, "fetch_raw", fetch)
+    assert run(part2_watch.request_check(None, NOW))["changed"] is True
+    assert asked == ["미접속", "접속"]
+    assert run(part2_watch.check_tick(None, NOW + timedelta(hours=2))) is None  # 알렸으니 더 보지 않는다
+
+
+def test_shop_notice_with_new_word_is_not_raid():
+    kw = notice_watch.DEFAULT_KEYWORDS
+    assert notice_watch.classify("12월 23일(수) 신규 상품 및 확률 안내", kw) == "log"
+    assert notice_watch.classify("[상점] 신규 레이드 기념 패키지 판매 안내", kw) == "log"
+    assert notice_watch.classify("2부 신규 상품 안내", kw) == "alert"
+    assert notice_watch.classify("신규 레이드 안내", kw) == "raid"
 
 
 # ── F3-a 변경 기록 + 대기 알림 묶음 ─────────────────────────────
@@ -572,8 +616,7 @@ def test_view_later_edits_message(env, monkeypatch):
     from bot.ui.part2_views import Part2SwitchView
 
     _prompt(env, monkeypatch)
-    # 질문을 보낸 날짜로 시계를 고정 — 안 그러면 실제 날짜가 24시간을 넘긴 뒤부터 "만료"로 처리돼 깨진다
-    monkeypatch.setattr(part2_watch, "_now", lambda: NOW)
+    monkeypatch.setattr(part2_watch, "_now", lambda: NOW)  # 버튼은 지금 시각을 쓴다 — 고정하지 않으면 24시간 뒤부터 실패한다
 
     async def go():
         view = Part2SwitchView()

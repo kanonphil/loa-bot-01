@@ -1,11 +1,14 @@
-"""로스트아크 공용 데이터(공지·이벤트·캘린더·거래소 시세) 수집과 캐시.
+"""로스트아크 공용 데이터(공지·이벤트·거래소 시세) 수집과 캐시.
 
 길드원 개인 키의 한도를 쓰지 않도록 config.GUEST_LOOKUP_DISCORD_ID가 등록해 둔 키 하나만
 쓴다(게스트 조회와 같은 키). 키가 없으면 모든 응답이 available=False + 한국어 reason.
 
-- 공지/이벤트/캘린더: 30분마다, 수요일 05:30~10:30(KST, 정기 점검 시간대)에는 5분마다.
+- 공지/이벤트: 30분마다, 수요일 05:30~10:30(KST, 정기 점검 시간대)에는 5분마다.
 - 시세: 1시간마다.
-- 503(점검 중)이면 그 주기의 나머지 호출은 건너뛰고 다음 주기까지 재시도하지 않는다.
+- 공지·점검 공지·이벤트는 따로 실패한다 — 하나가 죽어도 나머지는 새 값으로 바뀌고, 죽은 쪽은 이전 값을 쓴다.
+- 받은 것이 하나도 없고 503이 있었으면 "점검 중"으로 본다. 다음 주기까지 재시도하지 않는다.
+- 캘린더 API(/gamecontents/calendar)는 2부(2026-12-23)에서 없어져 부르지 않는다. 골드 섬 구독 테이블
+  (loa_gold_island_*)과 예전 스냅샷의 calendar는 DB에 그대로 남아 있다.
 - 마지막 정상 스냅샷은 loa_content_cache 테이블에 남겨 재시작해도 화면이 비지 않는다.
 
 응답 구조는 실제 응답으로 검증된 게 아니라서(LOA-API-NOTES) 전부 .get()으로 방어적으로
@@ -27,17 +30,19 @@ KST = timezone(timedelta(hours=9))
 CONTENT_INTERVAL = timedelta(minutes=30)
 CONTENT_INTERVAL_MAINTENANCE = timedelta(minutes=5)
 PRICE_INTERVAL = timedelta(hours=1)
-GOLD_ISLAND_NOTICE_BEFORE = timedelta(minutes=10)
 MAX_TRACKED_ITEMS = 8
 TRACKED_ITEMS_KEY = "loa_tracked_items"
+NOTICE_KEEP = 200
 
 _SNAP_CONTENT = "content"
 _SNAP_PRICES = "prices"
-_SNAP_MARKET_OPTIONS = "market_options"
+# 2부에서 거래소 카테고리 코드가 바뀌었다(각인서 40000, 성장 재료 50000, 보석 210000, 주문서 250000) —
+# 예전에 저장해 둔 코드 목록을 다시 쓰지 않도록 키를 새로 한다.
+_SNAP_MARKET_OPTIONS = "market_options_part2"
 
 # 메모리 캐시 — 스냅샷과 같은 모양
 _state: dict = {
-    "content": None,          # {"notices", "events", "calendar", "fetched_at"}
+    "content": None,          # {"notices", "events", "fetched_at"}
     "prices": None,           # {"items", "fetched_at"}
     "outage": False,          # 마지막 주기에 503을 받았는지(다음 정상 응답에서 해제)
     "outage_at": None,
@@ -46,7 +51,6 @@ _state: dict = {
     "loaded": False,
     "market_categories": None,
 }
-_logged_calendar_names = False
 _lock_holder: dict = {}
 
 
@@ -88,121 +92,6 @@ def to_kst_iso(raw) -> str | None:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=KST)
     return dt.astimezone(KST).replace(microsecond=0).isoformat()
-
-
-def _times_list(raw) -> list[str] | None:
-    """StartTimes → KST ISO 리스트. null이면 None(= 항상/시간 무관)."""
-    if raw is None:
-        return None
-    if not isinstance(raw, list):
-        return []
-    out = []
-    for t in raw:
-        iso = to_kst_iso(t)
-        if iso and iso not in out:
-            out.append(iso)
-    return sorted(out)
-
-
-def _raw_reward_items(entry: dict) -> list[dict]:
-    """RewardItems의 두 가지 모양을 모두 받는다 — [{ItemLevel, Items:[...]}](현행) 또는
-    [{Name, Icon, Grade, StartTimes}](구버전)."""
-    out: list[dict] = []
-    for group in entry.get("RewardItems") or []:
-        if not isinstance(group, dict):
-            continue
-        if isinstance(group.get("Items"), list):
-            out.extend(i for i in group["Items"] if isinstance(i, dict))
-        elif group.get("Name"):
-            out.append(group)
-    return out
-
-
-def normalize_calendar(raw) -> list[dict]:
-    """GET /gamecontents/calendar 원본 → 저장용 정규화 목록."""
-    result = []
-    if not isinstance(raw, list):
-        return result
-    for entry in raw:
-        if not isinstance(entry, dict):
-            continue
-        try:
-            min_level = float(str(entry.get("MinItemLevel") or 0).replace(",", ""))
-        except (TypeError, ValueError):
-            min_level = 0
-        rewards = []
-        for item in _raw_reward_items(entry):
-            name = item.get("Name")
-            if not name:
-                continue
-            rewards.append({
-                "name": str(name),
-                "icon": item.get("Icon"),
-                "grade": item.get("Grade"),
-                "times": _times_list(item.get("StartTimes")),
-            })
-        result.append({
-            "category": str(entry.get("CategoryName") or ""),
-            "name": str(entry.get("ContentsName") or ""),
-            "icon": entry.get("ContentsIcon"),
-            "min_item_level": int(min_level) if float(min_level).is_integer() else min_level,
-            "times": _times_list(entry.get("StartTimes")) or [],
-            "rewards": rewards,
-        })
-    return result
-
-
-def is_gold_island(category: str, reward_names) -> bool:
-    """골드 섬 판정 — 카테고리에 "모험"이 들어가고, 그날 보상 중 이름에 "골드"가 들어간
-    아이템이 있으면 골드 섬. 실제 이름이 다르면(로그에 남긴 원본 이름 참고) 여기만 고친다."""
-    if "모험" not in (category or ""):
-        return False
-    return any("골드" in (n or "") for n in reward_names)
-
-
-def items_for_date(calendar: list[dict], date: str) -> list[dict]:
-    """정규화된 캘린더에서 date(YYYY-MM-DD)에 열리는 콘텐츠만, 그날 시각·보상으로 좁혀서."""
-    out = []
-    for entry in calendar or []:
-        times = [t for t in entry.get("times") or [] if t.startswith(date)]
-        if not times:
-            continue
-        rewards = []
-        seen = set()
-        for r in entry.get("rewards") or []:
-            rtimes = r.get("times")
-            if rtimes is not None and not any(t.startswith(date) for t in rtimes):
-                continue
-            if r["name"] in seen:
-                continue
-            seen.add(r["name"])
-            rewards.append({"name": r["name"], "icon": r.get("icon"), "grade": r.get("grade")})
-        out.append({
-            "category": entry.get("category") or "",
-            "name": entry.get("name") or "",
-            "icon": entry.get("icon"),
-            "min_item_level": entry.get("min_item_level") or 0,
-            "times": times,
-            "rewards": rewards,
-            "is_gold": is_gold_island(entry.get("category") or "", [r["name"] for r in rewards]),
-        })
-    out.sort(key=lambda e: (e["times"][0], e["category"], e["name"]))
-    return out
-
-
-def _log_calendar_names_once(calendar: list[dict]) -> None:
-    """골드 섬 판정 기준을 관리자가 맞출 수 있게, 처음 받은 캘린더의 카테고리명과
-    모험 섬 보상 이름을 한 번만 로그로 남긴다."""
-    global _logged_calendar_names
-    if _logged_calendar_names or not calendar:
-        return
-    _logged_calendar_names = True
-    categories = sorted({e["category"] for e in calendar if e.get("category")})
-    island_rewards = sorted({
-        r["name"] for e in calendar if "모험" in (e.get("category") or "") for r in e.get("rewards") or []
-    })
-    print(f"[loa_content] 캘린더 카테고리: {', '.join(categories)}")
-    print(f"[loa_content] 모험 섬 보상 이름: {', '.join(island_rewards[:60])}")
 
 
 def parse_notices(raw) -> list[dict]:
@@ -383,9 +272,29 @@ def _mark_outage(now: datetime) -> None:
     _state["outage_at"] = now.isoformat()
 
 
+async def _fetch(label: str, call, parse) -> tuple[object | None, bool]:
+    """공용 호출 하나 — (파싱한 값 또는 None, 503이었나). 실패가 다른 호출로 번지지 않게 여기서 끝낸다."""
+    try:
+        return parse(await call), False
+    except loa.LoaMaintenanceError:
+        return None, True
+    except Exception as e:  # HTTP 오류, 모양이 바뀐 응답(HTML 등)
+        print(f"[loa_content] {label} 수집 실패: {type(e).__name__}: {e}")
+        return None, False
+
+
+def _parse_list(parse):
+    """배열이 와야 하는 응답 — 배열이 아니면 빈 목록이 아니라 실패로 본다(이전 값을 지우지 않게)."""
+    def run(raw):
+        if not isinstance(raw, list):
+            raise ValueError(f"배열이 아닌 응답({type(raw).__name__})")
+        return parse(raw)
+    return run
+
+
 async def refresh_content(now: datetime | None = None) -> bool:
-    """공지·이벤트·캘린더를 새로 받는다. 하나라도 받으면 스냅샷 저장 후 True.
-    503이면 나머지 호출을 건너뛰고 False(이전 스냅샷은 그대로)."""
+    """공지·점검 공지·이벤트를 각각 새로 받는다. 하나라도 받으면 스냅샷 저장 후 True.
+    하나도 못 받으면 False(이전 스냅샷은 그대로), 그중 503이 있었으면 점검 중으로 표시한다."""
     now = now or _now()
     key, _reason = await _server_key()
     _state["last_content_attempt"] = now
@@ -393,37 +302,27 @@ async def refresh_content(now: datetime | None = None) -> bool:
         return False
 
     prev = _state["content"] or {}
-    notices = events = calendar = None
-    try:
-        all_notices = parse_notices(await loa.get_notices(key))
-        maint_notices = parse_notices(await loa.get_notices(key, "점검"))
-        notices = _merge_notices(all_notices, maint_notices)
-        events = parse_events(await loa.get_events(key), now)
-        calendar = normalize_calendar(await loa.get_calendar(key))
-    except loa.LoaMaintenanceError:
-        _mark_outage(now)
+    notices, down1 = await _fetch("공지", loa.get_notices(key), _parse_list(parse_notices))
+    maint, down2 = await _fetch("점검 공지", loa.get_notices(key, "점검"), _parse_list(parse_notices))
+    events, down3 = await _fetch("이벤트", loa.get_events(key), _parse_list(lambda raw: parse_events(raw, now)))
+    if notices is None and maint is None and events is None:
+        if down1 or down2 or down3:
+            _mark_outage(now)
         return False
-    except RuntimeError as e:
-        print(f"[loa_content] 공지/캘린더 수집 실패: {e}")
-    except Exception as e:  # 응답 모양이 예상과 다를 때 루프가 죽지 않게
-        print(f"[loa_content] 공지/캘린더 파싱 실패: {type(e).__name__}: {e}")
 
-    if notices is None and events is None and calendar is None:
-        return False
     _state["outage"] = False
-    if calendar:
-        _log_calendar_names_once(calendar)
+    # 받은 쪽만 새 값, 못 받은 쪽은 이전 공지로 채운다
+    merged = _merge_notices(notices or [], maint or [],
+                            prev.get("notices", []) if notices is None or maint is None else [])
     content = {
-        "notices": notices if notices is not None else prev.get("notices", []),
+        "notices": merged[:NOTICE_KEEP],
         "events": events if events is not None else prev.get("events", []),
-        # 빈 캘린더(응답 이상)로 기존 캘린더를 덮어쓰지 않는다
-        "calendar": calendar if calendar else prev.get("calendar", []),
         "fetched_at": now.isoformat(),
     }
     _state["content"] = content
     await db.set_content_snapshot(_SNAP_CONTENT, content, content["fetched_at"])
-    if notices is not None:
-        await _watch_notices(notices, now)
+    if notices is not None:  # 전체 목록을 받았을 때만 — 일부만 보고 "처음 본 공지"를 판단하지 않게
+        await _watch_notices(_merge_notices(notices, maint or []), now)
     return True
 
 
@@ -499,6 +398,15 @@ async def resolve_tracked_items(names: list[str], deadline: float = 12.0) -> lis
     시간 안에 다 못 찾은 이름도 못 찾은 쪽에 넣는다(다음 시세 갱신 때 다시 시도)."""
     key, _ = await _server_key()
     known = await db.get_market_item_ids()
+    if key and any(n in known for n in names):
+        # 카테고리 코드가 개편으로 없어졌으면 다시 찾는다
+        try:
+            codes = await _market_categories(key)
+        except Exception as e:
+            print(f"[loa_content] 거래소 카테고리 조회 실패: {type(e).__name__}: {e}")
+            codes = []
+        if codes:
+            known = {n: i for n, i in known.items() if i.get("category_code") in codes}
     pending = [n for n in names if n not in known]
     if not pending:
         return []
@@ -628,7 +536,6 @@ def _unavailable_reason(content: dict | None) -> str:
 async def overview(discord_id: str, now: datetime | None = None) -> dict:
     now = now or _now()
     await _load_snapshots()
-    subscribed = await db.is_gold_island_subscribed(discord_id) if discord_id else False
     key, reason = await _server_key()
     content = _state["content"]
     out = {
@@ -638,8 +545,6 @@ async def overview(discord_id: str, now: datetime | None = None) -> dict:
         "maintenance": None,
         "notices": [],
         "events": [],
-        "today": [],
-        "gold_island_subscribed": subscribed,
     }
     if not key:
         return out
@@ -654,24 +559,8 @@ async def overview(discord_id: str, now: datetime | None = None) -> dict:
         "maintenance": detect_maintenance(content.get("notices") or [], now, _state["outage"]),
         "notices": (content.get("notices") or [])[:5],
         "events": content.get("events") or [],
-        "today": items_for_date(content.get("calendar") or [], now.date().isoformat()),
     })
     return out
-
-
-async def calendar_for(date: str | None, now: datetime | None = None) -> dict:
-    now = now or _now()
-    await _load_snapshots()
-    day = date or now.date().isoformat()
-    try:
-        day = datetime.fromisoformat(day).date().isoformat()
-    except ValueError:
-        return {"available": False, "date": date, "items": [], "reason": "날짜 형식이 올바르지 않습니다."}
-    key, reason = await _server_key()
-    content = _state["content"]
-    if not key or not content:
-        return {"available": False, "date": day, "items": [], "reason": reason or _unavailable_reason(content)}
-    return {"available": True, "date": day, "items": items_for_date(content.get("calendar") or [], day)}
 
 
 async def prices() -> dict:
@@ -724,69 +613,9 @@ def _schedule_price_refresh() -> None:
     task.add_done_callback(_bg_tasks.discard)
 
 
-# ── 골드 섬 DM ────────────────────────────────────────────
-
-def first_gold_island(calendar: list[dict], now: datetime) -> tuple[datetime, list[str]] | None:
-    """오늘 첫 골드 섬 시작 시각과 그 시각에 열리는 골드 섬 이름들."""
-    today = now.date().isoformat()
-    best: datetime | None = None
-    names: list[str] = []
-    for item in items_for_date(calendar, today):
-        if not item["is_gold"]:
-            continue
-        for t in item["times"]:
-            dt = datetime.fromisoformat(t)
-            if best is None or dt < best:
-                best, names = dt, [item["name"]]
-            elif dt == best and item["name"] not in names:
-                names.append(item["name"])
-    return (best, names) if best else None
-
-
-async def gold_island_dm_tick(bot, now: datetime | None = None) -> int:
-    """오늘 첫 골드 섬 10분 전 구간이면 구독자에게 DM(하루 한 번). 보낸 수를 돌려준다.
-    봇이 그 구간에 꺼져 있었으면 시작 뒤에 늦게 보내지 않는다."""
-    if bot is None:
-        return 0
-    now = now or _now()
-    await _load_snapshots()
-    content = _state["content"]
-    if not content:
-        return 0
-    found = first_gold_island(content.get("calendar") or [], now)
-    if not found:
-        return 0
-    start, names = found
-    if not (start - GOLD_ISLAND_NOTICE_BEFORE <= now < start):
-        return 0
-    today = now.date().isoformat()
-    targets = await db.get_gold_island_dm_targets(today)
-    if not targets:
-        return 0
-    from bot.ui.views import _send_dm
-
-    minutes = max(1, int((start - now).total_seconds() // 60))
-    text = (
-        f"오늘 첫 골드 섬이 {minutes}분 뒤({start.strftime('%H:%M')}) 시작합니다.\n"
-        f"{', '.join(names)}"
-    )
-    sent = 0
-    for discord_id in targets:
-        try:
-            await _send_dm(bot, discord_id, text, kind="gold_island")
-            sent += 1
-        except Exception as e:
-            print(f"[골드 섬 알림] 발송 실패 (discord_id={discord_id}): {type(e).__name__}: {e}")
-        finally:
-            await db.mark_gold_island_dm_sent(discord_id, today)
-    return sent
-
-
 def _reset_state_for_tests() -> None:
-    global _logged_calendar_names
     _state.update({
         "content": None, "prices": None, "outage": False, "outage_at": None,
         "last_content_attempt": None, "last_price_attempt": None, "loaded": False,
         "market_categories": None,
     })
-    _logged_calendar_names = False

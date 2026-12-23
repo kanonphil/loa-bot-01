@@ -227,7 +227,7 @@ async def raid_progress(discord_id: str):
   per_character = []
   for char in characters:
     name = char["character_name"]
-    applicable = get_applicable_raids(char.get("item_level") or 0)
+    applicable = get_applicable_raids(char.get("item_level") or 0, **_power(char))
     raid_names = []
     for raid_name, _diff, _info in applicable:
       if raid_name not in raid_names:
@@ -261,13 +261,17 @@ async def raid_progress(discord_id: str):
   }
 
 
-def _applicable_by_raid(item_level: float) -> dict[str, dict]:
-  """아이템 레벨로 입장 가능한 일반 레이드를 레이드별로 묶는다(RAIDS 순서). 레이드 체크 요약과
+def _power(char: dict) -> dict:
+  return {"combat_power": char.get("combat_power"), "combat_power_at": char.get("combat_power_at")}
+
+
+def _applicable_by_raid(char: dict) -> dict[str, dict]:
+  """전투력·레벨로 입장 가능한 일반 레이드를 레이드별로 묶는다(RAIDS 순서). 레이드 체크 요약과
   선호 난이도 검증이 같은 로직을 쓰도록 한 곳에 둔다."""
   from bot.data.raids import RAIDS, get_applicable_raids
 
   by_raid: dict[str, dict] = {}
-  for raid_name, diff_name, _info in get_applicable_raids(item_level):
+  for raid_name, diff_name, _info in get_applicable_raids(char.get("item_level") or 0, **_power(char)):
     info = RAIDS.get(raid_name, {})
     entry = by_raid.setdefault(raid_name, {
       "raid_name": raid_name,
@@ -298,7 +302,7 @@ async def set_raid_difficulty_pref(body: RaidDifficultyPrefBody):
   if char is None:
     return {"success": False, "reason": "본인 캐릭터만 설정할 수 있습니다."}
   if body.difficulty is not None:
-    entry = _applicable_by_raid(char.get("item_level") or 0).get(body.raid_name)
+    entry = _applicable_by_raid(char).get(body.raid_name)
     if entry is None:
       return {"success": False, "reason": "이 캐릭터가 입장할 수 없거나 존재하지 않는 레이드입니다."}
     if body.difficulty not in entry["difficulties"]:
@@ -321,8 +325,11 @@ async def raid_check_summary(discord_id: str):
   characters[]: user-characters-grouped 필드 + is_support, completions(이번 주 "레이드_난이도"
   키 목록), selection({customized, selected_raids}), applicable_raids(입장 가능한 일반 레이드,
   선택 필터 적용 전, RAIDS 순서: [{raid_name, short_name, icon, category, difficulties:[이름...]}]),
-  visible_raid_names(선택 필터 적용 후 카드에 보일 레이드명), done_count, total_slots."""
-  from bot.data.raids import SUPPORT_CLASSES
+  visible_raid_names(선택 필터 적용 후 카드에 보일 레이드명), done_count, total_slots,
+  power_note(저장된 전투력이 2부 전 값이거나 없을 때 "전투력 확인 필요 · 동기화", 아니면 null),
+  power_locked(레벨은 되는데 전투력이 모자란 난이도: [{raid_name, difficulty, reason}]),
+  gold_earned/gold_total과 그중 귀속분 gold_earned_bound/gold_total_bound, gold_role(gold/bound/none)."""
+  from bot.data.raids import SUPPORT_CLASSES, get_power_locked, power_note
 
   week_key = db.get_week_key()
   characters = await db.get_cached_characters_with_account(discord_id, max_age_hours=99999)
@@ -331,13 +338,15 @@ async def raid_check_summary(discord_id: str):
   prefs = await db.get_difficulty_prefs(discord_id)  # 쿼리 1회 — 레이드마다 조회하지 않는다
   # 골드 캐릭터(원정대 화면에서 지정, 최대 6) — 하나라도 정했으면 그 캐릭터만 이번 주 골드에 센다.
   # 하나도 안 정했으면 예전처럼 모든 캐릭터. 목록은 저장 순서라 혹시 6개를 넘게 저장돼 있어도 앞 6개만.
+  # 6개를 다 정했으면 나머지 캐릭터도 캐릭터 귀속 골드는 받는다(2부 규칙).
+  from bot.data.raid_entry import GOLD_RAIDS_PER_WEEK
   from bot.database.schema_char_order import GOLD_LIMIT
   gold_names = set([c["character_name"] for c in characters if c.get("is_gold")][:GOLD_LIMIT])
 
   out = []
   for char in characters:
     name = char["character_name"]
-    by_raid = _applicable_by_raid(char.get("item_level") or 0)
+    by_raid = _applicable_by_raid(char)
     for raid_name, entry in by_raid.items():
       pref = prefs.get((name, raid_name))
       entry["preferred_difficulty"] = pref if pref in entry["difficulties"] else None
@@ -352,14 +361,21 @@ async def raid_check_summary(discord_id: str):
     done = completions_by_char.get(name, set())
     done_raids = {key.rsplit("_", 1)[0] for key in done}
     done_count = sum(1 for r in visible if r in done_raids)
-    gold_earned, gold_total = _character_gold(by_raid, visible, done)
-    counts_gold = not gold_names or name in gold_names
-    if not counts_gold:
-      gold_earned = gold_total = 0
+    if not gold_names or name in gold_names:
+      gold_role = "gold"
+    else:
+      gold_role = "bound" if len(gold_names) >= GOLD_LIMIT else "none"
+    gold = _character_gold(by_raid, visible, done, gold_role)
+    level = char.get("item_level") or 0
     out.append({
       **char,
       "is_gold": name in gold_names,
-      "counts_gold": counts_gold,
+      "counts_gold": gold_role != "none",
+      "gold_role": gold_role,
+      "power_note": power_note(level, **_power(char)),
+      "power_locked": [
+        {"raid_name": r, "difficulty": d, "reason": why} for r, d, why in get_power_locked(level, **_power(char))
+      ],
       "is_support": char.get("character_class") in SUPPORT_CLASSES,
       "completions": sorted(done),
       "selection": {"customized": selected is not None, "selected_raids": selected or []},
@@ -367,14 +383,23 @@ async def raid_check_summary(discord_id: str):
       "visible_raid_names": visible,
       "done_count": done_count,
       "total_slots": len(visible),
-      "gold_earned": gold_earned,
-      "gold_total": gold_total,
+      "gold_earned": gold["earned"],
+      "gold_total": gold["total"],
+      "gold_earned_bound": gold["earned_bound"],
+      "gold_total_bound": gold["total_bound"],
+      "gold_left": gold["left"],
     })
 
   return {
     "week_key": week_key,
     "characters": out,
-    "gold": {"earned": sum(c["gold_earned"] for c in out), "total": sum(c["gold_total"] for c in out)},
+    # 합계는 난이도가 같으면 동료·파티 모드가 같아 정확하고, 귀속분은 노말이면 전액·그 외는 파티 모드 기준이다
+    # (숙제 체크만으로는 어느 모드로 깼는지 모른다).
+    "gold": {
+      "earned": sum(c["gold_earned"] for c in out), "total": sum(c["gold_total"] for c in out),
+      "earned_bound": sum(c["gold_earned_bound"] for c in out), "total_bound": sum(c["gold_total_bound"] for c in out),
+    },
+    "gold_raids_per_week": GOLD_RAIDS_PER_WEEK,
     # 골드 캐릭터 지정 수 — 0이면 미지정(모든 캐릭터를 센다)
     "gold_designated": len(gold_names),
     "gold_limit": GOLD_LIMIT,
@@ -387,28 +412,29 @@ async def raid_check_summary(discord_id: str):
   }
 
 
-def _character_gold(by_raid: dict[str, dict], visible: list[str], done_keys: set[str]) -> tuple[int, int]:
-  """캐릭터의 이번 주 골드 (획득, 총합). 카드에 보이는 레이드마다 — 끝낸 레이드는 끝낸
-  난이도의 골드(같은 레이드를 여러 난이도로 체크했으면 큰 쪽), 아직이면 입장 가능한 난이도 중
-  가장 큰 골드. 골드 미입력(None)은 0. 주 3회 골드 제한은 반영하지 않는다(요청사항)."""
+def _character_gold(by_raid: dict[str, dict], visible: list[str], done_keys: set[str], role: str = "gold") -> dict:
+  """캐릭터의 이번 주 골드(raid_entry.weekly_gold). 끝낸 엔드 콘텐츠는 숙제표에서 숨겼어도 골드 횟수를 쓰므로
+  모두 넣고, 남은 쪽은 카드에 보이는 레이드만 넣는다. 비활성·익스트림 레이드는 빼고, 골드 미입력은 0."""
+  from bot.data.raid_entry import difficulty_gold, weekly_gold
   from bot.data.raids import RAIDS
 
-  done_by_raid: dict[str, list[str]] = {}
+  done: dict[str, dict] = {}
+  finished: set[str] = set()
   for key in done_keys:
     raid_name, _, diff = key.rpartition("_")
-    done_by_raid.setdefault(raid_name, []).append(diff)
-
-  earned = total = 0
-  for raid_name in visible:
-    if raid_name in done_by_raid:
-      gold_map = (RAIDS.get(raid_name) or {}).get("difficulty_gold") or {}
-      gold = max((gold_map.get(d) or 0) for d in done_by_raid[raid_name])
-      earned += gold
-      total += gold
-    else:
-      applicable_gold = (by_raid.get(raid_name) or {}).get("difficulty_gold") or {}
-      total += max((g or 0 for g in applicable_gold.values()), default=0)
-  return earned, total
+    finished.add(raid_name)
+    info = RAIDS.get(raid_name) or {}
+    diff_info = (info.get("difficulties") or {}).get(diff)
+    if diff_info is None or info.get("is_extreme") or not info.get("is_active", True):
+      continue
+    # 같은 레이드를 여러 난이도로 체크했으면 골드가 큰 쪽
+    if raid_name not in done or difficulty_gold(diff_info) > difficulty_gold(done[raid_name]):
+      done[raid_name] = diff_info
+  open_raids = [
+    [RAIDS[raid_name]["difficulties"][d] for d in by_raid[raid_name]["difficulties"]]
+    for raid_name in visible if raid_name not in finished and raid_name in by_raid
+  ]
+  return weekly_gold(list(done.values()), open_raids, role)
 
 
 class SetRaidSelectionBody(BaseModel):
@@ -448,8 +474,9 @@ class CreatePartyBody(BaseModel):
 async def create_party(body: CreatePartyBody):
   from datetime import datetime
   from bot.api import bot_ref
+  from bot.data.raid_entry import allows_party
   from bot.data.raids import RAIDS, PROFICIENCY, get_difficulty_info
-  from bot.ui.views import KST, _create_party_core, _format_schedule, validate_party_schedule
+  from bot.ui.views import COMPANION_ONLY, KST, _create_party_core, _format_schedule, validate_party_schedule
 
   api_key = await db.get_user_api_key(body.discord_id)
   if not api_key:
@@ -460,6 +487,8 @@ async def create_party(body: CreatePartyBody):
   diff_info = get_difficulty_info(body.raid_name, body.difficulty)
   if not diff_info:
     return {"success": False, "reason": "존재하지 않는 난이도입니다."}
+  if not allows_party(diff_info):
+    return {"success": False, "reason": COMPANION_ONLY}
   if body.proficiency not in PROFICIENCY:
     return {"success": False, "reason": "존재하지 않는 숙련도입니다."}
 
@@ -545,7 +574,9 @@ async def join_party(message_id: str, body: JoinPartyBody):
     (q for q in result["qualifying"] if q["name"] == body.character_name), None
   )
   if char_info is None:
-    return {"success": False, "reason": "선택한 캐릭터는 참여 조건을 만족하지 않습니다."}
+    short = next((c for c in result["level_too_low"] if c["name"] == body.character_name), None)
+    why = f" ({short['reason']})" if short else ""
+    return {"success": False, "reason": f"선택한 캐릭터는 참여 조건을 만족하지 않습니다.{why}"}
 
   role = body.role if body.role in ("dps", "support") else "dps"
   if role == "support" and char_info["class"] not in SUPPORT_CLASSES:
@@ -1261,11 +1292,24 @@ class AdminDifficultyBody(BaseModel):
   party_split: int | None = None
   gates: int = 1
   clear_gold: int | None = None
+  min_combat_power: int | None = None
+  bound_gold: int | None = None
+  party_mode: bool = True
 
 
 def _clear_gold_error(clear_gold: int | None) -> str | None:
   if clear_gold is not None and clear_gold < 0:
     return "클리어 골드는 0 이상이어야 합니다."
+  return None
+
+
+def _part2_error(clear_gold: int | None, min_combat_power: int | None, bound_gold: int | None) -> str | None:
+  if min_combat_power is not None and min_combat_power < 0:
+    return "최소 전투력은 0 이상이어야 합니다."
+  if bound_gold is not None and bound_gold < 0:
+    return "귀속 골드는 0 이상이어야 합니다."
+  if bound_gold is not None and clear_gold is not None and bound_gold > clear_gold:
+    return "귀속 골드는 클리어 골드보다 클 수 없습니다."
   return None
 
 
@@ -1275,13 +1319,14 @@ async def admin_add_difficulty(body: AdminDifficultyBody):
   if err:
     return {"success": False, "reason": err}
   err = _difficulty_validation_error(body.min_level, body.total_slots, body.party_split, body.gates)
-  err = err or _clear_gold_error(body.clear_gold)
+  err = err or _clear_gold_error(body.clear_gold) or _part2_error(body.clear_gold, body.min_combat_power, body.bound_gold)
   if err:
     return {"success": False, "reason": err}
   next_sort = await db.get_next_difficulty_sort_order(body.raid_name)
   added = await db.add_difficulty(
     body.raid_name, body.difficulty, body.min_level,
     body.total_slots, body.party_split, body.gates, next_sort, body.clear_gold,
+    min_combat_power=body.min_combat_power, bound_gold=body.bound_gold, party_mode=body.party_mode,
   )
   await raids_module.reload()
   if added:
@@ -1674,6 +1719,7 @@ class SubscriptionBody(BaseModel):
 
 
 def _validate_subscription(raid_name: str, difficulty: str) -> str | None:
+  from bot.data.raid_entry import allows_party
   from bot.data.raids import RAIDS
 
   info = RAIDS.get(raid_name)
@@ -1681,6 +1727,8 @@ def _validate_subscription(raid_name: str, difficulty: str) -> str | None:
     return "존재하지 않는 레이드입니다."
   if difficulty != "전체" and difficulty not in (info.get("difficulties") or {}):
     return "존재하지 않는 난이도입니다."
+  if difficulty != "전체" and not allows_party(info["difficulties"][difficulty]):
+    return "동료 모드 전용 난이도라 공대가 열리지 않습니다."
   return None
 
 
@@ -1944,8 +1992,11 @@ class AdminDifficultyUpdateBody(BaseModel):
   total_slots: int
   party_split: int | None = None
   gates: int = 1
-  # 안 보내면 기존 값 유지, null을 보내면 비움
+  # 아래 넷은 안 보내면 기존 값 유지, null을 보내면 비움(party_mode는 null 없음)
   clear_gold: int | None = None
+  min_combat_power: int | None = None
+  bound_gold: int | None = None
+  party_mode: bool = True
 
 
 @router.post("/admin/difficulties/update")
@@ -1954,10 +2005,13 @@ async def admin_update_difficulty(body: AdminDifficultyUpdateBody):
   if err:
     return {"success": False, "reason": err}
   err = _difficulty_validation_error(body.min_level, body.total_slots, body.party_split, body.gates)
-  err = err or _clear_gold_error(body.clear_gold)
+  err = err or _clear_gold_error(body.clear_gold) or _part2_error(body.clear_gold, body.min_combat_power, body.bound_gold)
   if err:
     return {"success": False, "reason": err}
-  gold_kwargs = {"clear_gold": body.clear_gold} if "clear_gold" in body.model_fields_set else {}
+  gold_kwargs = {
+    k: getattr(body, k) for k in ("clear_gold", "min_combat_power", "bound_gold", "party_mode")
+    if k in body.model_fields_set
+  }
   before = ((raids_module.RAIDS.get(body.raid_name) or {}).get("difficulties") or {}).get(body.difficulty) or {}
   updated = await db.update_difficulty(
     body.raid_name, body.difficulty, body.min_level, body.total_slots, body.party_split, body.gates,
@@ -1973,8 +2027,11 @@ async def admin_update_difficulty(body: AdminDifficultyUpdateBody):
   ):
     if before.get(key) != new_value:
       changes.append(f"{label} {before.get(key)} → {new_value}")
-  if gold_kwargs and before.get("clear_gold") != body.clear_gold:
-    changes.append(f"골드 {_gold_text(before.get('clear_gold'))} → {_gold_text(body.clear_gold)}")
+  for label, key in (("골드", "clear_gold"), ("귀속 골드", "bound_gold"), ("최소 전투력", "min_combat_power")):
+    if key in gold_kwargs and before.get(key) != gold_kwargs[key]:
+      changes.append(f"{label} {_gold_text(before.get(key))} → {_gold_text(gold_kwargs[key])}")
+  if "party_mode" in gold_kwargs and before.get("party_mode", True) != body.party_mode:
+    changes.append("파티 모드 가능" if body.party_mode else "동료 전용")
   if changes:
     await _log(body.discord_id, "difficulty.update",
                f"{body.raid_name} {body.difficulty} 난이도 수정 · {', '.join(changes)}",
@@ -2073,7 +2130,7 @@ async def clear_extreme_completion(body: ExtremeClearBody):
   return {"success": True, "removed": removed}
 
 
-# ── 로스트아크 공용 데이터(공지·이벤트·캘린더·시세) ─────────────────────
+# ── 로스트아크 공용 데이터(공지·이벤트·시세) ─────────────────────
 # 서버 공용 키(config.GUEST_LOOKUP_DISCORD_ID)로 받은 캐시만 읽는다 — 요청마다 로스트아크
 # API를 부르지 않는다(갱신은 봇 루프가 bot/services/loa_content.tick으로).
 
@@ -2082,26 +2139,6 @@ async def loa_overview(discord_id: str = ""):
   from bot.services import loa_content
 
   return await loa_content.overview(discord_id)
-
-
-@router.get("/loa/calendar")
-async def loa_calendar(date: str | None = None):
-  from bot.services import loa_content
-
-  return await loa_content.calendar_for(date)
-
-
-class GoldIslandSubscriptionBody(BaseModel):
-  discord_id: str
-  enabled: bool
-
-
-@router.post("/loa/gold-island-subscription")
-async def loa_gold_island_subscription(body: GoldIslandSubscriptionBody):
-  if not body.discord_id:
-    return {"success": False, "reason": "로그인 정보가 없습니다.", "enabled": False}
-  await db.set_gold_island_subscription(body.discord_id, body.enabled)
-  return {"success": True, "enabled": body.enabled}
 
 
 @router.get("/loa/prices")

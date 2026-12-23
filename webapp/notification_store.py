@@ -81,6 +81,51 @@ _FILTER_DEDUPE_MIGRATIONS = [
     "UPDATE notification_raid_filters SET difficulty = '' WHERE difficulty IS NULL",
 ]
 
+# 2부(2026-12-23) 난이도 이름 — 봇의 bot/data/part2_raids.py PREFERENCE_MAP과 같은 표(서버가 달라 import하지 않는다).
+# 공지의 트로피 이관 기준: 옛 노말 → 하드, 옛 하드 → 마스터, 지평 1/2/3단계 → 노말/하드/마스터.
+_PART2_FLAG = "part2_filter_migration"
+_PART2_MAP = {
+    "지평의 성당": {"1단계": "노말", "2단계": "하드", "3단계": "마스터"},
+    "세르카": {"노말": "하드", "하드": "마스터"},
+    "벨가르딘": {"노말": "하드", "하드": "마스터"},
+}
+
+
+async def _migrate_part2_filters(db) -> None:
+    """레이드 필터의 옛 난이도 이름을 한 번만 옮긴다. 옮기기 전 내용은 part2_backup_filters에 남긴다.
+    그 레이드에 '마스터' 필터가 이미 있으면 새 이름으로 고른 것이라 보고 건드리지 않는다."""
+    cur = await db.execute("SELECT 1 FROM poll_state WHERE key=?", (_PART2_FLAG,))
+    if await cur.fetchone():
+        return
+    await db.execute("BEGIN IMMEDIATE")
+    try:
+        await db.execute("DROP TABLE IF EXISTS part2_backup_filters")
+        await db.execute("CREATE TABLE part2_backup_filters AS SELECT * FROM notification_raid_filters")
+        moved = 0
+        for raid, mapping in _PART2_MAP.items():
+            cur = await db.execute(
+                "SELECT discord_id, difficulty FROM notification_raid_filters WHERE raid_name=?", (raid,))
+            rows = [tuple(r) for r in await cur.fetchall()]
+            if any(d == "마스터" for _, d in rows):
+                print(f"[2부 이관] 웹 필터 {raid}: '마스터'가 이미 있어 그대로 두었습니다.")
+                continue
+            old = [(uid, d) for uid, d in rows if d in mapping]
+            await db.executemany(
+                "DELETE FROM notification_raid_filters WHERE discord_id=? AND raid_name=? AND difficulty=?",
+                [(uid, raid, d) for uid, d in old])
+            await db.executemany(
+                "INSERT OR IGNORE INTO notification_raid_filters (discord_id, raid_name, difficulty) VALUES (?, ?, ?)",
+                [(uid, raid, mapping[d]) for uid, d in old])
+            moved += len(old)
+        await db.execute("INSERT INTO poll_state (key, value) VALUES (?, ?)", (_PART2_FLAG, _now_iso()))
+        await db.commit()
+    except BaseException:
+        await db.rollback()
+        raise
+    if moved:
+        print(f"[2부 이관] 웹 레이드 필터 {moved}건의 난이도 이름을 옮겼습니다.")
+
+
 # 이 유저에게 보이는 알림 — 전체 이벤트 + 본인 앞으로 온 개인 알림
 _VISIBLE = "(n.target_discord_id IS NULL OR n.target_discord_id = ?)"
 _PERSONAL_ONLY = "n.target_discord_id = ?"
@@ -101,6 +146,7 @@ async def init_db() -> None:
         for migration in _FILTER_DEDUPE_MIGRATIONS:
             await db.execute(migration)
         await db.commit()
+        await _migrate_part2_filters(db)
 
 
 async def get_state(key: str) -> str | None:

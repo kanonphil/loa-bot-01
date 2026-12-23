@@ -226,3 +226,27 @@ def test_saved_order_replaces_level_sort_within_same_condition():
     summary["order_saved"] = False
     names = [o["name"] for o in pl.character_options(summary, raid_name="종막", difficulty="노말", min_level=1710, target=NOW, my_slots=[])]
     assert names == ["본캐", "부캐"]
+
+
+# ── 2부: 최소 전투력 ───────────────────────────────────────
+
+def test_power_requirement_blocks_only_fresh_values():
+    chars = [
+        {**char("모자람", 1740), "combat_power": 4080, "combat_power_at": "2026-12-22 21:00:00"},
+        {**char("딱맞음", 1740), "combat_power": 4400, "combat_power_at": "2026-12-22 21:00:00"},
+        {**char("옛값", 1745), "combat_power": 4080, "combat_power_at": "2026-12-22 20:59:59"},
+        char("값없음", 1741),
+    ]
+    result = {o["name"]: o for o in pl.character_options(
+        summary(chars), raid_name="세르카", difficulty="마스터", min_level=1740, min_combat_power=4400,
+        target=NOW + timedelta(days=1), my_slots=[], now=NOW)}
+    assert (result["모자람"]["ok"], result["모자람"]["reason"]) == (False, "전투력 320 부족")
+    assert (result["딱맞음"]["ok"], result["딱맞음"]["note"]) == (True, None)
+    assert (result["옛값"]["ok"], result["옛값"]["note"]) == (True, "전투력 확인 필요 · 동기화")
+    assert (result["값없음"]["ok"], result["값없음"]["note"]) == (True, "전투력 미확인 · 동기화")
+
+
+def test_requirement_text_puts_power_first():
+    raids = {"세르카": {"difficulties": {"하드": {"min_combat_power": 2650}}}}
+    assert pl.requirement({"raid_name": "세르카", "difficulty": "하드", "min_level": 1715}, raids) == "전투력 2,650 · 레벨 1715"
+    assert pl.requirement({"raid_name": "없어진 레이드", "difficulty": "하드", "min_level": 1715}, raids) == "레벨 1715"

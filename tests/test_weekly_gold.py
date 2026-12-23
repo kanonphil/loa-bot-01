@@ -81,7 +81,7 @@ def test_summary_gold_sums(client):
     # 아직 아무것도 안 함: 본캐 = 가토 최대 2000 + 나비 최대 500(하드는 미입력=0) / 부캐 = 1000 + 500
     assert (main["gold_earned"], main["gold_total"]) == (0, 2500)
     assert (alt["gold_earned"], alt["gold_total"]) == (0, 1500)
-    assert s["gold"] == {"earned": 0, "total": 4000}
+    assert s["gold"] == {"earned": 0, "total": 4000, "earned_bound": 0, "total_bound": 0}
 
     # 본캐가 가토 노말을 끝냄 → 그 레이드는 끝낸 난이도 골드(1000)로 확정
     client.post("/api/internal/completions/toggle",
@@ -91,7 +91,7 @@ def test_summary_gold_sums(client):
                 json={"discord_id": ME, "character_name": "본캐", "raid_name": "나비", "difficulty": "하드"}, headers=WEB)
     main = next(c for c in _summary(client)["characters"] if c["character_name"] == "본캐")
     assert (main["gold_earned"], main["gold_total"]) == (1000, 1000)
-    assert _summary(client)["gold"] == {"earned": 1000, "total": 2500}
+    assert _summary(client)["gold"] == {"earned": 1000, "total": 2500, "earned_bound": 0, "total_bound": 0}
 
 
 def test_summary_gold_respects_visible_selection(client):
@@ -100,7 +100,7 @@ def test_summary_gold_respects_visible_selection(client):
     s = _summary(client)
     main = next(c for c in s["characters"] if c["character_name"] == "본캐")
     assert main["gold_total"] == 2000
-    assert s["gold"] == {"earned": 0, "total": 2000}
+    assert s["gold"] == {"earned": 0, "total": 2000, "earned_bound": 0, "total_bound": 0}
 
 
 def test_admin_difficulty_clear_gold_add_update_keep_and_clear(client):

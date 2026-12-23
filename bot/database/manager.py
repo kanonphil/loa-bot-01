@@ -332,12 +332,13 @@ CREATE TABLE IF NOT EXISTS loa_market_items (
     resolved_at   TEXT
 );
 
+-- 골드 섬 알림(2부에서 캘린더 API가 없어져 2026-12-23부터 쓰지 않는다 — 구독 기록만 보존).
 CREATE TABLE IF NOT EXISTS loa_gold_island_subs (
     discord_id  TEXT PRIMARY KEY,
     created_at  TEXT
 );
 
--- 골드 섬 DM 발송 기록 — 하루 한 번(재시작해도 중복 발송 안 되게 DB에 남긴다).
+-- 골드 섬 DM 발송 기록(위와 같은 이유로 더 쌓이지 않는다).
 CREATE TABLE IF NOT EXISTS loa_gold_island_dm (
     discord_id  TEXT NOT NULL,
     date        TEXT NOT NULL,
@@ -1018,6 +1019,8 @@ async def update_character_combat_power(discord_id: str, character_name: str, co
     소수점 2자리까지 그대로 저장한다 — 로스트아크 오픈API 원본이 "4,368.47"처럼
     소수점을 포함해서 내려주고, SQLite는 INTEGER 선언 컬럼이라도 소수부가 있는 값을
     잘라내지 않고 REAL로 그대로 보존한다(정수로 반올림해서 버리지 않음).
+    combat_power_at은 "API에서 실제로 받은 시각"이다 — 값을 못 받았으면(응답 null) 이 함수를 부르지 말 것.
+    입장 판정(bot/data/raid_entry.py)이 이 시각으로 2부 뒤 값인지 가린다.
     반환값 False는 discord_id+character_name이 user_characters에 없어(등록 안 된 캐릭터,
     또는 다른 계정 소유) 아무 행도 갱신되지 않았다는 뜻 — 호출부가 로깅할 수 있게 알려준다."""
     async with _connect() as db:
@@ -1209,7 +1212,8 @@ async def get_cached_characters(discord_id: str, max_age_hours: int = 6) -> list
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
             "SELECT character_name, character_class, "
-            "CASE WHEN cached_at >= datetime('now', ?) THEN item_level ELSE NULL END AS item_level "
+            "CASE WHEN cached_at >= datetime('now', ?) THEN item_level ELSE NULL END AS item_level, "
+            "combat_power, combat_power_at "
             "FROM user_characters WHERE discord_id=? "
             "ORDER BY (sort_order IS NULL), sort_order, added_at",
             (f"-{max_age_hours} hours", discord_id),
@@ -1226,7 +1230,8 @@ async def get_cached_characters_with_account(discord_id: str, max_age_hours: int
         cur = await db.execute(
             "SELECT uc.character_name, uc.character_class, "
             "CASE WHEN uc.cached_at >= datetime('now', ?) THEN uc.item_level ELSE NULL END AS item_level, "
-            "uc.api_key_id, k.label AS account_label, uc.cached_at, uc.is_gold "
+            "uc.api_key_id, k.label AS account_label, uc.cached_at, uc.is_gold, "
+            "uc.combat_power, uc.combat_power_at "
             "FROM user_characters uc "
             "LEFT JOIN user_api_keys k ON k.id = uc.api_key_id "
             "WHERE uc.discord_id=? ORDER BY (uc.sort_order IS NULL), uc.sort_order, uc.added_at",
@@ -1707,6 +1712,19 @@ async def get_extreme_join_block_reason(discord_id: str, party: dict) -> str | N
     return None
 
 
+def party_requirement(party: dict) -> dict:
+    """공대의 입장 조건. 레벨은 공대를 열 때 값(parties.min_level), 최소 전투력은 지금 레이드 설정에서 읽는다."""
+    from bot.data.raids import get_difficulty_info
+
+    diff = get_difficulty_info(party.get("raid_name"), party.get("difficulty")) or {}
+    return {"min_level": party.get("min_level"), "min_combat_power": diff.get("min_combat_power")}
+
+
+def _entry_short(char: dict, entry: dict) -> dict:
+    return {"name": char["character_name"], "level": char["item_level"],
+            "combat_power": char.get("combat_power"), "reason": entry["reason"]}
+
+
 async def get_party_join_eligibility(message_id: str, discord_id: str, *, via_invite: bool = False) -> dict:
     """파티 참여 가능 여부 + 캐릭터별 필터링 결과.
 
@@ -1722,9 +1740,12 @@ async def get_party_join_eligibility(message_id: str, discord_id: str, *, via_in
       {"can_join": True, "qualifying": [{"name","level","class"}, ...],
        "party_split": int | None, "total_slots": int,
        "gold_done": [...], "in_other_party": [...],
-       "level_too_low": [{"name","level"}, ...], "no_cache": [...],
-       "min_level": int}
+       "level_too_low": [{"name","level","reason"}, ...], "no_cache": [...],
+       "min_level": int, "min_combat_power": int | None}
+    level_too_low는 입장 조건(전투력 또는 레벨)이 모자란 캐릭터다 — 이름은 예전 응답과 맞추려고 그대로 둔다.
+    qualifying[].note는 막지는 않지만 알릴 것("전투력 확인 필요 · 동기화").
     """
+    from bot.data import raid_entry
     from bot.data.raids import RAIDS
 
     party = await get_party(message_id)
@@ -1762,6 +1783,7 @@ async def get_party_join_eligibility(message_id: str, discord_id: str, *, via_in
         return {"can_join": False, "reason": "먼저 /캐릭터등록으로 캐릭터를 등록해주세요."}
 
     min_level: int = party["min_level"]
+    need = party_requirement(party)
     cached = await get_cached_characters(discord_id, max_age_hours=99999)
     cache_map = {c["character_name"]: c for c in cached}
 
@@ -1773,11 +1795,13 @@ async def get_party_join_eligibility(message_id: str, discord_id: str, *, via_in
         c = cache_map.get(char_name)
         if not c or c["item_level"] is None:
             no_cache.append(char_name)
-        elif c["item_level"] < min_level:
-            level_too_low.append({"name": char_name, "level": c["item_level"]})
+            continue
+        entry = raid_entry.check_difficulty(c, need)
+        if not entry["ok"]:
+            level_too_low.append(_entry_short(c, entry))
         else:
             qualifying.append(
-                {"name": char_name, "level": c["item_level"], "class": c["character_class"]}
+                {"name": char_name, "level": c["item_level"], "class": c["character_class"], "note": entry["note"]}
             )
 
     # 골드 완료 캐릭터 필터링 — 파티 주차 기준
@@ -1819,6 +1843,7 @@ async def get_party_join_eligibility(message_id: str, discord_id: str, *, via_in
         "level_too_low": level_too_low,
         "no_cache": no_cache,
         "min_level": min_level,
+        "min_combat_power": need["min_combat_power"],
     }
 
 
@@ -1853,6 +1878,7 @@ async def get_party_switch_eligibility(message_id: str, discord_id: str) -> dict
         else get_week_key()
     )
 
+    from bot.data import raid_entry
     from bot.data.raids import RAIDS as _RAIDS
     if _RAIDS.get(party["raid_name"], {}).get("is_extreme"):
         # 원정대 단위 주 1회 — 어느 익스트림 레이드든 그 주에 클리어했으면 막는다(참여 규칙과 같은 범위)
@@ -1866,6 +1892,7 @@ async def get_party_switch_eligibility(message_id: str, discord_id: str) -> dict
 
     registered = await get_user_characters(discord_id)
     min_level: int = party["min_level"]
+    need = party_requirement(party)
     cached = await get_cached_characters(discord_id, max_age_hours=99999)
     cache_map = {c["character_name"]: c for c in cached}
 
@@ -1879,11 +1906,14 @@ async def get_party_switch_eligibility(message_id: str, discord_id: str) -> dict
         c = cache_map.get(char_name)
         if not c or c["item_level"] is None:
             no_cache.append(char_name)
-        elif c["item_level"] < min_level:
-            level_too_low.append({"name": char_name, "level": c["item_level"]})
+            continue
+        entry = raid_entry.check_difficulty(c, need)
+        if not entry["ok"]:
+            level_too_low.append(_entry_short(c, entry))
         else:
             candidates.append(
-                {"name": char_name, "level": c["item_level"], "class": c["character_class"], "in_other_party": None}
+                {"name": char_name, "level": c["item_level"], "class": c["character_class"], "in_other_party": None,
+                 "note": entry["note"]}
             )
 
     gold_done: list[str] = []
@@ -1912,6 +1942,8 @@ async def get_party_switch_eligibility(message_id: str, discord_id: str) -> dict
         "gold_done": gold_done,
         "level_too_low": level_too_low,
         "no_cache": no_cache,
+        "min_level": min_level,
+        "min_combat_power": need["min_combat_power"],
     }
 
 
@@ -2233,12 +2265,12 @@ async def update_party_difficulty(
 
 
 async def get_party_slot_item_levels(message_id: str) -> list[dict]:
-    """참여 중인 슬롯별 캐릭터/아이템 레벨 — 난이도 변경 시 레벨 요건 검증용.
+    """참여 중인 슬롯별 캐릭터/아이템 레벨/전투력 — 난이도 변경 시 입장 조건 검증용.
     게스트 초대 등 user_characters에 매칭되는 캐릭터가 없으면 item_level=None."""
     async with _connect() as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
-            "SELECT ps.discord_id, ps.character_name, uc.item_level "
+            "SELECT ps.discord_id, ps.character_name, uc.item_level, uc.combat_power, uc.combat_power_at "
             "FROM party_slots ps LEFT JOIN user_characters uc "
             "  ON uc.discord_id=ps.discord_id AND uc.character_name=ps.character_name "
             "WHERE ps.party_message_id=?",
@@ -3145,7 +3177,8 @@ async def get_raids_dict() -> dict:
             "SELECT r.name, r.short_name, r.icon, r.category, "
             "r.is_active, r.available_from, r.available_until, "
             "r.sort_order AS raid_sort_order, r.is_pinned, c.is_extreme, "
-            "d.difficulty, d.min_level, d.total_slots, d.party_split, d.gates, d.sort_order, d.clear_gold "
+            "d.difficulty, d.min_level, d.total_slots, d.party_split, d.gates, d.sort_order, d.clear_gold, "
+            "d.min_combat_power, d.bound_gold, d.party_mode "
             "FROM raids_data r "
             "JOIN raid_categories c ON r.category = c.name "
             "LEFT JOIN raid_difficulties d ON r.name = d.raid_name "
@@ -3180,6 +3213,10 @@ async def get_raids_dict() -> dict:
                 "gates":      r["gates"],
                 "sort_order": r["sort_order"],
                 "clear_gold": r["clear_gold"],
+                # 2부: 최소 전투력(NULL=조건 없음) · 파티 모드 귀속 골드 · 공대로 갈 수 있나(노말은 동료 전용)
+                "min_combat_power": r["min_combat_power"],
+                "bound_gold": r["bound_gold"],
+                "party_mode": bool(r["party_mode"]),
             }
             result[name]["difficulty_gold"][r["difficulty"]] = r["clear_gold"]
     return result
@@ -3412,15 +3449,18 @@ async def get_next_difficulty_sort_order(raid_name: str) -> int:
 async def add_difficulty(
     raid_name: str, difficulty: str, min_level: int,
     total_slots: int, party_split: int | None, gates: int, sort_order: int,
-    clear_gold: int | None = None,
+    clear_gold: int | None = None, min_combat_power: int | None = None,
+    bound_gold: int | None = None, party_mode: bool = True,
 ) -> bool:
     try:
         async with _connect() as db:
             await db.execute(
                 "INSERT INTO raid_difficulties "
-                "(raid_name, difficulty, min_level, total_slots, party_split, gates, sort_order, clear_gold) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (raid_name, difficulty, min_level, total_slots, party_split, gates, sort_order, clear_gold),
+                "(raid_name, difficulty, min_level, total_slots, party_split, gates, sort_order, clear_gold, "
+                "min_combat_power, bound_gold, party_mode) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (raid_name, difficulty, min_level, total_slots, party_split, gates, sort_order, clear_gold,
+                 min_combat_power, bound_gold, int(party_mode)),
             )
             await db.commit()
         return True
@@ -3581,13 +3621,15 @@ async def seed_game_data() -> None:
             "INSERT OR IGNORE INTO raid_categories (name, sort_order) VALUES (?, ?)",
             [("카제로스", 0), ("그림자", 1), ("어비스", 2)],
         )
+        # 2부(2026-12-23) 기준 — 4막·종막은 골드가 없어 비활성으로만 넣어 둔다
         await db.executemany(
-            "INSERT OR IGNORE INTO raids_data (name, short_name, icon, category) VALUES (?, ?, ?, ?)",
+            "INSERT OR IGNORE INTO raids_data (name, short_name, icon, category, is_active) VALUES (?, ?, ?, ?, ?)",
             [
-                ("아르모체(4막)", "4막",  "🗡️", "카제로스"),
-                ("종막",         "종막", "🗡️", "카제로스"),
-                ("세르카",       "세르카","🗡️", "그림자"),
-                ("지평의 성당",  "지평", "🔔", "어비스"),
+                ("아르모체(4막)", "4막",  "🗡️", "카제로스", 0),
+                ("종막",         "종막", "🗡️", "카제로스", 0),
+                ("세르카",       "세르카","🗡️", "그림자", 1),
+                ("벨가르딘",     "벨가르딘", "🗡️", "그림자", 1),
+                ("지평의 성당",  "지평", "🔔", "어비스", 1),
             ],
         )
         await db.executemany(
@@ -3599,12 +3641,18 @@ async def seed_game_data() -> None:
                 ("아르모체(4막)", "하드", 1720, 8, 4, 2, 1),
                 ("종막",         "노말", 1710, 8, 4, 2, 0),
                 ("종막",         "하드", 1730, 8, 4, 2, 1),
-                ("세르카",       "노말",        1700, 4, None, 2, 0),
-                ("세르카",       "하드",        1730, 4, None, 2, 1),
-                ("세르카",       "나이트메어",  1740, 4, None, 2, 2),
-                ("지평의 성당",  "1단계", 1700, 4, None, 2, 0),
-                ("지평의 성당",  "2단계", 1720, 4, None, 2, 1),
-                ("지평의 성당",  "3단계", 1750, 4, None, 2, 2),
+            ],
+        )
+        from bot.data.part2_raids import GATES, PART2_DIFFICULTIES
+        await db.executemany(
+            "INSERT OR IGNORE INTO raid_difficulties "
+            "(raid_name, difficulty, min_level, total_slots, party_split, gates, sort_order, "
+            "clear_gold, min_combat_power, bound_gold, party_mode) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (raid, diff, level, *((8, 4) if raid == "벨가르딘" else (4, None)), GATES, i,
+                 gold, power, bound, int(party))
+                for raid, rows in PART2_DIFFICULTIES.items()
+                for i, (diff, level, power, gold, bound, party) in enumerate(rows)
             ],
         )
         await db.executemany(
@@ -3615,7 +3663,7 @@ async def seed_game_data() -> None:
                 ("배틀마스터", 0), ("인파이터", 0), ("기공사", 0), ("창술사", 0),
                 ("스트라이커", 0), ("브레이커", 0),
                 ("데빌헌터", 0), ("호크아이", 0), ("스카우터", 0), ("블래스터", 0),
-                ("건슬링어", 0),
+                ("건슬링어", 0), ("트레이서", 0),
                 ("블레이드", 0), ("데모닉", 0), ("소울이터", 0), ("리퍼", 0),
                 ("아르카나", 0), ("소서리스", 0), ("서머너", 0), ("바드", 1),
                 ("도화가", 1), ("기상술사", 0), ("환수사", 0),
@@ -3764,16 +3812,19 @@ _KEEP = object()
 async def update_difficulty(
     raid_name: str, difficulty: str, min_level: int, total_slots: int,
     party_split: int | None, gates: int, clear_gold=_KEEP,
+    min_combat_power=_KEEP, bound_gold=_KEEP, party_mode=_KEEP,
 ) -> bool:
     """난이도 수치 변경. parties.total_slots/min_level은 개설 시점 스냅샷이라 여기서
     건드리지 않는다 — 이미 올라간 공대는 자기 값을 유지하고, 개별 공대는
-    update_party_difficulty로 따로 바꾼다. clear_gold를 안 넘기면 기존 값을 유지한다
+    update_party_difficulty로 따로 바꾼다. clear_gold와 2부 열 3개는 안 넘기면 기존 값을 유지한다
     (골드 칸이 없는 예전 호출부가 값을 지우지 않게)."""
     sets = "min_level=?, total_slots=?, party_split=?, gates=?"
     params: list = [min_level, total_slots, party_split, gates]
-    if clear_gold is not _KEEP:
-        sets += ", clear_gold=?"
-        params.append(clear_gold)
+    for column, value in (("clear_gold", clear_gold), ("min_combat_power", min_combat_power),
+                          ("bound_gold", bound_gold), ("party_mode", party_mode)):
+        if value is not _KEEP:
+            sets += f", {column}=?"
+            params.append(int(value) if column == "party_mode" else value)
     async with _connect() as db:
         cur = await db.execute(
             f"UPDATE raid_difficulties SET {sets} WHERE raid_name=? AND difficulty=?",
@@ -3952,7 +4003,7 @@ async def clear_extreme_completion(discord_id: str, raid_name: str, week_key: st
 
 
 # ──────────────────────────────────────────────
-# 범용 설정 / 로스트아크 공용 데이터 캐시 / 골드 섬 알림
+# 범용 설정 / 로스트아크 공용 데이터 캐시
 # ──────────────────────────────────────────────
 
 async def get_setting(key: str) -> str | None:
@@ -4013,44 +4064,6 @@ async def set_market_item_id(name: str, item_id: int, category_code: int | None,
             "ON CONFLICT(name) DO UPDATE SET item_id=excluded.item_id, "
             "category_code=excluded.category_code, icon=excluded.icon, resolved_at=excluded.resolved_at",
             (name, int(item_id), category_code, icon, datetime.now(KST).isoformat()),
-        )
-        await db.commit()
-
-
-async def is_gold_island_subscribed(discord_id: str) -> bool:
-    async with _connect() as db:
-        cur = await db.execute("SELECT 1 FROM loa_gold_island_subs WHERE discord_id=?", (discord_id,))
-        return await cur.fetchone() is not None
-
-
-async def set_gold_island_subscription(discord_id: str, enabled: bool) -> None:
-    async with _connect() as db:
-        if enabled:
-            await db.execute(
-                "INSERT OR IGNORE INTO loa_gold_island_subs (discord_id, created_at) VALUES (?, ?)",
-                (discord_id, datetime.now(KST).isoformat()),
-            )
-        else:
-            await db.execute("DELETE FROM loa_gold_island_subs WHERE discord_id=?", (discord_id,))
-        await db.commit()
-
-
-async def get_gold_island_dm_targets(date: str) -> list[str]:
-    """구독 중이면서 그날(date) 아직 골드 섬 DM을 안 받은 discord_id 목록."""
-    async with _connect() as db:
-        cur = await db.execute(
-            "SELECT s.discord_id FROM loa_gold_island_subs s "
-            "WHERE NOT EXISTS (SELECT 1 FROM loa_gold_island_dm d WHERE d.discord_id=s.discord_id AND d.date=?) "
-            "ORDER BY s.created_at",
-            (date,),
-        )
-        return [r[0] for r in await cur.fetchall()]
-
-
-async def mark_gold_island_dm_sent(discord_id: str, date: str) -> None:
-    async with _connect() as db:
-        await db.execute(
-            "INSERT OR IGNORE INTO loa_gold_island_dm (discord_id, date) VALUES (?, ?)", (discord_id, date)
         )
         await db.commit()
 

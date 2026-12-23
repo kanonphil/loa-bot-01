@@ -28,9 +28,11 @@ async def _show_checklist(
     """캐릭터 이름으로 체크리스트를 렌더링. 캐시 우선, 없으면 API 호출."""
     cached = {c["character_name"]: c for c in await db.get_cached_characters(discord_id, max_age_hours=99999)}
     cache  = cached.get(name)
+    power  = {}
 
     if cache and cache["item_level"] is not None:
         item_level  = cache["item_level"]
+        power = {"combat_power": cache.get("combat_power"), "combat_power_at": cache.get("combat_power_at")}
     else:
         resolved_key = await _resolve_api_key_for_character(discord_id, name, api_key)
         try:
@@ -56,8 +58,8 @@ async def _show_checklist(
 
     completions = await db.get_completions(discord_id, name)
     extreme = await _extreme_status(discord_id)
-    embed = raid_checklist_embed(name, item_level, completions, extreme)
-    view  = RaidChecklistView(discord_id, name, item_level, completions, extreme)
+    embed = raid_checklist_embed(name, item_level, completions, extreme, **power)
+    view  = RaidChecklistView(discord_id, name, item_level, completions, extreme, **power)
 
     if followup:
         await interaction.followup.send(embed=embed, view=view, ephemeral=True)
@@ -144,7 +146,8 @@ class Raid(commands.Cog):
 
         embeds: list[discord.Embed] = []
         for name in char_names:
-            c = cached.get(name)
+            c = cached.get(name) or {}
+            power = {"combat_power": c.get("combat_power"), "combat_power_at": c.get("combat_power_at")}
             if c and c["item_level"] is not None:
                 item_level = c["item_level"]
             else:
@@ -161,7 +164,7 @@ class Raid(commands.Cog):
                     await db.update_character_cache(discord_id, name, item_level, char_class)
             completions = await db.get_completions(discord_id, name)
             # 익스트림은 원정대 상태라 첫 임베드에만 붙인다
-            embeds.append(raid_checklist_embed(name, item_level, completions, extreme if not embeds else None))
+            embeds.append(raid_checklist_embed(name, item_level, completions, extreme if not embeds else None, **power))
 
         if not embeds:
             await interaction.followup.send("캐릭터 정보를 불러올 수 없습니다.", ephemeral=True)

@@ -137,6 +137,12 @@ button.hw-dd:focus-visible { outline: none; box-shadow: var(--ring); }
 .hw-dd-menu .menu-item[aria-checked="false"] .menu-state { visibility: hidden; }
 .hw-dd-menu .menu-item[aria-checked="true"] .menu-state { color: var(--accent); }
 
+.hw-dd-menu .menu-item.is-off { cursor: not-allowed; color: var(--text-muted); }
+.hw-dd-menu .menu-why { margin-left: auto; padding-left: var(--sp-3); font-size: var(--fs-meta); color: var(--warn); white-space: nowrap; }
+/* 저장된 전투력이 2부 전 값일 때의 안내 — 누르면 원정대(동기화)로 */
+.hw-cpnote { align-self: flex-start; font-size: var(--fs-meta); color: var(--warn); text-decoration: none; overflow-wrap: anywhere; }
+@media (hover: hover) { .hw-cpnote:hover { text-decoration: underline; } }
+
 /* 클리어 */
 .hw-tile.is-done { background: var(--accent-soft); border-color: var(--accent-dim); }
 .hw-tile.is-done .hw-ck, .hw-chip.is-done .hw-ck { background: var(--accent); border-color: var(--accent); color: var(--hc-on-accent); }
@@ -265,8 +271,6 @@ button.hw-dd:focus-visible { outline: none; box-shadow: var(--ring); }
 .lnk-plain { color: inherit; text-decoration: none; }
 @media (hover: hover) { .lnk-plain:hover { color: var(--accent); text-decoration: underline; } }
 .lnk-plain:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 2px; }
-.hc-switch-row { display: flex; align-items: center; gap: var(--sp-2); padding-top: 10px; border-top: 1px solid var(--hc-line); }
-.hc-switch-label { flex: 1; min-width: 0; font-size: var(--fs-body); }
 
 /* 시세 */
 .price { display: grid; grid-template-columns: minmax(0, 1fr) 92px 56px; gap: 10px; align-items: center; padding: var(--sp-2) 0; border-top: 1px solid var(--hc-line); }
@@ -315,3 +319,6 @@ button.hw-dd:focus-visible { outline: none; box-shadow: var(--ring); }
 /* 문지르기(여러 칸 한 번에, home.js) — 끄는 동안 글자가 선택되거나 휴대폰 길게 누르기 메뉴가 뜨지 않게 */
 [data-hw-scrub] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .is-scrubbing [data-hw-scrub] .hw-hit, .is-scrubbing .hw-chip { cursor: crosshair; }
+
+/* 이번 주 골드 — 금액 아래의 귀속분 */
+.gold-b { display: block; font-size: var(--fs-meta); font-weight: 400; color: var(--text-muted); white-space: nowrap; }
