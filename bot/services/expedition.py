@@ -83,13 +83,23 @@ async def verify_and_register_api_key(
     ), siblings, api_key_id
 
 
+NOT_OWN_EXPEDITION = (
+    "등록한 계정의 원정대에 속한 캐릭터만 추가할 수 있습니다. "
+    "다른 원정대의 캐릭터라면 그 원정대의 API 키를 계정으로 먼저 추가해주세요."
+)
+
+
 async def resolve_character_account(
-    discord_id: str, character_name: str
+    discord_id: str, character_name: str, *, require_linked: bool = False,
 ) -> tuple[dict | None, int | None, str | None]:
     """discord_id가 등록한 계정들 중 character_name이 실제로 속한 계정을 찾는다.
 
     등록된 계정을 등록 순서대로 하나씩 시도해서, 그 계정의 원정대(siblings)
     목록에 character_name이 있는 첫 번째 계정을 사용한다.
+
+    require_linked=True(캐릭터 등록): 원정대 조회는 어떤 키로 어떤 캐릭터를 물어도 답이 오므로
+    "목록에 그 이름이 있다"만으로는 본인 원정대라는 증거가 되지 않는다. 그 원정대 목록에 이 유저가
+    이미 갖고 있는 것(계정 인증 캐릭터 = 계정 라벨, 또는 등록해 둔 캐릭터)이 하나라도 있어야 한다.
 
     반환: (해당 캐릭터의 siblings 목록 중 character_name 항목, 그 계정의 api_key_id, 에러 메시지)
     성공 시 에러 메시지는 None. 어느 계정에서도 못 찾으면 (None, None, 에러메시지).
@@ -98,7 +108,13 @@ async def resolve_character_account(
     if not accounts:
         return None, None, "먼저 /api등록으로 API 키를 등록해주세요."
 
+    own_names: set[str] = set()
+    if require_linked:
+        own_names = set(await db.get_user_characters(discord_id)) - {character_name}
+
     last_error: str | None = None
+    fallback: tuple[dict, int] | None = None
+    unlinked = False
     for acc in accounts:
         api_key = await db.get_user_api_key_by_id(acc["id"])
         if not api_key:
@@ -111,9 +127,22 @@ async def resolve_character_account(
         if not siblings:
             continue
         char = next((c for c in siblings if c.get("CharacterName") == character_name), None)
-        if char is not None:
+        if char is None:
+            continue
+        if not require_linked:
             return char, acc["id"], None
+        names = {c.get("CharacterName") for c in siblings}
+        if acc.get("label") in names:
+            return char, acc["id"], None  # 이 계정을 인증한 캐릭터와 같은 원정대
+        if names & own_names:
+            fallback = fallback or (char, acc["id"])
+        else:
+            unlinked = True
 
+    if fallback is not None:
+        return fallback[0], fallback[1], None
+    if unlinked:
+        return None, None, NOT_OWN_EXPEDITION
     if last_error:
         return None, None, last_error
     return None, None, f"{character_name} 캐릭터를 찾을 수 없습니다. 이름과 API 키를 확인해주세요."
@@ -130,14 +159,10 @@ async def register_character_auto_detect(
     """
     name = character_name.strip()
 
-    char, api_key_id, error = await resolve_character_account(discord_id, name)
+    # 본인 원정대 캐릭터인지 확인 — 계정을 인증한 캐릭터나 이미 등록한 캐릭터와 같은 원정대여야 한다.
+    char, api_key_id, error = await resolve_character_account(discord_id, name, require_linked=True)
     if char is None:
         return {"success": False, "reason": error}
-
-    # 본인 원정대 캐릭터인지 확인 — 이미 등록된 캐릭터가 있다면 그 캐릭터들과
-    # 같은 원정대(같은 계정)에 속해야 한다. resolve_character_account가 이미
-    # "등록된 계정들" 중에서만 찾으므로 사실상 이 캐릭터는 해당 계정 소속이 확정된 상태지만,
-    # 계정 자체가 남의 원정대일 수는 없으므로 별도 검증은 필요 없다.
 
     added = await db.add_character(discord_id, name, api_key_id=api_key_id)
     if not added:
