@@ -572,6 +572,8 @@ def test_view_later_edits_message(env, monkeypatch):
     from bot.ui.part2_views import Part2SwitchView
 
     _prompt(env, monkeypatch)
+    # 질문을 보낸 날짜로 시계를 고정 — 안 그러면 실제 날짜가 24시간을 넘긴 뒤부터 "만료"로 처리돼 깨진다
+    monkeypatch.setattr(part2_watch, "_now", lambda: NOW)
 
     async def go():
         view = Part2SwitchView()
