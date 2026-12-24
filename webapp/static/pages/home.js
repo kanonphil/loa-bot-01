@@ -64,6 +64,14 @@
     var clear = function () { rows.forEach(function (r) { r.style.viewTransitionName = ""; }); };
     document.startViewTransition(change).finished.then(clear, clear);
   }
+  // 닫은 공지는 다시 안 띄운다 — 새 공지가 올라오면 key가 달라져 다시 뜬다
+  var NOTICE_KEY = "loa.noticeClosed";
+  function applyNotice() {
+    var n = document.querySelector("[data-notice]");
+    if (!n) return;
+    try { if (localStorage.getItem(NOTICE_KEY) === n.dataset.notice) n.hidden = true; } catch (e) { /* 저장소가 막히면 계속 보인다 */ }
+  }
+  applyNotice();
   window.homeApplyPrefs = applyPrefs;
   applyPrefs();
 
@@ -630,6 +638,13 @@
       var on = left.getAttribute("aria-pressed") !== "true";
       setLeft(on);
       var lp = readPrefs(); lp.left = on; writePrefs(lp);
+      return;
+    }
+
+    if (t.closest("[data-notice-close]")) {
+      var notice = t.closest("[data-notice]");
+      try { localStorage.setItem(NOTICE_KEY, notice.dataset.notice); } catch (err) { /* 이번 화면에서만 닫힌다 */ }
+      notice.hidden = true;
       return;
     }
 

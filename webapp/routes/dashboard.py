@@ -27,6 +27,7 @@ router = APIRouter()
 
 PARTY_ROWS = 5             # 공대 카드 탭마다 보여줄 줄 수
 EVENT_LIMIT = 3
+NOTICE_DAYS = 3            # 홈 맨 위 공지는 올라온 지 이만큼 지나면 내린다
 TILES_PER_ROW = 3          # 숙제 칸은 한 줄에 3개 — 고른 레이드가 그보다 적으면 "+ 레이드 고르기" 빈 칸
 
 
@@ -404,7 +405,7 @@ def build_maintenance(overview: dict) -> dict | None:
     m = overview.get("maintenance")
     if not isinstance(m, dict) or not m.get("title"):
         return None
-    if "완료" in m["title"]:  # "임시 점검 완료 안내" — 끝난 점검은 알릴 필요가 없다
+    if "완료" in m["title"]:  # 끝난 점검은 점검 배너가 아니라 일반 공지(build_notice)로 보여준다
         return None
     start, end = _hm(m.get("starts_at")), _hm(m.get("ends_at"))
     return {
@@ -414,6 +415,21 @@ def build_maintenance(overview: dict) -> dict | None:
         "link": _safe_url(m.get("link")),
     }
 
+
+
+def build_notice(overview: dict, now: datetime | None = None) -> dict | None:
+    """홈 맨 위 공지 한 줄 — 최근 NOTICE_DAYS일 안에 올라온 로스트아크 공지 중 가장 새것. 닫으면 그 공지만 다시 안 뜬다(home.js)."""
+    now = now or datetime.now(KST)
+    dated = []
+    for n in overview.get("notices") or []:
+        at = _parse(n.get("date")) if isinstance(n, dict) and n.get("title") else None
+        if at and now - timedelta(days=NOTICE_DAYS) <= at <= now:
+            dated.append((at, n))
+    if not dated:
+        return None
+    at, n = max(dated, key=lambda x: x[0])
+    link = _safe_url(n.get("link"))
+    return {"title": n["title"], "link": link, "date": f"{at.month}/{at.day}", "key": link or n["title"]}
 
 
 def build_events(overview: dict, now: datetime | None = None) -> dict | None:
@@ -516,6 +532,7 @@ async def _dashboard_context(discord_id: str) -> dict:
         "opportunities": joinable[:PARTY_ROWS],
         "opportunity_count": len(joinable),
         "maintenance": build_maintenance(overview),
+        "notice": build_notice(overview),
         "events": build_events(overview) if overview_ok else None,
         "prices": build_prices(prices) if prices.get("available") else None,
     }

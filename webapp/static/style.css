@@ -4037,15 +4037,15 @@ html.nav-rail .side-fold svg { transform: scaleX(-1); }
   .dlg .acts .btn { flex: 1; height: 44px; }
 }
 
-/* 토스트 — 오른쪽 아래, 5초(올리면 멈춤), 되돌리기/다시 시도 버튼 선택 */
+/* 토스트 — 오른쪽 아래, 5초. 새것이 앞에 겹치고 뒤는 작고 흐려진다. 올리거나 포커스하면 펼쳐지고 시간이 멈춘다(toast.js가 --i·--y를 매긴다) */
 .toast-container {
   position: fixed; right: 22px; bottom: 22px; z-index: 1000;
-  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
-  max-width: min(440px, calc(100vw - 24px));
+  width: min(400px, calc(100vw - 24px));
   pointer-events: none;
 }
+.toast-container.is-open { pointer-events: auto; }
 .toast {
-  position: relative; overflow: hidden;
+  position: absolute; right: 0; bottom: 0; width: 100%; box-sizing: border-box; overflow: hidden;
   display: flex; align-items: center; gap: 10px;
   padding: 10px 14px;
   border-radius: var(--r-lg);
@@ -4053,8 +4053,14 @@ html.nav-rail .side-fold svg { transform: scaleX(-1); }
   box-shadow: var(--shadow-pop);
   color: var(--text); font-size: var(--fs-body);
   pointer-events: auto;
-  animation: toast-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  transform-origin: bottom center;
+  transform: translateY(calc(var(--i, 0) * -12px)) scale(calc(1 - var(--i, 0) * 0.05));
+  opacity: calc(1 - var(--i, 0) * 0.3);
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s ease;
+  animation: toast-in 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
+.toast.is-deep { opacity: 0; pointer-events: none; }
+.toast-container.is-open .toast { transform: translateY(var(--y, 0)); opacity: 1; pointer-events: auto; }
 .toast.err { border-left-color: var(--danger); }
 .toast.info { border-left-color: var(--accent); }
 .toast-mark { flex: none; font-weight: 700; color: var(--ok); width: 12px; text-align: center; }
@@ -4068,13 +4074,13 @@ html.nav-rail .side-fold svg { transform: scaleX(-1); }
 }
 .toast.err .toast-bar { background: var(--danger); }
 .toast.info .toast-bar { background: var(--accent); }
-.toast:hover .toast-bar, .toast:focus-within .toast-bar { animation-play-state: paused; }
-.toast-hide { animation: toast-out 0.2s ease-in forwards; pointer-events: none; }
+.toast-container.is-open .toast-bar { animation-play-state: paused; }
+.toast.toast-hide, .toast-container.is-open .toast.toast-hide { animation: toast-out 0.2s ease-out forwards; pointer-events: none; }
 @keyframes toast-drain { to { transform: scaleX(0); } }
-@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes toast-out { to { opacity: 0; transform: translateY(10px); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(100%); } }
+@keyframes toast-out { to { opacity: 0; } }
 @media (max-width: 760px) {
-  .toast-container { left: 12px; right: 12px; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); align-items: stretch; max-width: none; }
+  .toast-container { left: 12px; right: 12px; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   /* 줄어드는 막대 대신 시간만 지나면 닫힌다(toast.js가 타이머를 따로 둔다) */

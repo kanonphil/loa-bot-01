@@ -1,4 +1,5 @@
-// 토스트 — 오른쪽 아래, 5초 뒤 사라짐(마우스를 올리거나 버튼에 포커스가 있으면 멈춤).
+// 토스트 — 오른쪽 아래, 5초 뒤 사라짐. 여러 개면 새것이 앞에 겹쳐 쌓이고 뒤의 것은 점점 흐려진다.
+// 마우스를 올리거나 버튼에 포커스가 가면 펼쳐지고(모두 읽고 되돌리기를 누를 수 있게) 그동안 시간이 멈춘다.
 //   window.showToast(kind, message, {actionLabel, onAction, duration})   kind: "ok" | "err" | "info"
 //   호출은 전부 이 순서(kind 먼저)로 쓴다. 옛 형식 showToast(message, "success"|"error"|"info")와
 //   kind 별칭("success"/"error")도 하위 호환으로만 받는다.
@@ -8,6 +9,42 @@
   var EXIT_MS = 200;
   var KINDS = { ok: "ok", success: "ok", err: "err", error: "err", info: "info" };
   var MARK = { ok: "✓", err: "!", info: "i" };
+
+  var GAP = 10;
+  var stack = []; // 떠 있는 토스트, 새것이 앞. {el, pause, resume}
+  var open = false;
+
+  // 겹친 순서(--i)와 펼쳤을 때의 위치(--y)를 다시 매긴다 — 실제 이동은 CSS transition
+  function layout(container) {
+    var y = 0;
+    stack.forEach(function (t, i) {
+      t.el.style.setProperty("--i", i);
+      t.el.style.setProperty("--y", -y + "px");
+      t.el.style.zIndex = String(100 - i);
+      t.el.classList.toggle("is-deep", i > 2);
+      y += t.el.offsetHeight + GAP;
+    });
+    // 펼친 동안에는 토스트 사이 틈에서도 마우스가 벗어난 것으로 보지 않게 컨테이너가 자리를 차지한다
+    container.style.height = open && stack.length ? y - GAP + "px" : "";
+  }
+  function setOpen(container, on) {
+    if (open === on) return;
+    open = on;
+    container.classList.toggle("is-open", on);
+    stack.forEach(function (t) { if (on) t.pause(); else t.resume(); });
+    layout(container);
+  }
+  function closeIfLeft(container) {
+    if (!stack.length || (!container.matches(":hover") && !container.contains(document.activeElement))) setOpen(container, false);
+  }
+  function bindStack(container) {
+    if (container.__stack) return;
+    container.__stack = true;
+    container.addEventListener("mouseenter", function () { setOpen(container, true); });
+    container.addEventListener("mouseleave", function () { closeIfLeft(container); });
+    container.addEventListener("focusin", function () { setOpen(container, true); });
+    container.addEventListener("focusout", function () { setTimeout(function () { closeIfLeft(container); }, 0); });
+  }
 
   function showToast(a, b, opts) {
     var kind, message;
@@ -48,24 +85,25 @@
     bar.setAttribute("aria-hidden", "true");
     toast.appendChild(bar);
     container.appendChild(toast);
+    bindStack(container);
 
     // 남은 시간은 막대 애니메이션이 아니라 타이머로 센다(움직임 줄이기 설정에서는 막대가 없다)
     var remaining = duration, startedAt = Date.now(), timer = null, dismissed = false;
     function start() { startedAt = Date.now(); timer = setTimeout(dismiss, remaining); }
     function pause() { if (!timer) return; clearTimeout(timer); timer = null; remaining -= Date.now() - startedAt; }
-    function resume() { if (timer || dismissed) return; if (toast.matches(":hover") || toast.contains(document.activeElement)) return; start(); }
+    function resume() { if (timer || dismissed) return; remaining = Math.max(remaining, 1000); start(); }
     function dismiss() {
       if (dismissed) return;
       dismissed = true;
       clearTimeout(timer);
+      stack = stack.filter(function (t) { return t.el !== toast; });
       toast.classList.add("toast-hide");
-      setTimeout(function () { toast.remove(); }, EXIT_MS);
+      layout(container);
+      setTimeout(function () { toast.remove(); closeIfLeft(container); }, EXIT_MS);
     }
-    toast.addEventListener("mouseenter", pause);
-    toast.addEventListener("mouseleave", resume);
-    toast.addEventListener("focusin", pause);
-    toast.addEventListener("focusout", function () { setTimeout(resume, 0); });
-    start();
+    stack.unshift({ el: toast, pause: pause, resume: resume });
+    layout(container);
+    if (!open) start();
     return { dismiss: dismiss };
   }
 

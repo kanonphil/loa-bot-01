@@ -66,7 +66,22 @@
 .home-main, .home-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .home-side { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; align-items: start; min-width: 0; }
 
+/* ── 공지 한 줄(제목 위) ── */
+.hm-notice { font-size: var(--fs-body); }
+.hm-notice > span { min-width: 0; overflow-wrap: anywhere; }
+.hm-notice-date { margin-left: 4px; font-size: 13px; color: var(--text-muted); }
+.hm-notice-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; padding: 0; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-muted); cursor: pointer; transition: background-color var(--t), transform var(--t); }
+.hm-notice-x:active { transform: scale(0.9); }
+@media (hover: hover) { .hm-notice-x:hover { background: var(--hover); color: var(--text); } }
+.hm-notice-x:focus-visible { outline: none; box-shadow: var(--ring); }
+
 /* ── 할 일 ── */
+.home .hc-todo { margin-bottom: 16px; }
+@media (min-width: 900px) {
+  /* 넓으면 한 건이 한 줄: 내용 | 버튼 */
+  .hc-todo .item { flex-direction: row; align-items: center; }
+  .hc-todo .item-line { flex: 1; }
+}
 .hc-todo .item { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: 10px; border-top: 1px solid var(--hc-line); min-width: 0; }
 .hc-todo > .hc-head + .item { border-top: 0; padding-top: 0; }
 .hc-todo .item-line { display: flex; align-items: center; gap: var(--sp-2) 10px; flex-wrap: wrap; min-width: 0; }

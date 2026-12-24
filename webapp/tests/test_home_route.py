@@ -510,6 +510,28 @@ def test_upcoming_maintenance_notice_shows_info_banner():
     assert active["active"] is True
 
 
+def test_latest_notice_shows_when_no_maintenance():
+    """끝난 점검의 완료 안내도 일반 공지로는 보인다. 오래된 공지·날짜 없는 공지는 빼고 가장 새것 하나."""
+    from webapp.routes.dashboard import build_notice
+    now = datetime(2026, 12, 24, 19, 0, tzinfo=KST)
+    items = [{"title": "옛 공지", "date": "2026-12-10T10:00:00+09:00", "link": "https://a/1"},
+             {"title": "임시 점검 완료 안내", "date": "2026-12-24T12:00:00+09:00", "link": "https://a/3"},
+             {"title": "상점 안내", "date": "2026-12-23T12:00:00+09:00", "link": "javascript:alert(1)"},
+             {"title": "날짜 없음", "date": None}, "깨진 값"]
+    assert build_notice({"notices": items}, now) == {"title": "임시 점검 완료 안내", "link": "https://a/3", "date": "12/24", "key": "https://a/3"}
+    assert build_notice({"notices": [items[2]]}, now)["link"] is None  # http(s)가 아닌 주소는 버린다
+    assert build_notice({"notices": items[:1]}, now) is None and build_notice({}, now) is None
+
+
+def test_home_notice_yields_to_maintenance_and_invites_come_before_homework(client):
+    notice = {"title": "새 공지 <b>", "date": NOW.isoformat(), "link": "https://a/1"}
+    ov = {**OVERVIEW, "notices": [notice]}
+    assert "data-notice=" not in get_home(client, overview=httpx.Response(200, json=ov)).text  # 점검 배너가 우선
+    body = get_home(client, overview=httpx.Response(200, json={**ov, "maintenance": None}), invites=[INVITE]).text
+    assert 'data-notice="https://a/1"' in body and "새 공지 &lt;b&gt;" in body
+    assert body.index('id="todo"') < body.index('id="hw"')
+
+
 # ── 난이도 저장(▾) ────────────────────────────────────────
 
 def _pref(client, body, bot=None):
