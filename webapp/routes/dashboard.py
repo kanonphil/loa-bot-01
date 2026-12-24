@@ -220,20 +220,14 @@ def build_homework(summary: dict, joinable: list[dict] | None = None) -> dict:
     }
 
 
-def build_stats(homework: dict, schedule_count: int, joinable_count: int, now: datetime | None = None) -> list[dict]:
-    """위쪽 숫자 카드 4장. 초기화는 하루 넘게 남았으면 일, 하루 안이면 시간(경고색)."""
+def build_reset(now: datetime | None = None) -> dict:
+    """제목 아래의 주간 초기화 안내. 하루 넘게 남았으면 일, 하루 안이면 시간(soon=경고색)."""
     now = now or datetime.now(KST)
-    remaining = next_reset(now) - now
-    if remaining.days >= 1:
-        reset_value, reset_unit, reset_tone = remaining.days, "일", ""
-    else:
-        reset_value, reset_unit, reset_tone = max(1, remaining.seconds // 3600), "시간", "warn"
-    return [
-        {"key": "homework", "label": "이번 주 숙제", "icon": "check", "value": homework["done"], "unit": f"/ {homework['total']}", "tone": "ok" if homework["total"] and homework["done"] >= homework["total"] else ""},
-        {"key": "schedule", "label": "내 공대 일정", "icon": "clock", "value": schedule_count, "unit": "건", "tone": ""},
-        {"key": "joinable", "label": "참여 가능 공대", "icon": "plus", "value": joinable_count, "unit": "개", "tone": ""},
-        {"key": "reset", "label": "주간 초기화까지", "icon": "reset", "value": reset_value, "unit": reset_unit, "tone": reset_tone},
-    ]
+    at = next_reset(now)
+    remaining = at - now
+    soon = remaining.days < 1
+    left = f"{max(1, remaining.seconds // 3600)}시간" if soon else f"{remaining.days}일"
+    return {"left": left, "soon": soon, "at": f"{at.month}월 {at.day}일(수) {at:%H:%M}"}
 
 
 def build_extreme(summary: dict) -> list[dict]:
@@ -304,6 +298,8 @@ def add_tile_gold(homework: dict, summary: dict, raids: dict) -> None:
         unpaid = unpaid_tiles(row, raids, role) if raids else set()
         for t in row["tiles"]:
             t["gold"] = tile_gold(raids, t["raid_name"], t["diffs"])
+            if role == "bound":  # 귀속 골드만 받는 캐릭터 — 못 받는 일반 골드를 합계에 넣지 않는다
+                t["gold"] = {d: [0, g[1]] for d, g in t["gold"].items() if g[1]}
             t["unpaid"] = t["raid_name"] in unpaid
         row["gold_earned"] = c.get("gold_earned") or 0
         row["gold_total"] = c.get("gold_total") or 0
@@ -408,6 +404,8 @@ def build_maintenance(overview: dict) -> dict | None:
     m = overview.get("maintenance")
     if not isinstance(m, dict) or not m.get("title"):
         return None
+    if "완료" in m["title"]:  # "임시 점검 완료 안내" — 끝난 점검은 알릴 필요가 없다
+        return None
     start, end = _hm(m.get("starts_at")), _hm(m.get("ends_at"))
     return {
         "active": bool(m.get("active")),
@@ -509,7 +507,7 @@ async def _dashboard_context(discord_id: str) -> dict:
         "homework": homework,
         "extreme": build_extreme(summary),
         "gold": build_gold(summary),
-        "stats": build_stats(homework, len(schedule), len(joinable)),
+        "reset": build_reset(),
         "invites": invites,
         "overdue_parties": overdue_mine,
         "todo_count": len(invites) + len(overdue_mine),

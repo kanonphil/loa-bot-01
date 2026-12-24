@@ -2,7 +2,7 @@
 {% import "_ui.html" as ui %}
 {% import "_home_macros.html" as hm %}
 {% block head %}<link rel="stylesheet" href="/static/pages/home.css?v={{ static_version }}">{% endblock %}
-{% block page_top %}<h1>이번 주</h1>{% endblock %}
+{# 제목 줄은 아래 .hm-top — 숙제 수·골드가 실시간 갱신(.page-content 교체)에 같이 바뀌도록 본문 안에 둔다 #}
 {% block above_top %}
 {% if maintenance %}
 <div class="banner {{ 'warn' if maintenance.active else 'info' }}" role="status">
@@ -19,18 +19,14 @@
 {{ ui.banner("숙제표를 불러오지 못했습니다. 봇 서버가 응답하지 않습니다.", "err", "새로고침", "home-reload") }}
 {% endif %}
 
-{# ══ 한 줄 요약: 골드 + 숙제·공대·초기화 ══ #}
-<div class="hs-strip">
+{# ══ 머리줄: 제목 + 숙제 수 | 골드 ══ #}
+<header class="hm-top">
+  <div class="hm-title">
+    <h1>이번 주 숙제{% if homework.total %} <span class="num"><span data-hw-done>{{ homework.done }}</span>/<span data-hw-total>{{ homework.total }}</span></span>{% endif %}</h1>
+    <p class="hm-sub">주간 초기화까지 <b{% if reset.soon %} class="is-soon"{% endif %}>{{ reset.left }}</b> · {{ reset.at }}</p>
+  </div>
   {% include "_home_gold.html" %}
-  <dl class="hs-nums hs-stats">
-    {% for s in stats %}
-    <div class="hs-stat{% if s.tone %} is-{{ s.tone }}{% endif %}" data-stat="{{ s.key }}">
-      <dt>{{ s.label }}</dt>
-      <dd class="num"><span data-stat-value>{{ s.value }}</span><small data-stat-unit>{{ s.unit }}</small></dd>
-    </div>
-    {% endfor %}
-  </dl>
-</div>
+</header>
 
 <div class="home-grid">
 
@@ -42,7 +38,6 @@
     <section class="ui-card hc-hw" id="hw" aria-labelledby="hw-title" data-hw>
       <div class="hc-head hw-head">
         <h2 class="ui-card-title" id="hw-title">숙제</h2>
-        <span class="hw-count"><b class="num"><span data-hw-done>{{ hw.done }}</span>/<span data-hw-total>{{ hw.total }}</span></b> <span class="meta">완료</span></span>
         <span class="hc-sp"></span>
         <button type="button" class="btn hw-left" data-hw-left aria-pressed="false">남은 것만</button>
         <span class="hc-brk"></span>
@@ -62,8 +57,6 @@
         {% endif %}
         <a class="btn" href="/raid-check/history">지난 주</a>
       </div>
-      {{ ui.gauge(hw.pct, "ok" if hw.total and hw.done >= hw.total else "") }}
-
       <div class="hw-panel" data-hw-panel="char">
         {% for row in hw.active %}{{ hm.crow(row) }}{% endfor %}
         {% if not hw.active and hw.finished %}<p class="hc-muted hw-all">이번 주 숙제를 모두 끝냈습니다.</p>{% endif %}
@@ -80,6 +73,15 @@
         {% for r in hw.raids %}{{ hm.rrow(r) }}{% endfor %}
         {% for x in extreme %}{{ hm.extreme_row(x, "r" ~ loop.index0) }}{% endfor %}
       </div>
+      {% if gold %}
+      <details class="hm-rule">
+        <summary>골드 계산 기준</summary>
+        <p>캐릭터당 주 {{ gold.per_week }}회까지 골드를 받습니다. 노말(동료 전용)은 전액 귀속, 하드부터는 파티 모드 기준입니다.
+        {% if gold.designated is not none %}
+        {% if gold.designated %}{% if gold.designated >= gold.limit %}골드 캐릭터 {{ gold.limit }}개를 모두 정해 나머지 캐릭터는 귀속 골드만 계산합니다.{% else %}골드 캐릭터 {{ gold.designated }}개만 계산합니다. {{ gold.limit }}개를 모두 정하면 나머지 캐릭터의 귀속 골드도 계산합니다.{% endif %} <a class="lnk" href="/expedition#order">골드 캐릭터 바꾸기</a>{% else %}지금은 모든 캐릭터를 계산합니다. <a class="lnk" href="/expedition#order">원정대에서 골드 캐릭터를 정하면 그 {{ gold.limit }}개만 계산합니다.</a>{% endif %}
+        {% endif %}</p>
+      </details>
+      {% endif %}
     </section>
     {% elif not summary_failed %}
     <section class="ui-card hc-hw">
@@ -155,10 +157,12 @@
         <h2 class="ui-card-title" id="party-title">공대</h2>
         <span class="hc-sp hc-m-only"></span>
         <a class="btn pri hc-m-only" href="/parties/create">+ 공대 열기</a>
+        {% if opportunity_count or schedule_count %}
         <span class="hc-brk"></span>
         <div class="hc-seg" role="group" aria-label="공대 보기">
           <button type="button" data-hp-tab="open" aria-pressed="{{ 'true' if ptab == 'open' else 'false' }}">참여 가능 <span class="num">{{ opportunity_count }}</span></button><button type="button" data-hp-tab="mine" aria-pressed="{{ 'true' if ptab == 'mine' else 'false' }}">내 일정 <span class="num">{{ schedule_count }}</span></button>
         </div>
+        {% endif %}
         <span class="hc-sp hc-d-only"></span>
         <a class="btn hc-d-only" href="/calendar">달력</a>
         <a class="btn pri hc-d-only" href="/parties/create">+ 공대 열기</a>
@@ -198,6 +202,12 @@
         </div>
         {% else %}
         <p class="hc-muted hp-empty">지금 참여 가능한 공대가 없습니다. <a class="lnk" href="/parties?filter=all">전체 공대 보기</a></p>
+        {% for r in homework.raids if r.left %}
+        <div class="hp-need" data-need-raid="{{ r.raid_name }}">
+          <span><b>{{ r.raid_name }}</b><span class="meta">남은 캐릭터 <span data-need-left>{{ r.left }}</span>명</span></span>
+          <a class="btn" href="{{ r.create_href }}" aria-label="{{ r.raid_name }} 공대 열기">공대 열기</a>
+        </div>
+        {% endfor %}
         {% endfor %}
         {% if opportunity_count > opportunities | length %}<a class="hp-more lnk" href="/parties?filter=eligible">참여 가능 공대 {{ opportunity_count }}개 전부 보기</a>{% endif %}
       </div>

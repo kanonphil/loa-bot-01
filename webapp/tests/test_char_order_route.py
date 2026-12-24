@@ -117,7 +117,7 @@ def _home_gold(client, designated):
     with respx.mock:
         log_in(client)
         mock_home(sm=sm)
-        return client.get("/main/gold").text
+        return client.get("/main").text
 
 
 def test_home_gold_hint_when_not_designated(client):

@@ -192,26 +192,38 @@ def test_home_extreme_row_set_and_cleared(client):
     assert "data-x-clear" in cleared and "발키리 클리어" in cleared and "이번 주 노말로 클리어함" in cleared
 
 
-def test_stats_values():
-    from webapp.routes.dashboard import build_stats
-    now = datetime(2026, 11, 19, 12, 0, tzinfo=KST)  # 목 12:00 → 다음 수 06:00까지 5일 18시간
-    stats = {s["key"]: s for s in build_stats({"done": 3, "total": 15}, 2, 4, now)}
-    assert (stats["homework"]["value"], stats["homework"]["unit"]) == (3, "/ 15")
-    assert (stats["schedule"]["value"], stats["joinable"]["value"]) == (2, 4)
-    assert (stats["reset"]["value"], stats["reset"]["unit"], stats["reset"]["tone"]) == (5, "일", "")
-    soon = {s["key"]: s for s in build_stats({"done": 1, "total": 1}, 0, 0, datetime(2026, 11, 25, 1, 0, tzinfo=KST))}
-    assert (soon["reset"]["value"], soon["reset"]["unit"], soon["reset"]["tone"]) == (5, "시간", "warn")
-    assert soon["homework"]["tone"] == "ok"
+def test_reset_label_counts_days_then_hours():
+    from webapp.routes.dashboard import build_reset
+    days = build_reset(datetime(2026, 11, 19, 12, 0, tzinfo=KST))  # 목 12:00 → 다음 수 06:00까지 5일 18시간
+    assert days == {"left": "5일", "soon": False, "at": "11월 25일(수) 06:00"}
+    soon = build_reset(datetime(2026, 11, 25, 1, 0, tzinfo=KST))
+    assert soon["left"] == "5시간" and soon["soon"] is True
 
 
-def test_home_stat_cards_render(client):
-    mine = party("p1", ME, when=SOON, raid="아르모체(4막)")
-    other = party("p2", "999", when=LATER, raid="종막", slots=[])
-    body = get_home(client, parties=[mine, other]).text
-    assert body.count(' data-stat="') == 4
-    sched = body.split('data-stat="schedule"')[1].split("</small>")[0]
-    joinable = body.split('data-stat="joinable"')[1].split("</small>")[0]
-    assert "<span data-stat-value>1</span>" in sched and "<span data-stat-value>1</span>" in joinable
+def test_home_title_is_inside_refreshable_content_once(client):
+    """제목의 숙제 수는 실시간 갱신이 바꿔 끼우는 .page-content 안에 있어야 하고, 같은 숫자를 두 번 쓰지 않는다."""
+    body = get_home(client).text
+    assert body.count("<h1") == 1 and body.index('class="page-content') < body.index("<h1")
+    assert body.count("data-hw-done") == 1 and "data-stat" not in body
+
+
+def test_home_empty_party_card_offers_open_from_left_homework(client):
+    """공대도 일정도 없으면 0뿐인 탭 대신, 남은 숙제로 공대를 여는 줄을 보여준다."""
+    body = get_home(client).text
+    assert "data-hp-tab" not in body
+    assert 'data-need-raid="종막"' in body and "/parties/create?raid=" in body
+    assert 'data-need-raid="아르모체(4막)"' not in body  # 이미 끝낸 레이드
+    with_party = get_home(client, parties=[party("p2", "999", when=LATER, raid="종막", slots=[])]).text
+    assert "data-hp-tab" in with_party and "data-need-raid" not in with_party
+
+
+def test_bound_only_character_tile_counts_bound_gold_only():
+    from webapp.routes.dashboard import add_tile_gold
+    raids = {"세르카": {"difficulties": {"하드": {"clear_gold": 42000, "bound_gold": 31500, "party_mode": True}}}}
+    sm = summary([{**_char("일곱째", 1740, raids=[_raid("세르카", "세르카", ["하드"])]), "gold_role": "bound"}], extreme=False)
+    hw = build_homework(sm)
+    add_tile_gold(hw, sm, raids)
+    assert hw["rows"][0]["tiles"][0]["gold"] == {"하드": [0, 31500]}
 
 
 def test_home_without_characters_shows_next_action(client):
@@ -485,6 +497,7 @@ def test_upcoming_maintenance_notice_shows_info_banner():
                                            "link": "https://lostark.game.onstove.com/News/Notice/Views/13600"}})
     assert m and m["active"] is False and "임시 점검" in m["title"] and m["period"] == ""
     assert build_maintenance({"maintenance": None}) is None
+    assert build_maintenance({"maintenance": {"active": False, "title": "12월 24일(목) 로스트아크 임시 점검 완료 안내"}}) is None
     active = build_maintenance({"maintenance": {"active": True, "title": "점검 중"}})
     assert active["active"] is True
 
@@ -564,5 +577,5 @@ def test_home_tiles_show_gold_and_fragment_carries_unpaid_rows(client):
         respx.get(f"{B}/raids").mock(return_value=httpx.Response(200, json=raids))
         home = client.get("/main").text
         part = client.get("/main/gold").text
-    assert "일반 25,000" in home and "귀속 31,500" in home and "골드 없음" in home
+    assert "50,000" in home and "귀속 25,000" in home and "귀속 31,500" in home and "골드 없음" in home
     assert 'data-gold-char="발키리"' in part and 'data-total="92000"' in part and 'data-unpaid="다|"' in part

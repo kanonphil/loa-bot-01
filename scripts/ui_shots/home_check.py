@@ -30,7 +30,7 @@ WIDTHS = [(1280, 1), (1366, 1), (1536, 1.25), (1920, 1), (2560, 1), (390, 1)]
 
 LAYOUT_JS = r"""() => {
   const out = [];
-  const cards = [...document.querySelectorAll('.home .ui-card, .home .hs-stat')].filter(c => c.getClientRects().length);
+  const cards = [...document.querySelectorAll('.home .ui-card, .home .hm-top')].filter(c => c.getClientRects().length);
   const visible = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
   const name = el => (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName.toLowerCase());
   for (const card of cards) {
@@ -176,7 +176,7 @@ try:
             check("체크 완료 → 클리어 표시·숫자 카드·머리줄 갱신",
                   "is-busy" not in t.get_attribute("class") and t.locator("[data-done-label]").inner_text() == "노말 클리어"
                   and int(page.inner_text("[data-hw-done]")) == int(done0) + 1
-                  and page.inner_text('[data-stat="homework"] [data-stat-value]') == str(int(done0) + 1))
+                  and page.inner_text('[data-hw-done]') == str(int(done0) + 1))
             chip = page.locator('.hw-chip[data-char="발키리"][data-raid="종막"]')
             check("레이드별 칩도 같이 체크됨", "is-done" in chip.get_attribute("class"))
             # 키보드 Space로 해제

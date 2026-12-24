@@ -174,10 +174,16 @@
       var n = row.querySelector("[data-left]");
       if (n) n.textContent = left;
       row.classList.toggle("is-clear", left === 0);
+      // 공대 카드의 "남은 숙제로 공대 열기" 줄
+      all("[data-need-raid]").forEach(function (need) {
+        if (need.dataset.needRaid !== raid) return;
+        need.querySelector("[data-need-left]").textContent = left;
+        need.hidden = left === 0;
+      });
     });
   }
 
-  // 캐릭터 줄의 점·숫자, 카드 머리줄·게이지, 위 숫자 카드
+  // 캐릭터 줄의 숫자와 화면 제목의 숙제 수
   function updateCounts(char, done, total) {
     all("[data-row]").forEach(function (row) {
       if (row.dataset.row !== char) return;
@@ -187,9 +193,8 @@
         done = tiles.filter(function (t) { return !!t.dataset.done; }).length;
       }
       row.dataset.done = done; row.dataset.total = total;
-      all("[data-hw-dots] i", row).forEach(function (dot, i) { dot.classList.toggle("on", i < done); });
       var c = row.querySelector("[data-char-count]");
-      if (c) c.textContent = done + "/" + total;
+      if (c) { c.textContent = done + "/" + total; c.setAttribute("aria-label", "완료 " + done + "/" + total); }
     });
     var d = 0, t = 0;
     all("[data-hw-panel='char'] [data-row]").forEach(function (row) {
@@ -198,20 +203,9 @@
     var dEl = document.querySelector("[data-hw-done]"), tEl = document.querySelector("[data-hw-total]");
     if (dEl) dEl.textContent = d;
     if (tEl) tEl.textContent = t;
-    var gauge = document.querySelector("#hw .ui-gauge");
-    if (gauge && gauge.firstElementChild) {
-      gauge.firstElementChild.style.width = (t ? Math.round(d / t * 100) : 0) + "%";
-      gauge.classList.toggle("is-ok", t > 0 && d >= t);
-    }
-    var stat = document.querySelector('[data-stat="homework"]');
-    if (stat) {
-      stat.querySelector("[data-stat-value]").textContent = d;
-      stat.querySelector("[data-stat-unit]").textContent = "/ " + t;
-      stat.classList.toggle("is-ok", t > 0 && d >= t);
-    }
   }
 
-  // 칸의 골드 글자 — 고른 난이도의 일반/귀속, 주 2회를 넘는 칸은 "골드 없음"
+  // 칸의 골드 글자 — 고른 난이도의 합계와 그중 귀속, 주 2회를 넘는 칸은 "골드 없음"
   function renderTileGold(tile) {
     var label = tile.querySelector("[data-gold-label]");
     if (!label) return;
@@ -227,8 +221,8 @@
     }
     if (tile.hasAttribute("data-unpaid")) add("골드 없음");
     else if (g) {
-      if (g[0]) add("일반 " + g[0].toLocaleString("ko-KR"), "hw-g");
-      if (g[1]) add("귀속 " + g[1].toLocaleString("ko-KR"));
+      add((g[0] + g[1]).toLocaleString("ko-KR"), "hw-g");
+      if (g[1]) add(g[0] ? "귀속 " + g[1].toLocaleString("ko-KR") : "전액 귀속", "hw-gb");
     }
   }
 
