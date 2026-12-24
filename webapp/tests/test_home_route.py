@@ -579,3 +579,11 @@ def test_home_tiles_show_gold_and_fragment_carries_unpaid_rows(client):
         part = client.get("/main/gold").text
     assert "50,000" in home and "귀속 25,000" in home and "귀속 31,500" in home and "골드 없음" in home
     assert 'data-gold-char="발키리"' in part and 'data-total="92000"' in part and 'data-unpaid="다|"' in part
+
+
+def test_css_tokens_never_reference_themselves():
+    """--c-relic: var(--c-relic) 처럼 자기 자신을 가리키면 값이 없어져 다크 테마에서 등급 색이 통째로 빠졌다."""
+    import re
+    from pathlib import Path
+    css = (Path(__file__).parents[1] / "static" / "style.css").read_text(encoding="utf-8")
+    assert re.findall(r"(--[\w-]+)\s*:\s*var\(\1\s*\)", css) == []

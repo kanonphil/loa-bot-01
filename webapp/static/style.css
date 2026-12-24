@@ -43,19 +43,19 @@
   --gold-soft: rgba(240, 180, 76, 0.12);
 
   /* 게임 색(아이템 등급·보석·아크패시브 등) — 라이트에서는 흰 바탕에서 읽히게 진하게 */
-  --c-blue: var(--c-blue);
-  --c-sky: var(--c-sky);
-  --c-cyan: var(--c-cyan);
-  --c-orange: var(--c-orange);
-  --c-coral: var(--c-coral);
-  --c-red: var(--c-red);
-  --c-green: var(--c-green);
-  --c-yellow: var(--c-yellow);
-  --c-purple: var(--c-purple);
-  --c-violet: var(--c-violet);
-  --c-legend: var(--c-legend);
-  --c-relic: var(--c-relic);
-  --c-ancient: var(--c-ancient);
+  --c-blue: #5cc9ff;
+  --c-sky: #7aa8e0;
+  --c-cyan: #83e9ff;
+  --c-orange: #ffb64c;
+  --c-coral: #ff8a5c;
+  --c-red: #ff6b6b;
+  --c-green: #6fd68a;
+  --c-yellow: #ffd200;
+  --c-purple: #b16cf0;
+  --c-violet: #be82ff;
+  --c-legend: #f99200;
+  --c-relic: #fa5d00;
+  --c-ancient: #c9a86c;
   --c-sun: #e0807a;
   --c-sat: var(--c-sky);
 
