@@ -26,6 +26,8 @@
     <p class="hm-sub">주간 초기화까지 <b{% if reset.soon %} class="is-soon"{% endif %}>{{ reset.left }}</b> · {{ reset.at }}</p>
   </div>
   {% include "_home_gold.html" %}
+  {# 막대는 골드 조각 밖에 둔다 — 조각이 통째로 바뀌어도 막대는 남아 있어 이어서 채워진다(home.js moveGauge) #}
+  {% if gold %}<div class="ui-gauge is-gold hm-gauge" id="gold-gauge" role="presentation"><i style="--p: {{ [[gold.pct, 0] | max, 100] | min }}%"></i></div>{% endif %}
 </header>
 
 <div class="home-grid">
@@ -35,15 +37,16 @@
 
     {% if has_characters %}
     {% set hw = homework %}
-    <section class="ui-card hc-hw" id="hw" aria-labelledby="hw-title" data-hw>
+    <section class="hc-hw" id="hw" aria-labelledby="hw-title" data-hw>
+      <h2 class="sr-only" id="hw-title">숙제</h2>
       <div class="hc-head hw-head">
-        <h2 class="ui-card-title" id="hw-title">숙제</h2>
-        <span class="hc-sp"></span>
-        <button type="button" class="btn hw-left" data-hw-left aria-pressed="false">남은 것만</button>
-        <span class="hc-brk"></span>
         <div class="hc-seg" role="group" aria-label="숙제 보기">
-          <button type="button" data-hw-view="char" aria-pressed="true">캐릭터별</button><button type="button" data-hw-view="raid" aria-pressed="false">레이드별</button>
+          <button type="button" data-hw-view="card" aria-pressed="true">카드</button><button type="button" data-hw-view="list" aria-pressed="false">목록</button><button type="button" data-hw-view="raid" aria-pressed="false">레이드별</button>
         </div>
+        <span class="hc-brk"></span>
+        <span class="hc-sp"></span>
+        <button type="button" class="btn" data-hw-left aria-pressed="false">남은 것만</button>
+        <button type="button" class="btn" data-hw-more aria-pressed="false" data-tip="레벨·전투력·귀속 골드까지 보기">자세히</button>
         {% set sel = hw.select_characters %}
         {% if sel | length > 1 %}
         <button type="button" class="btn" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="hw-select-menu">레이드 고르기</button>
@@ -58,15 +61,19 @@
         <a class="btn" href="/raid-check/history">지난 주</a>
       </div>
       <div class="hw-panel" data-hw-panel="char">
-        {% for row in hw.active %}{{ hm.crow(row) }}{% endfor %}
         {% if not hw.active and hw.finished %}<p class="hc-muted hw-all">이번 주 숙제를 모두 끝냈습니다.</p>{% endif %}
+        {% if hw.active or extreme %}
+        <div class="hw-set">
+          {% for row in hw.active %}{{ hm.crow(row) }}{% endfor %}
+          {% for x in extreme %}{{ hm.extreme_row(x, loop.index0) }}{% endfor %}
+        </div>
+        {% endif %}
         {% if hw.finished %}
         <details class="hw-fin">
           <summary>이번 주 다 끝낸 캐릭터 <b class="num">{{ hw.finished | length }}</b>명</summary>
-          {% for row in hw.finished %}{{ hm.crow(row) }}{% endfor %}
+          <div class="hw-set">{% for row in hw.finished %}{{ hm.crow(row) }}{% endfor %}</div>
         </details>
         {% endif %}
-        {% for x in extreme %}{{ hm.extreme_row(x, loop.index0) }}{% endfor %}
       </div>
 
       <div class="hw-panel" data-hw-panel="raid" hidden>
@@ -74,7 +81,7 @@
         {% for x in extreme %}{{ hm.extreme_row(x, "r" ~ loop.index0) }}{% endfor %}
       </div>
       {% if gold %}
-      <details class="hm-rule">
+      <details class="hm-rule is-detail">
         <summary>골드 계산 기준</summary>
         <p>캐릭터당 주 {{ gold.per_week }}회까지 골드를 받습니다. 노말(동료 전용)은 전액 귀속, 하드부터는 파티 모드 기준입니다.
         {% if gold.designated is not none %}

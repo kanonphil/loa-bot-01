@@ -1,12 +1,11 @@
 {# 이번 주 골드 띠 — 난이도에 클리어 골드가 있을 때만. 체크할 때마다 /main/gold 로 이 조각만 다시 받아
    캐릭터 줄의 골드와 칸의 "골드 없음"까지 맞춘다(home.js applyGold). #}
 {% if gold %}
-<div class="hm-gold-part" id="home-gold">
+<div class="hm-gold-part" id="home-gold" data-pct="{{ [[gold.pct, 0] | max, 100] | min }}" data-earned="{{ gold.earned }}">
   <div class="hm-gold">
     <div class="hm-sum"><h2>이번 주 골드</h2> <b class="num">{{ '{:,}'.format(gold.earned) }}</b> <small class="num">/ {{ '{:,}'.format(gold.total) }}</small></div>
-    <p class="hm-sub num">일반 {{ '{:,}'.format(gold.earned - gold.earned_bound) }} / {{ '{:,}'.format(gold.total - gold.total_bound) }} · 귀속 {{ '{:,}'.format(gold.earned_bound) }} / {{ '{:,}'.format(gold.total_bound) }} · 남은 횟수 {{ gold.left }}회</p>
+    <p class="hm-sub num is-detail">일반 {{ '{:,}'.format(gold.earned - gold.earned_bound) }} / {{ '{:,}'.format(gold.total - gold.total_bound) }} · 귀속 {{ '{:,}'.format(gold.earned_bound) }} / {{ '{:,}'.format(gold.total_bound) }} · 남은 횟수 {{ gold.left }}회</p>
   </div>
-  <div class="ui-gauge is-gold" role="presentation"><i style="width: {{ [[gold.pct, 0] | max, 100] | min }}%"></i></div>
   <ul hidden>
     {% for row in (homework.rows if homework else []) %}
     <li data-gold-char="{{ row.name }}" data-earned="{{ row.gold_earned }}" data-total="{{ row.gold_total }}" data-unpaid="{% for t in row.tiles if t.unpaid %}{{ t.raid_name }}|{% endfor %}"></li>

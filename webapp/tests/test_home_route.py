@@ -192,6 +192,14 @@ def test_home_extreme_row_set_and_cleared(client):
     assert "data-x-clear" in cleared and "발키리 클리어" in cleared and "이번 주 노말로 클리어함" in cleared
 
 
+def test_home_offers_card_and_list_views_of_same_rows(client):
+    """카드·목록은 같은 칸을 CSS로 바꿔 놓는다 — 칸이 두 벌이면 체크가 어긋난다."""
+    body = get_home(client).text
+    for v in ("card", "list", "raid"):
+        assert f'data-hw-view="{v}"' in body
+    assert "data-hw-more" in body and body.count('class="hw-crow" data-row="발키리"') == 1
+
+
 def test_reset_label_counts_days_then_hours():
     from webapp.routes.dashboard import build_reset
     days = build_reset(datetime(2026, 11, 19, 12, 0, tzinfo=KST))  # 목 12:00 → 다음 수 06:00까지 5일 18시간

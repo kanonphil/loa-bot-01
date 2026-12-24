@@ -1,7 +1,7 @@
 {# 홈 숙제 전용 조각 — 칸(tile)·캐릭터 줄·레이드별 칩·익스트림 칸. 동작은 pages/home.js(전부 document 위임). #}
 
 {% macro check_icon() -%}
-<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path pathLength="1" d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 {%- endmacro %}
 
 {% macro caret_icon() -%}
@@ -41,14 +41,14 @@
 <div class="hw-crow" data-row="{{ row.name }}" data-done="{{ row.done }}" data-total="{{ row.total }}">
   <div class="hw-who">
     <span class="hw-name"><b>{{ row.name }}</b><span class="meta num" data-char-count aria-label="완료 {{ row.done }}/{{ row.total }}">{{ row.done }}/{{ row.total }}</span></span>
-    <span class="meta">{{ row.cls }} · <span class="num">{{ row.item_level | ilvl }}</span>{% if row.combat_power %} · 전투력 <span class="num">{{ '{:,.0f}'.format(row.combat_power) }}</span>{% endif %}</span>
-    {% if row.gold_total %}<span class="hw-cg" data-row-gold="{{ row.name }}"><b class="num" data-row-earned>{{ '{:,}'.format(row.gold_earned) }}</b> / <span class="num" data-row-total>{{ '{:,}'.format(row.gold_total) }}</span> 골드{% if row.bound_only %} · 귀속만{% endif %}</span>{% endif %}
+    <span class="meta is-detail">{{ row.cls }} · <span class="num">{{ row.item_level | ilvl }}</span>{% if row.combat_power %} · 전투력 <span class="num">{{ '{:,.0f}'.format(row.combat_power) }}</span>{% endif %}</span>
+    {% if row.gold_total %}<span class="hw-cg" data-row-gold="{{ row.name }}"><b class="num" data-row-earned>{{ '{:,}'.format(row.gold_earned) }}</b> / <span class="num" data-row-total>{{ '{:,}'.format(row.gold_total) }}</span><span class="is-detail"> 골드{% if row.bound_only %} · 귀속만{% endif %}</span></span>{% endif %}
     {% if row.power_note %}<a class="hw-cpnote" href="/expedition" title="저장된 전투력이 2부 개편 전 값이라 입장 조건을 확실히 알 수 없습니다. 게임에 한 번 접속한 뒤 원정대에서 동기화해 주세요.">{{ row.power_note }}</a>{% endif %}
   </div>
   <div class="hw-tiles" data-hw-scrub>
     {% for t in row.tiles %}{{ tile(row, t) }}{% endfor %}
     {% for l in row.locked_tiles %}<div class="hw-tile is-locked"><span class="hw-nm"><b>{{ l.raid_name }}</b><span class="hw-sub">{{ l.diff }} · {{ l.reason }}</span></span></div>{% endfor %}
-    {% for _ in range(row.ghosts) %}<a class="hw-tile is-ghost" href="{{ row.select_href }}">+ 레이드 고르기</a>{% endfor %}
+    {% for _ in range(row.ghosts) %}<a class="hw-tile is-ghost is-detail" href="{{ row.select_href }}">+ 레이드 고르기</a>{% endfor %}
   </div>
 </div>
 {% endmacro %}
@@ -78,7 +78,7 @@
 {% macro extreme_row(x, idx) %}
 <div class="hw-crow hw-x">
   <div class="hw-who">
-    <b>{{ x.short_name }}</b>
+    <span class="hw-name"><b>{{ x.short_name }}</b></span>
     <span class="meta">원정대 주 1회{% if x.period %} · {{ x.period.label }}{% endif %}</span>
   </div>
   <div class="hw-tiles">

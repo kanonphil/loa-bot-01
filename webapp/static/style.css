@@ -166,7 +166,7 @@
   /* 키보드 포커스 = 배경색 2px 간격 + 강조색 2px 링 */
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
   --ring-in: inset 0 0 0 2px var(--accent);
-  --t: 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  --t: 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 
   /* 셸 */
   --head-h: 64px;
@@ -3492,7 +3492,7 @@ textarea {
   }
 }
 
-/* 누름 — 한 단계 어둡게 + 1px 내려감 */
+/* 누름 — 한 단계 어둡게 + 살짝(0.97) 눌림. 손을 떼면 --t로 돌아온다 */
 .btn:active:not(:disabled),
 .ui-btn:active:not(:disabled),
 .raid-select-save-btn:active:not(:disabled),
@@ -3503,7 +3503,7 @@ textarea {
 .calendar-view-btn:active,
 .fp-step-btn:active,
 .icon-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.97);
   filter: brightness(0.88);
 }
 

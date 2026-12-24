@@ -3,7 +3,7 @@
 // 모든 핸들러는 document 위임이다: party-live.js가 SSE로 .page-content를 통째로 바꿔 끼워도 그대로 동작한다.
 // 바꿔 끼우면 이 스크립트가 다시 실행되므로 보기 설정(applyPrefs)은 가드 앞에서 매번 다시 적용한다.
 (function () {
-  var PREF_KEY = "loa.homeHw"; // {view: "char"|"raid", left: bool} — 이 브라우저에서만 기억하는 보기 설정
+  var PREF_KEY = "loa.homeHw"; // {view: "card"|"list"|"raid", left: bool, more: bool} — 이 브라우저에서만 기억하는 보기 설정
 
   function readPrefs() {
     try { return JSON.parse(localStorage.getItem(PREF_KEY) || "{}") || {}; } catch (e) { return {}; }
@@ -17,7 +17,11 @@
     [].forEach.call(hw.querySelectorAll("[data-hw-view]"), function (b) {
       b.setAttribute("aria-pressed", b.dataset.hwView === view ? "true" : "false");
     });
-    [].forEach.call(hw.querySelectorAll("[data-hw-panel]"), function (p) { p.hidden = p.dataset.hwPanel !== view; });
+    // 카드와 목록은 같은 칸을 CSS로 다르게 놓은 것 — 레이드별만 다른 판이다
+    var panel = view === "raid" ? "raid" : "char";
+    [].forEach.call(hw.querySelectorAll("[data-hw-panel]"), function (p) { p.hidden = p.dataset.hwPanel !== panel; });
+    var home = document.getElementById("home");
+    if (home) home.classList.toggle("is-list", view === "list");
   }
   function setLeft(on) {
     var hw = document.getElementById("hw");
@@ -26,9 +30,18 @@
     var b = hw.querySelector("[data-hw-left]");
     if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
   }
+  // 자세히: 레벨·전투력·귀속 골드처럼 가끔 보는 값(.is-detail)을 함께 보여준다
+  function setMore(on) {
+    var home = document.getElementById("home");
+    if (!home) return;
+    home.classList.toggle("is-more", on);
+    var b = home.querySelector("[data-hw-more]");
+    if (b) b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
   function applyPrefs() {
     var p = readPrefs();
-    setView(p.view === "raid" ? "raid" : "char");
+    setView(p.view === "raid" || p.view === "list" ? p.view : "card"); // 예전 값 "char"는 카드로
+    setMore(!!p.more);
     setLeft(!!p.left);
     bindScrubTouch();
   }
@@ -42,11 +55,23 @@
       if (window.__hwScrubbing) e.preventDefault();
     }, { passive: false });
   }
+  function calm() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  // 보기 전환을 부드럽게 — 캐릭터마다 이름을 붙여 두면 브라우저가 옛 자리에서 새 자리로 옮겨 준다
+  function morph(change) {
+    if (!document.startViewTransition || calm()) { change(); return; }
+    var rows = [].slice.call(document.querySelectorAll("#hw .hw-set > .hw-crow"));
+    rows.forEach(function (r, i) { r.style.viewTransitionName = "hw-row-" + i; });
+    var clear = function () { rows.forEach(function (r) { r.style.viewTransitionName = ""; }); };
+    document.startViewTransition(change).finished.then(clear, clear);
+  }
   window.homeApplyPrefs = applyPrefs;
   applyPrefs();
 
   if (window.__homeInit) return;
   window.__homeInit = true;
+  // 막대가 차오르는 건 페이지를 처음 열 때 한 번만(실시간 갱신 때마다 다시 차오르면 산만하다)
+  var firstGauge = document.getElementById("gold-gauge");
+  if (firstGauge) firstGauge.classList.add("is-first");
 
   var ERR_NET = "연결하지 못했습니다. 잠시 후 다시 시도해주세요.";
   var busy = {};
@@ -242,6 +267,23 @@
     });
   }
 
+  // 막대를 새 비율로 밀고, 받은 골드 숫자를 0.4초 동안 올린다
+  function moveGold(fresh, from) {
+    var bar = document.querySelector("#gold-gauge i");
+    if (bar) bar.style.setProperty("--p", (Number(fresh.dataset.pct) || 0) + "%");
+    var num = fresh.querySelector(".hm-sum b"), to = Number(fresh.dataset.earned) || 0;
+    if (!num || from === to || calm() || !window.requestAnimationFrame) return;
+    var start = null;
+    function step(now) {
+      if (start === null) start = now;
+      var k = Math.min((now - start) / 400, 1), eased = 1 - Math.pow(1 - k, 3);
+      num.textContent = Math.round(from + (to - from) * eased).toLocaleString("ko-KR");
+      if (k < 1) window.requestAnimationFrame(step);
+    }
+    num.textContent = from.toLocaleString("ko-KR");
+    window.requestAnimationFrame(step);
+  }
+
   function refreshGold() {
     if (!document.getElementById("home-gold")) return;
     fetch("/main/gold", { credentials: "same-origin" })
@@ -252,7 +294,7 @@
         tpl.innerHTML = html.trim();
         var fresh = tpl.content.firstElementChild;
         var cur = document.getElementById("home-gold");
-        if (fresh && cur) { cur.replaceWith(fresh); applyGold(fresh); }
+        if (fresh && cur) { cur.replaceWith(fresh); applyGold(fresh); moveGold(fresh, Number(cur.dataset.earned) || 0); }
       })
       .catch(function () { /* 골드 카드는 부가 정보 — 실패해도 체크 결과는 그대로 */ });
   }
@@ -577,7 +619,8 @@
 
     var view = t.closest("[data-hw-view]");
     if (view) {
-      setView(view.dataset.hwView);
+      if (view.getAttribute("aria-pressed") === "true") return;
+      morph(function () { setView(view.dataset.hwView); });
       var p = readPrefs(); p.view = view.dataset.hwView; writePrefs(p);
       return;
     }
@@ -587,6 +630,14 @@
       var on = left.getAttribute("aria-pressed") !== "true";
       setLeft(on);
       var lp = readPrefs(); lp.left = on; writePrefs(lp);
+      return;
+    }
+
+    var more = t.closest("[data-hw-more]");
+    if (more) {
+      var mon = more.getAttribute("aria-pressed") !== "true";
+      morph(function () { setMore(mon); });
+      var mp = readPrefs(); mp.more = mon; writePrefs(mp);
       return;
     }
 
