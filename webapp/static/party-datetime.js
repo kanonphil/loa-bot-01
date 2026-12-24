@@ -20,6 +20,9 @@ function initPartyDatetimePicker(selector, options) {
     altInput: true,
     altFormat: "Y-m-d (D) H:i", // 화면에 보여주는 값만 사람이 읽기 편하게
     time_24hr: true,
+    // 끄지 않으면 휴대폰에서 flatpickr가 달력을 만들지 않고 기본 입력칸으로 바꾼다. 그러면 onReady가
+    // 없는 달력을 찾다 오류를 내고 빈 배열이 돌아와, 공대 열기 화면의 버튼이 전부 멈춘다.
+    disableMobile: true,
     // 새 파티 생성은 과거 날짜를 막는 게 맞지만, 이미 지난 시각으로 예약돼 있던
     // 파티를 재조정할 때는 그 값을 그대로 보여줘야 하므로(서버가 실제 저장은
     // 여전히 막는다) 리스케줄 쪽에서 minDate: null을 넘겨 끌 수 있게 한다.

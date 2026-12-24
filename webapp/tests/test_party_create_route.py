@@ -1,6 +1,7 @@
 """공대 개설(/parties/create) 웹 라우트 검증 — 봇 서버는 respx로 모킹."""
 import json
 import re
+from pathlib import Path
 
 import httpx
 import respx
@@ -71,6 +72,12 @@ def test_create_form_shows_only_active_raids_and_own_characters(client):
     # 홀리나이트(서포터)는 support, 워로드(딜러 전용)는 dps — 라디오의 data-role로 JS에 전달된다
     assert re.search(r'value="발키리" data-role="support"', resp.text)
     assert re.search(r'value="워로드둘째" data-role="dps"', resp.text)
+
+
+def test_datetime_picker_keeps_own_calendar_on_mobile():
+    """휴대폰에서 flatpickr가 기본 입력칸으로 바뀌면 달력이 없어 공대 열기 스크립트가 통째로 멈춘다."""
+    js = (Path(__file__).parents[1] / "static" / "party-datetime.js").read_text(encoding="utf-8")
+    assert re.search(r"^\s*disableMobile: true,", js, re.M)
 
 
 def _post_create(client, **overrides):
