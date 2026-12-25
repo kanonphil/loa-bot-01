@@ -12,6 +12,7 @@ from bot.data.raids import (
     SUPPORT_CLASSES, PROFICIENCY,
 )
 import bot.database.manager as db
+from bot.database.schema_invites import end_invite, get_invited_ids
 import bot.api.lostark as loa
 from bot.services.expedition import (
     register_character_auto_detect,
@@ -348,7 +349,7 @@ async def _create_invite_core(
     if slot_number in occupied or slot_number in reserved:
         return {"success": False, "reason": "이미 사용 중인 슬롯입니다."}
 
-    in_party_ids = {s["discord_id"] for s in slots} | set(reserved.values()) | {party["leader_id"]}
+    in_party_ids = {s["discord_id"] for s in slots} | await get_invited_ids(message_id) | {party["leader_id"]}
     if target_discord_id in in_party_ids:
         return {"success": False, "reason": "이미 파티에 참여했거나 초대된 유저입니다."}
 
@@ -375,6 +376,7 @@ async def _create_invite_core(
         dm_message = await target_user.send(
             f"⚔️ **{leader_name}**님이 **{raid_title}** 공대 **{slot_number}번** 슬롯에 초대했습니다!\n"
             f"일정: **{party['scheduled_time']}** | {_party_url(party)}\n\n"
+            f"자리는 1시간 동안 맡아 둡니다. 그 뒤에도 공대 시작 전까지 빈 자리가 있으면 수락할 수 있습니다.\n"
             f"참여 의사를 알려주세요:",
             view=InviteResponseView(message_id, party, target_discord_id, client=bot),
         )
@@ -448,12 +450,9 @@ async def _decline_invite_core(
     party = await db.get_party(message_id)
     if not party:
         return {"success": False, "reason": "파티를 찾을 수 없습니다."}
-    reserved = await db.get_reserved_slots(message_id)
-    if discord_id not in reserved.values():
-        return {"success": False, "reason": "초대 정보를 찾을 수 없습니다."}
-
     invite_row = await db.get_invite(message_id, discord_id)
-    await db.delete_invite(message_id, discord_id)
+    if not invite_row or not await end_invite(message_id, discord_id, "declined"):
+        return {"success": False, "reason": "초대 정보를 찾을 수 없습니다."}
     if bot:
         if finalize_dm:
             await _finalize_invite_dm(bot, invite_row, "❌ (웹에서) 초대를 거절했습니다.")
@@ -1179,6 +1178,11 @@ async def _refresh_party_embed_with_reserved(client: discord.Client, party: dict
         pass
 
 
+def _invite_retry_view(msg: str, message_id: str, party: dict | None, invitee_id: str) -> "InviteResponseView | None":
+    """수락에 실패했을 때 DM에 남길 버튼 — 빈 자리가 없어서면 초대가 아직 유효하니 다시 누를 수 있게 둔다."""
+    return InviteResponseView(message_id, party, invitee_id) if msg == db.INVITE_NO_SEAT else None
+
+
 class InviteRoleSelectView(View):
     def __init__(self, message_id: str, party: dict, invitee_id: str,
                  char_name: str, char_class: str, *, guest: bool = False) -> None:
@@ -1219,7 +1223,9 @@ class InviteRoleSelectView(View):
                     guest=self.guest,
                 )
             else:
-                await interaction.response.edit_message(content=f"❌ {msg}", view=None)
+                await interaction.response.edit_message(
+                    content=f"❌ {msg}", view=_invite_retry_view(msg, self.message_id, self.party, self.invitee_id),
+                )
             self.stop()
         return cb
 
@@ -1255,15 +1261,17 @@ class InviteCharSelectView(View):
                 await interaction.response.edit_message(content=f"✅ **{char_name}**으로 공대에 참여했습니다!", view=None)
                 await _after_invite_accept_core(interaction.client, self.message_id, char_name, char_info["class"], "dps")
             else:
-                await interaction.response.edit_message(content=f"❌ {msg}", view=None)
+                await interaction.response.edit_message(
+                    content=f"❌ {msg}", view=_invite_retry_view(msg, self.message_id, self.party, self.invitee_id),
+                )
         self.stop()
 
 
 class InviteResponseView(View):
     """초대 DM의 수락/거절 버튼. 영속 뷰(timeout=None + 공대별 custom_id)라 봇이 재시작돼도
     restore_invite_views가 대기 중인 초대 DM에 다시 붙여 버튼이 살아 있다 — 예전엔 메모리
-    뷰라 재시작 뒤 버튼을 누르면 "상호작용 실패"만 떴다. 1시간 만료는 DB invited_at 기준으로
-    party_notification_task가 처리한다(뷰 timeout에 의존하지 않음)."""
+    뷰라 재시작 뒤 버튼을 누르면 "상호작용 실패"만 떴다. 자리 보장·만료는 DB 시각 기준으로
+    services/invites.process_invite_deadlines가 처리한다(뷰 timeout에 의존하지 않음)."""
 
     def __init__(self, message_id: str, party: dict | None = None, invitee_id: str | None = None,
                  client: discord.Client | None = None) -> None:
@@ -1301,6 +1309,10 @@ class InviteResponseView(View):
         # 전부 우회해 참여할 수 있는 구멍이 있었다.
         result = await db.get_party_join_eligibility(self.message_id, discord_id, via_invite=True)
         if not result["can_join"]:
+            if party["status"] == "full":
+                # 자리 보장이 끝난 사이 꽉 찼다 — 자리가 나면 다시 누를 수 있게 버튼은 남긴다
+                await interaction.response.send_message(f"❌ {db.INVITE_NO_SEAT}", ephemeral=True)
+                return
             await interaction.response.edit_message(content=f"❌ {result['reason']}", view=None)
             self.stop()
             return
@@ -1324,7 +1336,9 @@ class InviteResponseView(View):
                     await interaction.response.edit_message(content=f"✅ **{q['name']}**으로 공대에 참여했습니다!", view=None)
                     await _after_invite_accept_core(interaction.client, self.message_id, q["name"], q["class"], "dps")
                 else:
-                    await interaction.response.edit_message(content=f"❌ {msg}", view=None)
+                    await interaction.response.edit_message(
+                        content=f"❌ {msg}", view=_invite_retry_view(msg, self.message_id, party, discord_id),
+                    )
         else:
             view = InviteCharSelectView(self.message_id, party, discord_id, qualifying)
             await interaction.response.edit_message(content="참여할 캐릭터를 선택하세요:", view=view)
@@ -1621,7 +1635,7 @@ def _party_url(party: dict) -> str:
     return f"https://discord.com/channels/{party['guild_id']}/{party['channel_id']}"
 
 
-INVITE_EXPIRED_DM_TEXT = "⌛ 초대가 만료되었습니다(1시간). 필요하면 파티장에게 다시 초대를 요청해주세요."
+INVITE_EXPIRED_DM_TEXT = "⌛ 공대가 시작되어 초대가 끝났습니다."
 
 
 async def _finalize_invite_dm(bot: discord.Client, invite_row: dict | None, content: str) -> None:
@@ -3481,7 +3495,7 @@ class ManageView(View):
         slots_in_party = await db.get_party_slots(party["message_id"])
         reserved       = await db.get_reserved_slots(party["message_id"])
         occupied       = {s["slot_number"] for s in slots_in_party}
-        in_party_ids   = {s["discord_id"] for s in slots_in_party} | set(reserved.values())
+        in_party_ids   = {s["discord_id"] for s in slots_in_party} | await get_invited_ids(party["message_id"])
         in_party_ids.add(party["leader_id"])
 
         # 웹 API(/parties/{id}/invitable-users)와 공유하는 조회 함수.
@@ -3507,7 +3521,7 @@ class ManageView(View):
         slots_in_party = await db.get_party_slots(party["message_id"])
         reserved       = await db.get_reserved_slots(party["message_id"])
         occupied       = {s["slot_number"] for s in slots_in_party}
-        in_party_ids   = {s["discord_id"] for s in slots_in_party} | set(reserved.values())
+        in_party_ids   = {s["discord_id"] for s in slots_in_party} | await get_invited_ids(party["message_id"])
         in_party_ids.add(party["leader_id"])
 
         view = GuestUserSelectView(

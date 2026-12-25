@@ -7,9 +7,10 @@ from datetime import datetime, time, timezone, timedelta
 import bot.database.manager as db
 import bot.api.lostark as loa
 from bot.services.expedition import sync_all_accounts_daily
+from bot.services.invites import process_invite_deadlines
 from bot.ui.views import (
     PartyView, _refresh_party_embed_with_reserved, _send_dm, _notify_members_web, _party_url,
-    _finalize_invite_dm, INVITE_EXPIRED_DM_TEXT, restore_invite_views,
+    restore_invite_views,
 )
 from bot.ui.embeds import party_embed
 from bot.data import raids as raids_module
@@ -271,19 +272,8 @@ class LoABot(commands.Bot):
             finally:
                 await db.mark_pre_notified(row["message_id"], row["discord_id"])
 
-        # 초대(예약 슬롯) 만료 정리 — InviteResponseView의 1시간 timeout은 메모리(뷰
-        # 인스턴스)에만 있어서 봇이 재시작되면 사라진다. 그러면 party_invites 행이
-        # 영구히 남아 슬롯 하나가 계속 "예약중"으로 막히는 문제가 있었다. DB의
-        # invited_at 기준으로 1시간 지난 초대를 여기서 주기적으로 정리한다.
-        for invite in await db.get_expired_invites(hours=1):
-            try:
-                await db.delete_invite(invite["message_id"], invite["discord_id"])
-                await _finalize_invite_dm(self, invite, INVITE_EXPIRED_DM_TEXT)
-                party = await db.get_party(invite["message_id"])
-                if party and not db.is_ended(party):
-                    await _refresh_party_embed_with_reserved(self, party)
-            except Exception as e:
-                print(f"[초대 만료] 정리 실패 (message_id={invite.get('message_id')}): {type(e).__name__}: {e}")
+        # 초대 — 1시간이 지난 자리 보장을 풀고, 공대가 시작한 초대를 정리한다(DB 시각 기준이라 재시작해도 이어진다)
+        await process_invite_deadlines(self)
 
         # 익스트림 레이드 운영 기간 만료 → 알림만 발송, 파티는 유지
         # embed/버튼/스레드 잠금 없음 — 공대장이 직접 클리어/해체 처리하도록

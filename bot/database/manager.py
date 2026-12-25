@@ -652,6 +652,7 @@ async def delete_user(discord_id: str) -> None:
         await db.execute("DELETE FROM party_slots      WHERE discord_id=?", (discord_id,))
         await db.execute("DELETE FROM party_waitlist   WHERE discord_id=?", (discord_id,))
         await db.execute("DELETE FROM party_invites    WHERE discord_id=?", (discord_id,))
+        await db.execute("DELETE FROM party_invite_log WHERE discord_id=?", (discord_id,))
         await db.execute("DELETE FROM raid_subscriptions WHERE discord_id=?", (discord_id,))
         await db.execute("DELETE FROM character_raid_selection WHERE discord_id=?", (discord_id,))
         await db.execute("DELETE FROM character_raid_selection_state WHERE discord_id=?", (discord_id,))
@@ -1594,17 +1595,10 @@ async def _auto_assign_slot_tx(
     if existing:
         return False, 0, f"이미 **{existing[0]}번** 슬롯에 참여 중입니다."
 
-    cur = await db.execute(
-        "SELECT slot_number FROM party_slots WHERE party_message_id=? ORDER BY slot_number",
-        (message_id,),
-    )
-    taken = {r[0] for r in await cur.fetchall()}
-    # party_invites 예약 슬롯도 taken으로 처리 — 초대 중인 슬롯 탈취 방지
-    cur = await db.execute(
-        "SELECT slot_number FROM party_invites WHERE message_id=?",
-        (message_id,),
-    )
-    taken |= {r[0] for r in await cur.fetchall()}
+    # 초대로 맡아 둔 자리도 찬 것으로 본다(보장 시간이 지난 초대는 제외) — 초대 중인 자리 탈취 방지
+    from bot.database.schema_invites import blocked_slots, log_invite
+
+    taken = await blocked_slots(db, message_id, discord_id)
 
     if party_group and party_split:
         start = (party_group - 1) * party_split + 1
@@ -1649,6 +1643,10 @@ async def _auto_assign_slot_tx(
     except aiosqlite.IntegrityError:
         # 동시 참여 요청으로 슬롯 충돌 발생 시
         return False, 0, "다른 유저가 동시에 참여해 슬롯이 찼습니다. 다시 시도해주세요."
+
+    # 초대받은 사람이 "참여하기"로 들어왔으면 그 초대는 수락한 것으로 정리한다
+    await log_invite(db, message_id, discord_id, "accepted", character_name)
+    await db.execute("DELETE FROM party_invites WHERE message_id=? AND discord_id=?", (message_id, discord_id))
 
     cur = await db.execute(
         "SELECT COUNT(*), p.total_slots FROM party_slots ps "
@@ -2439,6 +2437,8 @@ async def purge_party(message_id: str, archived_status: str | None = None) -> No
     """파티·슬롯·대기열·알림 기록을 완전히 삭제하기 전에 party_history에 이력을 남긴다.
     archived_status를 넘기면 그 값으로 기록(예: 취소 흐름에서 "cancelled"), 안 넘기면
     파티의 현재 status 그대로 남긴다(예: 주간 리셋 때 정리되는 클리어된 파티는 "disbanded")."""
+    from bot.database.schema_invites import log_invite
+
     async with _connect() as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute("SELECT * FROM parties WHERE message_id=?", (message_id,))
@@ -2466,6 +2466,10 @@ async def purge_party(message_id: str, archived_status: str | None = None) -> No
                     party["created_at"], len(slots), json.dumps(slots, ensure_ascii=False),
                 ),
             )
+        # 답을 못 한 초대도 받은 사람의 이력에는 남긴다
+        cur = await db.execute("SELECT discord_id FROM party_invites WHERE message_id=?", (message_id,))
+        for (invitee,) in [tuple(r) for r in await cur.fetchall()]:
+            await log_invite(db, message_id, invitee, "cancelled" if archived_status == "cancelled" else "expired")
         await db.execute("DELETE FROM party_slots             WHERE party_message_id=?", (message_id,))
         await db.execute("DELETE FROM party_waitlist          WHERE party_message_id=?", (message_id,))
         await db.execute("DELETE FROM party_pre_notifications WHERE message_id=?",       (message_id,))
@@ -2707,12 +2711,16 @@ async def get_active_users(guild_id: str) -> list[dict]:
 
 
 async def create_invite(message_id: str, discord_id: str, slot_number: int) -> bool:
-    """초대 생성. 중복이면 False."""
+    """초대 생성 — 자리는 1시간(시작이 더 가까우면 시작까지) 맡아 둔다. 중복이면 False."""
+    from bot.database.schema_invites import hold_until_for
+
     try:
         async with _connect() as db:
+            cur = await db.execute("SELECT scheduled_datetime FROM parties WHERE message_id=?", (message_id,))
+            row = await cur.fetchone()
             await db.execute(
-                "INSERT INTO party_invites (message_id, discord_id, slot_number) VALUES (?, ?, ?)",
-                (message_id, discord_id, slot_number),
+                "INSERT INTO party_invites (message_id, discord_id, slot_number, hold_until) VALUES (?, ?, ?, ?)",
+                (message_id, discord_id, slot_number, hold_until_for(row[0] if row else None)),
             )
             await db.commit()
         return True
@@ -2721,32 +2729,13 @@ async def create_invite(message_id: str, discord_id: str, slot_number: int) -> b
 
 
 async def delete_invite(message_id: str, discord_id: str) -> None:
+    """이력 없이 지운다 — DM을 못 보내 되돌리는 경우처럼 없던 일로 할 때만. 응답·취소·만료는 schema_invites.end_invite."""
     async with _connect() as db:
         await db.execute(
             "DELETE FROM party_invites WHERE message_id=? AND discord_id=?",
             (message_id, discord_id),
         )
         await db.commit()
-
-
-async def get_expired_invites(hours: int = 1) -> list[dict]:
-    """invited_at 기준으로 hours시간이 지난 초대(예약 슬롯) 목록.
-
-    InviteResponseView의 1시간 timeout은 discord.py View 인스턴스(메모리)에만 있어서
-    봇이 재시작되면 사라진다 — 그러면 party_invites 행이 영구히 남아 슬롯 하나가
-    계속 "예약중"으로 막히는 문제가 있었다. party_notification_task가 이 함수로
-    주기적으로 만료 대상을 찾아 정리한다. find_recent_duplicate_party와 동일하게
-    SQLite의 datetime('now', ...)로 비교해 파이썬 쪽 타임존(KST) 변환 없이 처리한다
-    (invited_at은 CURRENT_TIMESTAMP로 저장되는 naive UTC)."""
-    async with _connect() as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute(
-            "SELECT message_id, discord_id, slot_number, dm_channel_id, dm_message_id FROM party_invites "
-            "WHERE invited_at < datetime('now', ?)",
-            (f"-{hours} hours",),
-        )
-        rows = await cur.fetchall()
-    return [dict(r) for r in rows]
 
 
 async def set_invite_dm_message(message_id: str, discord_id: str, dm_channel_id: str, dm_message_id: str) -> None:
@@ -2783,10 +2772,12 @@ async def get_invite(message_id: str, discord_id: str) -> dict | None:
 
 
 async def get_reserved_slots(message_id: str) -> dict[int, str]:
-    """예약된 슬롯 번호 → discord_id 맵 반환."""
+    """지금 맡아 둔 자리 번호 → discord_id. 자리 보장이 끝난 초대는 빠진다(초대는 유효하지만 자리는 비어 있다)."""
+    from bot.database.schema_invites import HELD_SQL
+
     async with _connect() as db:
         cur = await db.execute(
-            "SELECT slot_number, discord_id FROM party_invites WHERE message_id=?",
+            f"SELECT slot_number, discord_id FROM party_invites WHERE message_id=? AND {HELD_SQL}",
             (message_id,),
         )
         rows = await cur.fetchall()
@@ -2833,20 +2824,31 @@ async def get_invitable_users(exclude_ids: set[str] | list[str]) -> list[dict]:
 async def get_user_invites(discord_id: str) -> list[dict]:
     """로그인한 유저에게 온 대기 중인 초대 목록 — 웹 "내게 온 초대" 화면용.
     디스코드는 DM으로 바로 알림이 가서 이 조회가 필요 없었지만, 웹은 이 목록이
-    있어야 수락/거절할 방법이 생긴다."""
+    있어야 수락/거절할 방법이 생긴다.
+
+    held: 자리를 맡아 두는 중 · hold_minutes: 남은 보장 시간 · free_slots: 지금 이 사람이 들어갈 수 있는 자리 수."""
+    from bot.database.schema_invites import HELD_SQL, HOLD_UNTIL_SQL, blocked_slots, minutes_left
+
     async with _connect() as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
             "SELECT i.message_id, i.slot_number, i.invited_at, "
             "       p.raid_name, p.difficulty, p.proficiency, p.scheduled_time, "
-            "       p.scheduled_datetime, p.leader_id, p.min_level, p.status "
+            "       p.scheduled_datetime, p.leader_id, p.min_level, p.status, p.total_slots, "
+            f"      {HOLD_UNTIL_SQL} AS hold_until, ({HELD_SQL}) AS held, "
+            f"      {_REPRESENTATIVE_CHARACTER_SQL.format(alias='l')} AS leader_name "
             "FROM party_invites i JOIN parties p ON p.message_id = i.message_id "
+            "LEFT JOIN (SELECT DISTINCT leader_id AS discord_id FROM parties) l ON l.discord_id = p.leader_id "
             "WHERE i.discord_id = ? "
             "ORDER BY i.invited_at DESC",
             (discord_id,),
         )
-        rows = await cur.fetchall()
-    return [dict(r) for r in rows]
+        rows = [dict(r) for r in await cur.fetchall()]
+        for r in rows:
+            r["held"] = bool(r["held"])
+            r["hold_minutes"] = minutes_left(r["hold_until"]) if r["held"] else 0
+            r["free_slots"] = r["total_slots"] - len(await blocked_slots(db, r["message_id"], discord_id))
+    return rows
 
 
 async def add_party_comment(
@@ -2893,31 +2895,31 @@ async def delete_party_comment(comment_id: int, discord_id: str) -> tuple[bool, 
         return True, row["discord_message_id"]
 
 
+INVITE_NO_SEAT = "지금은 빈 자리가 없습니다. 자리가 나면 공대 시작 전까지 다시 수락할 수 있습니다."
+
+
 async def assign_invite_slot(
     message_id: str, discord_id: str,
     character_name: str, character_class: str, role: str,
 ) -> tuple[bool, str]:
     """예약된 슬롯에 직접 배정. (success, message)
+    자리 보장 중이면 맡아 둔 자리, 보장이 끝났으면 빈 자리 중 하나에 들어간다.
     확인~INSERT를 BEGIN IMMEDIATE로 묶어 동시 수락·동시 서포터 참여를 직렬화한다."""
+    from bot.database.schema_invites import HELD_SQL, blocked_slots, log_invite
+
     async with _connect() as db:
         await db.execute("BEGIN IMMEDIATE")
-        # 예약 슬롯 번호 조회
         cur = await db.execute(
-            "SELECT slot_number FROM party_invites WHERE message_id=? AND discord_id=?",
+            f"SELECT i.slot_number, ({HELD_SQL}), p.total_slots, rd.party_split "
+            "FROM party_invites i JOIN parties p ON p.message_id=i.message_id "
+            "LEFT JOIN raid_difficulties rd ON rd.raid_name=p.raid_name AND rd.difficulty=p.difficulty "
+            "WHERE i.message_id=? AND i.discord_id=?",
             (message_id, discord_id),
         )
         row = await cur.fetchone()
         if not row:
             return False, "초대 정보를 찾을 수 없습니다."
-        slot_number = row[0]
-
-        # 이미 해당 슬롯에 누군가 있으면 실패
-        cur = await db.execute(
-            "SELECT 1 FROM party_slots WHERE party_message_id=? AND slot_number=?",
-            (message_id, slot_number),
-        )
-        if await cur.fetchone():
-            return False, "이미 점유된 슬롯입니다."
+        own_slot, held, total_slots, party_split_val = row
 
         # 이미 파티에 참여 중이면 실패
         cur = await db.execute(
@@ -2927,34 +2929,39 @@ async def assign_invite_slot(
         if await cur.fetchone():
             return False, "이미 파티에 참여 중입니다."
 
-        # 서포터 중복 체크 — 파티 분할 단위 적용
+        blocked = await blocked_slots(db, message_id, discord_id)
+        split = party_split_val or total_slots or 1
+
+        def group_of(n: int) -> int:
+            return (n - 1) // split
+
+        if held:
+            # 맡아 둔 자리 그대로
+            if own_slot in blocked:
+                return False, "이미 점유된 슬롯입니다."
+            candidates = [own_slot]
+        else:
+            # 보장이 끝난 초대 — 초대받은 자리, 같은 파티, 나머지 순서로 빈 자리를 찾는다
+            candidates = sorted(
+                (n for n in range(1, (total_slots or 0) + 1) if n not in blocked),
+                key=lambda n: (n != own_slot, group_of(n) != group_of(own_slot), n),
+            )
+            if not candidates:
+                return False, INVITE_NO_SEAT
+
+        # 서포터는 파티당 1명
         if role == "support":
             cur = await db.execute(
-                "SELECT rd.party_split FROM parties p "
-                "JOIN raid_difficulties rd ON rd.raid_name=p.raid_name AND rd.difficulty=p.difficulty "
-                "WHERE p.message_id=?",
-                (message_id,),
+                "SELECT slot_number FROM party_slots WHERE party_message_id=? AND role='support'", (message_id,),
             )
-            split_row  = await cur.fetchone()
-            party_split_val = split_row[0] if split_row else None
-            if party_split_val:
-                sub_idx = (slot_number - 1) // party_split_val
-                rng_start = sub_idx * party_split_val + 1
-                rng_end   = rng_start + party_split_val
-                cur = await db.execute(
-                    "SELECT COUNT(*) FROM party_slots "
-                    "WHERE party_message_id=? AND slot_number >= ? AND slot_number < ? AND role='support'",
-                    (message_id, rng_start, rng_end),
-                )
-                if (await cur.fetchone())[0] >= 1:
-                    return False, f"이미 {sub_idx + 1}파티에 서포터가 있습니다."
-            else:
-                cur = await db.execute(
-                    "SELECT COUNT(*) FROM party_slots WHERE party_message_id=? AND role='support'",
-                    (message_id,),
-                )
-                if (await cur.fetchone())[0] >= 1:
-                    return False, "이미 서포터가 있습니다."
+            full_groups = {group_of(r[0]) for r in await cur.fetchall()}
+            open_slots = [n for n in candidates if group_of(n) not in full_groups]
+            if not open_slots:
+                if held and party_split_val:
+                    return False, f"이미 {group_of(own_slot) + 1}파티에 서포터가 있습니다."
+                return False, "이미 서포터가 있습니다."
+            candidates = open_slots
+        slot_number = candidates[0]
 
         try:
             await db.execute(
@@ -2967,6 +2974,7 @@ async def assign_invite_slot(
             # 수락 버튼/웹 수락이 동시에 두 번 들어온 경우 — 500 대신 사유를 돌려준다
             await db.rollback()
             return False, "이미 파티에 참여 중입니다."
+        await log_invite(db, message_id, discord_id, "accepted", character_name)
         await db.execute(
             "DELETE FROM party_invites WHERE message_id=? AND discord_id=?",
             (message_id, discord_id),

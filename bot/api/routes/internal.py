@@ -2,7 +2,7 @@
 웹앱(별도 서버)이 로그인 시 호출하는 내부 전용 API.
 X-Webapp-Key로만 인증하며, 관리자 API(X-API-Key)와는 분리되어 있다.
 """
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Annotated
 
 from pydantic import BaseModel, Field
@@ -11,6 +11,7 @@ from bot.api.auth import verify_webapp_key
 import bot.api.lostark as loa
 import bot.database.manager as db
 from bot.data import raids as raids_module
+from bot.database.schema_invites import get_invite_log, get_invited_ids, get_party_invites
 from bot.services.expedition import (
   register_character_auto_detect,
   sync_characters_for_discord_id,
@@ -677,7 +678,7 @@ async def invitable_users(message_id: str, discord_id: str):
 
   slots = await db.get_party_slots(message_id)
   reserved = await db.get_reserved_slots(message_id)
-  in_party_ids = {s["discord_id"] for s in slots} | set(reserved.values()) | {party["leader_id"]}
+  in_party_ids = {s["discord_id"] for s in slots} | await get_invited_ids(message_id) | {party["leader_id"]}
   users = await db.get_invitable_users(in_party_ids)
   occupied = {s["slot_number"] for s in slots} | set(reserved.keys())
   available_slots = [n for n in range(1, party["total_slots"] + 1) if n not in occupied]
@@ -698,6 +699,56 @@ async def create_invite(message_id: str, body: CreateInviteBody):
   return await _create_invite_core(
     bot_ref.get_bot(), message_id, body.discord_id, body.target_discord_id, body.slot_number
   )
+
+
+@router.get("/parties/{message_id}/invites")
+async def party_invites(message_id: str, discord_id: str):
+  """응답 대기 중인 초대. 자리를 맡아 둔 사실은 누구에게나 보이고(디스코드 모집 글의 "예약됨"과 같다),
+  누구를 초대했는지는 파티장·관리자에게만 알려 준다."""
+  from bot.api import bot_ref
+  from bot.ui.views import _require_leader_or_admin
+
+  party = await db.get_party(message_id)
+  if db.is_ended(party):
+    return {"invites": []}
+  rows = await get_party_invites(message_id)
+  if _require_leader_or_admin(party, discord_id):
+    return {"invites": [
+      {"slot_number": r["slot_number"], "held": True, "hold_minutes": r["hold_minutes"]} for r in rows if r["held"]
+    ]}
+  bot = bot_ref.get_bot()
+  for r in rows:
+    if not r["name"]:  # API 미등록(게스트) — 캐릭터가 없어 디스코드 이름으로
+      user = bot.get_user(int(r["discord_id"])) if bot else None
+      r["name"] = getattr(user, "display_name", None) or "게스트"
+  return {"invites": rows}
+
+
+class InviteTargetBody(BaseModel):
+  discord_id: str
+  target_discord_id: str
+
+
+@router.post("/parties/{message_id}/invite/cancel")
+async def cancel_party_invite(message_id: str, body: InviteTargetBody):
+  from bot.api import bot_ref
+  from bot.services.invites import cancel_invite
+
+  return await cancel_invite(bot_ref.get_bot(), message_id, body.discord_id, body.target_discord_id)
+
+
+@router.post("/parties/{message_id}/invite/hold")
+async def hold_party_invite(message_id: str, body: InviteTargetBody):
+  from bot.api import bot_ref
+  from bot.services.invites import hold_seat_again
+
+  return await hold_seat_again(bot_ref.get_bot(), message_id, body.discord_id, body.target_discord_id)
+
+
+@router.get("/my-invite-log")
+async def my_invite_log(discord_id: str, limit: int = Query(20, ge=1, le=50)):
+  """받은 초대의 지난 이력(최근 30일) — 수락·거절·취소·시간 지남."""
+  return await get_invite_log(discord_id, limit)
 
 
 @router.get("/my-invites")
@@ -1817,7 +1868,7 @@ async def guest_candidates(message_id: str, discord_id: str, guild_id: str):
 
   slots = await db.get_party_slots(message_id)
   reserved = await db.get_reserved_slots(message_id)
-  in_party_ids = {s["discord_id"] for s in slots} | set(reserved.values()) | {party["leader_id"]}
+  in_party_ids = {s["discord_id"] for s in slots} | await get_invited_ids(message_id) | {party["leader_id"]}
   registered = set(await db.get_all_user_ids())
   members = [
     {"discord_id": str(m.id), "display_name": m.display_name}
