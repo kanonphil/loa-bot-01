@@ -276,35 +276,30 @@
         input.type = "radio"; input.name = "character_name"; input.value = o.name;
         input.disabled = !o.ok;
         input.dataset.role = o.role;
-        var name = el("span", "pt-copt-name");
-        name.appendChild(el("b", "", o.name));
-        // 서버가 그린 목록과 같은 모양: "직업 · <span class=num>1735.00</span>"
-        var meta = el("span", "pt-meta", o.cls + " · ");
-        if (o.combat_power) {
-          meta.appendChild(document.createTextNode("전투력 "));
-          meta.appendChild(el("span", "num", Number(o.combat_power).toLocaleString("ko-KR", { maximumFractionDigits: 0 })));
-          meta.appendChild(document.createTextNode(" · "));
-        }
-        meta.appendChild(el("span", "num", o.level != null ? Number(o.level).toFixed(2) : "—"));
-        name.appendChild(meta);
-        var why;
-        if (!o.ok) why = o.reason;
-        else {
-          var parts = [];
-          if (o.recommended) parts.push("추천");
-          parts.push(o.is_support ? "서포터" : "딜러");
-          if (o.note) parts.push(o.note);
-          why = parts.join(" · ");
-        }
-        label.appendChild(input); label.appendChild(el("span", "pt-dot")); label.appendChild(name); label.appendChild(el("span", "pt-copt-why", why));
+        // 서버가 그린 목록과 같은 두 줄: 이름 + 역할 뱃지 / 직업 · 레벨 · 전투력. 길면 줄을 바꾸고 자르지 않는다
+        var tags = el("span", "pt-copt-tags");
+        if (o.recommended) tags.appendChild(el("span", "ui-chip is-accent", "추천"));
+        tags.appendChild(el("span", "ui-chip" + (o.is_support ? " is-ok" : ""), o.is_support ? "서포터" : "딜러"));
+        var line = el("span", "pt-copt-l2");
+        line.appendChild(el("span", "", o.cls));
+        var add = function (label, value) {
+          var s = el("span", "", label + " ");
+          s.appendChild(el("span", "val", value));
+          line.appendChild(s);
+        };
+        add("Lv.", o.level != null ? Number(o.level).toFixed(2) : "—");
+        if (o.combat_power) add("전투력", Number(o.combat_power).toLocaleString("ko-KR", { maximumFractionDigits: 0 }));
+        if (!o.ok || o.note) line.appendChild(el("span", "pt-copt-why", o.ok ? o.note : o.reason));
+        label.appendChild(input); label.appendChild(el("span", "pt-dot")); label.appendChild(el("b", "pt-copt-name", o.name));
+        label.appendChild(tags); label.appendChild(line);
         charList.appendChild(label);
         if (o.ok && ((keep && keep === o.name) || (keep === null && o.recommended))) chosen = input;
       });
       var later = el("label", "pt-copt");
       var li = el("input"); li.type = "radio"; li.name = "character_name"; li.value = "";
       later.appendChild(li); later.appendChild(el("span", "pt-dot"));
-      var ln = el("span", "pt-copt-name"); ln.appendChild(el("b", "", "나중에 직접 참여"));
-      later.appendChild(ln); later.appendChild(el("span", "pt-copt-why", "파티장만 하고 자리는 비워 둠"));
+      later.appendChild(el("b", "pt-copt-name", "나중에 직접 참여"));
+      later.appendChild(el("span", "pt-copt-l2", "파티장만 하고 자리는 비워 둡니다"));
       charList.appendChild(later);
       if (keep === "") chosen = li;
       if (!chosen) chosen = li;
@@ -370,40 +365,34 @@
 
     // 미리보기
     function renderPreview() {
-      var title = $("#prev-title"), meta = $("#prev-meta"), slots = $("#prev-slots");
-      var leader = $("#prev").dataset.leader;
-      if (!raidIn.value) {
-        title.textContent = "레이드를 고르세요";
-        meta.textContent = "일정 · 입장 조건 · 파티장";
-        slots.textContent = "";
-        $("#prev-comp").textContent = "딜 0/0 · 폿 0/0";
-        $("#prev-bal").textContent = "";
-        return;
-      }
-      title.textContent = raidIn.value + " " + diffIn.value + (profIn.value ? " · " + profIn.value : "");
-      var when = "";
-      if (picker && picker.selectedDates[0]) {
-        var d = picker.selectedDates[0];
-        when = (d.getMonth() + 1) + "/" + d.getDate() + " (" + "일월화수목금토"[d.getDay()] + ") " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + " · ";
-      }
-      meta.textContent = when + (state.req ? "최소 " + state.req + " · " : "") + "파티장 " + leader;
+      var set = function (sel, text) { $(sel).textContent = text; };
+      var picked = !!raidIn.value;
+      set("#prev-title", picked ? raidIn.value + " " + diffIn.value : "레이드를 고르세요");
+      var prof = $("#prev-prof");
+      prof.textContent = "";
+      if (profIn.value) prof.appendChild(el("span", "ui-chip", profIn.value));
+      var d = picker && picker.selectedDates[0];
+      set("#prev-when", d ? (d.getMonth() + 1) + "/" + d.getDate() + " (" + "일월화수목금토"[d.getDay()] + ") " + pad(d.getHours()) + ":" + pad(d.getMinutes()) : "–");
+      set("#prev-req", picked && state.req ? state.req : "–");
       var choice = charList.querySelector("input:checked");
       var me = choice && choice.value ? { name: choice.value, role: choice.dataset.role || "dps" } : null;
-      var total = state.slots, supTotal = Math.max(1, Math.floor(total / 4)), dpsTotal = total - supTotal;
+      set("#prev-char", me ? me.name + " (" + (me.role === "support" ? "서포터" : "딜러") + ")" : "나중에 직접 참여");
+      var memo = memoIn.value.trim();
+      $("#prev-memo-row").hidden = !memo;
+      set("#prev-memo", memo);
+      // 자리: 파티(보통 4명)마다 마지막 칸이 서포터
+      var total = picked ? state.slots : 0, supTotal = total ? Math.max(1, Math.floor(total / 4)) : 0, dpsTotal = total - supTotal;
+      var slots = $("#prev-slots"), per = supTotal ? total / supTotal : 1;
       slots.textContent = "";
+      var mine = me ? (me.role === "support" ? per - 1 : 0) : -1;
       for (var i = 0; i < total; i++) {
-        var gno = state.split ? Math.floor(i / state.split) + 1 : null;
-        var prefix = gno ? gno + " " : "";
-        var span = el("span", i === 0 && me ? "is-me" : "", prefix + (i === 0 && me ? me.name + " (" + (me.role === "support" ? "폿" : "딜") + ")" : "빈 자리"));
-        slots.appendChild(span);
+        var isSup = i % per === per - 1;
+        slots.appendChild(el("span", (isSup ? "is-sup" : "") + (i === mine ? " is-me" : ""), i === mine ? "나" : isSup ? "폿" : "딜"));
       }
-      var dps = me && me.role !== "support" ? 1 : 0, sup = me && me.role === "support" ? 1 : 0;
-      $("#prev-comp").textContent = "딜 " + dps + "/" + dpsTotal + " · 폿 " + sup + "/" + supTotal;
-      var bal = $("#prev-bal");
-      bal.textContent = "";
-      for (var k = 0; k < dpsTotal; k++) bal.appendChild(el("span", k < dps ? "is-dps" : ""));
-      for (var s = 0; s < supTotal; s++) bal.appendChild(el("span", s < sup ? "is-sup" : ""));
+      var dps = total && me && me.role !== "support" ? 1 : 0, sup = total && me && me.role === "support" ? 1 : 0;
+      set("#prev-comp", "딜 " + dps + "/" + dpsTotal + " · 폿 " + sup + "/" + supTotal);
     }
+    memoIn.addEventListener("input", renderPreview);
 
     form.addEventListener("submit", function (e) {
       // flatpickr가 원본 입력을 숨겨 브라우저 required 말풍선이 안 뜬다 — 직접 확인

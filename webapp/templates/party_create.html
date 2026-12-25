@@ -14,45 +14,44 @@
     <input type="hidden" name="proficiency" id="proficiency-input" value="{{ default_prof }}">
     <input type="hidden" name="role" id="role-input" value="{{ preset.role or 'dps' }}">
 
-    <div class="ui-card pt-steps">
-      <section class="pt-step" aria-labelledby="step1">
+    <div class="pt-steps">
+      <section class="ui-card pt-step" aria-labelledby="step1">
         <div class="pt-step-h"><span class="pt-k" id="k1">1</span><h2 id="step1">레이드</h2>
-          {% if recent %}<span class="pt-meta">최근에 연 공대를 누르면 일정·숙련도까지 한 번에 채워집니다</span>{% endif %}</div>
-        {% if recent %}
-        <div class="pt-reopen" role="group" aria-label="다시 열기">
-          {% for r in recent %}
-          <button type="button" class="chip-btn" data-reopen data-raid="{{ r.raid_name }}" data-diff="{{ r.difficulty }}" data-prof="{{ r.proficiency }}" data-time="{{ r.time }}" data-memo="{{ r.memo }}">{{ r.label }}</button>
-          {% endfor %}
-        </div>
-        {% endif %}
+</div>
         {% if not groups %}
         {{ ui.empty("모집 가능한 레이드가 없습니다", "관리자가 레이드를 등록하면 여기에 나타납니다.", icon="party") }}
         {% else %}
+        {# 분류(그림자·어비스)마다 줄을 나누지 않고 한 그리드에 — 분류는 카드의 표시로. 남는 칸은 "최근에 연 공대"가 채운다 #}
         <div class="pt-raids">
-          {% for g in groups %}
-          <div class="pt-raid-group">
-            <h3>{{ g.label }}</h3>
-            <div class="pt-raid-cards">
-              {% for r in g.raids %}
-              <div class="pt-rcard{% if not r.enterable %} is-locked{% endif %}{% if r.difficulties|length >= 3 or "전투력" in r.requirement %} is-wide{% endif %}" data-raid-card="{{ r.raid_name }}">
-                <div class="pt-rcard-top"><b>{{ r.short_name }}</b>{% set req = r.requirement ~ ("부터" if r.difficulties | length > 1 else "") %}<span class="pt-meta" data-card-req data-default="{{ req }}">{{ req }}</span></div>
-                <div class="seg is-fill" role="group" aria-label="{{ r.raid_name }} 난이도">
-                  {% for d in r.difficulties %}
-                  <button type="button" data-raid="{{ r.raid_name }}" data-diff="{{ d.name }}" data-req="{{ d.requirement }}" data-slots="{{ d.total_slots }}" data-split="{{ d.party_split or 0 }}" data-short="{{ r.short_name }}"
-                          aria-pressed="false"{% if not d.enterable %} disabled data-tip="{{ d.why }} (최소 {{ d.requirement }})"{% endif %}><span>{{ d.name }}</span>{% if d.min_combat_power %}<small class="num">{{ '{:,}'.format(d.min_combat_power | int) }}</small>{% endif %}</button>
-                  {% endfor %}
-                  {% if not r.difficulties %}<span class="pt-meta pt-seg-empty">난이도 미등록</span>{% endif %}
-                </div>
-              </div>
+          {% for g in groups %}{% for r in g.raids %}
+          <div class="pt-rcard{% if not r.enterable %} is-locked{% endif %}" data-raid-card="{{ r.raid_name }}">
+            <div class="pt-rcard-top"><b>{{ r.raid_name }}</b>{{ ui.chip(g.label) }}</div>
+            {% set req = r.requirement ~ ("부터" if r.difficulties | length > 1 else "") %}<span class="pt-meta num" data-card-req data-default="{{ req }}">{{ req }}</span>
+            <div class="seg is-fill" role="group" aria-label="{{ r.raid_name }} 난이도">
+              {% for d in r.difficulties %}
+              <button type="button" data-raid="{{ r.raid_name }}" data-diff="{{ d.name }}" data-req="{{ d.requirement }}" data-slots="{{ d.total_slots }}" data-split="{{ d.party_split or 0 }}" data-short="{{ r.short_name }}"
+                      aria-pressed="false"{% if not d.enterable %} disabled data-tip="{{ d.why }} (최소 {{ d.requirement }})"{% endif %}><span>{{ d.name }}</span>{% if d.min_combat_power %}<small class="num">{{ '{:,}'.format(d.min_combat_power | int) }}</small>{% endif %}</button>
+              {% endfor %}
+              {% if not r.difficulties %}<span class="pt-meta pt-seg-empty">난이도 미등록</span>{% endif %}
+            </div>
+          </div>
+          {% endfor %}{% endfor %}
+          {% if recent %}
+          <div class="pt-rcard pt-recent" role="group" aria-label="최근에 연 공대">
+            <div class="pt-rcard-top"><b>최근에 연 공대</b></div>
+            <span class="pt-meta">누르면 일정·숙련도까지 채워집니다</span>
+            <div class="pt-reopen">
+              {% for r in recent %}
+              <button type="button" class="chip-btn" data-reopen data-raid="{{ r.raid_name }}" data-diff="{{ r.difficulty }}" data-prof="{{ r.proficiency }}" data-time="{{ r.time }}" data-memo="{{ r.memo }}">{{ r.label }}</button>
               {% endfor %}
             </div>
           </div>
-          {% endfor %}
+          {% endif %}
         </div>
         {% endif %}
       </section>
 
-      <section class="pt-step" aria-labelledby="step2">
+      <section class="ui-card pt-step" aria-labelledby="step2">
         <div class="pt-step-h"><span class="pt-k" id="k2">2</span><h2 id="step2">일정</h2></div>
         <div class="pt-when" role="group" aria-label="일정 고르기">
           {% for p in presets %}<button type="button" class="chip-btn" data-preset="{{ p.value }}">{{ p.label }}</button>{% endfor %}
@@ -66,13 +65,13 @@
         <div id="warn-dup" class="banner info" role="status" hidden><span></span><a class="btn sm pri sp" href="#">그 공대 보기</a></div>
       </section>
 
-      <section class="pt-step" aria-labelledby="step3">
+      <section class="ui-card pt-step" aria-labelledby="step3">
         <div class="pt-step-h"><span class="pt-k" id="k3">3</span><h2 id="step3">내 캐릭터 · 조건</h2><span class="pt-meta">입장 가능하고 이번 주 아직 안 간 캐릭터를 먼저 추천합니다</span></div>
         <div class="pt-chars" id="char-list" role="radiogroup" aria-label="참여할 캐릭터">
           {% for c in characters %}
-          <label class="pt-copt"><input type="radio" name="character_name" value="{{ c.character_name }}" data-role="{{ 'support' if c.is_support else 'dps' }}"><span class="pt-dot"></span><span class="pt-copt-name"><b>{{ c.character_name }}</b><span class="pt-meta">{{ c.character_class }} · {% if c.combat_power %}전투력 <span class="num">{{ '{:,.0f}'.format(c.combat_power) }}</span> · {% endif %}<span class="num">{{ c.item_level | ilvl }}</span></span></span><span class="pt-copt-why">{{ "서포터" if c.is_support else "딜러" }}</span></label>
+          <label class="pt-copt"><input type="radio" name="character_name" value="{{ c.character_name }}" data-role="{{ 'support' if c.is_support else 'dps' }}"><span class="pt-dot"></span><b class="pt-copt-name">{{ c.character_name }}</b><span class="pt-copt-tags">{{ ui.chip("서포터" if c.is_support else "딜러", "ok" if c.is_support else "") }}</span><span class="pt-copt-l2"><span>{{ c.character_class }}</span><span>Lv. <span class="val">{{ c.item_level | ilvl }}</span></span>{% if c.combat_power %}<span>전투력 <span class="val">{{ '{:,.0f}'.format(c.combat_power) }}</span></span>{% endif %}</span></label>
           {% endfor %}
-          <label class="pt-copt is-on"><input type="radio" name="character_name" value="" checked><span class="pt-dot"></span><span class="pt-copt-name"><b>나중에 직접 참여</b></span><span class="pt-copt-why">파티장만 하고 자리는 비워 둠</span></label>
+          <label class="pt-copt is-on"><input type="radio" name="character_name" value="" checked><span class="pt-dot"></span><b class="pt-copt-name">나중에 직접 참여</b><span class="pt-copt-l2">파티장만 하고 자리는 비워 둡니다</span></label>
         </div>
         <label class="pt-showall"><input type="checkbox" id="pt-showall"> 참여할 수 없는 캐릭터도 보기</label>
         <div class="pt-row"><span class="field-label pt-label">숙련도</span>
@@ -86,14 +85,18 @@
 
     <aside class="pt-side" aria-label="미리보기">
       <div class="ui-card pt-card">
-        <div class="pt-row"><h2 class="pt-h">미리보기</h2><span class="pt-meta pt-end">디스코드 공대 모집 채널</span></div>
+        <div class="pt-row"><h2 class="pt-h">미리보기</h2><span class="pt-end" id="prev-prof"></span></div>
         <div class="pt-prev" id="prev" data-leader="{{ user.global_name or user.username or '나' }}">
-          <b id="prev-title">레이드를 고르세요</b>
-          <span class="pt-meta" id="prev-meta">일정 · 입장 조건 · 파티장</span>
-          <div class="pt-prev-slots" id="prev-slots"></div>
+          <b class="pt-prev-title" id="prev-title">레이드를 고르세요</b>
+          <dl class="pt-prev-list">
+            <div><dt>일정</dt><dd class="num" id="prev-when">–</dd></div>
+            <div><dt>입장 조건</dt><dd class="num" id="prev-req">–</dd></div>
+            <div><dt>내 캐릭터</dt><dd id="prev-char">–</dd></div>
+            <div id="prev-memo-row" hidden><dt>메모</dt><dd class="pt-prev-memo" id="prev-memo"></dd></div>
+          </dl>
         </div>
-        <div class="pt-row"><span class="pt-meta">구성</span><span class="pt-meta pt-end" id="prev-comp">딜 0/0 · 폿 0/0</span></div>
-        <div class="pt-bal" id="prev-bal" aria-hidden="true"></div>
+        <div class="pt-row"><span class="pt-meta">구성</span><span class="pt-end num" id="prev-comp">딜 0/0 · 폿 0/0</span></div>
+        <div class="pt-prev-slots" id="prev-slots" aria-hidden="true"></div>
         <span class="pt-meta" id="prev-subs" data-default="열면 이 레이드 구독자에게 DM이 갑니다">열면 이 레이드 구독자에게 DM이 갑니다</span>
         <button type="submit" class="btn pri block is-block" id="party-create-submit" data-busy-text="개설 중" disabled>공대 열기</button>
         <span class="pt-meta" id="submit-hint">레이드와 일정을 고르면 열 수 있습니다</span>

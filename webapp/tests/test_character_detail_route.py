@@ -485,15 +485,38 @@ def test_v11_detail_renders_new_sections_without_removed_ones(client):
         html = _render(client, detail)
         assert OLD_NOTICE not in html and "새 부위" not in html and "armory-stale-banner" not in html
         assert html.count(' data-gear>') == 17  # 장비 한 줄씩(재련 8 · 마력 주입 8 · 보주)
-        assert html.count("재련 <b>") == 8 and html.count("위상 <b>") == 8
-        assert html.count('class="gem-row"') == 11
+        assert html.count('<span class="sr-only">재련 </span>') == 8 and html.count('<span class="sr-only">위상 </span>') == 8
+        # 스킬·아크 그리드·보석 탭은 새 표 — 같은 스킬의 피해·쿨감 보석은 한 줄
+        assert "gem-row" not in html and html.count('class="cd-gw"') == {"dealer": 6, "support": 9}[key]
+        assert ("지원 효과</span>" in html) is (key == "support")
+        assert html.count('class="ui-card cd-card cd-core"') == 6 and html.count("다음 단계: ") == {"dealer": 6, "support": 4}[key]
         assert html.count('class="char-engraving-row"') == 5
         assert "슬롯 7단계" in html and "기량" in html and "전투 특성 포인트" in html
         for gone in ("char-rune-badge", "stone-gem", ">카드<", "진화", "제압", "인내", "숙련"):
             assert gone not in html, gone
         assert detail["ark_passive"]["styles"][0]["name"] in html
-    assert "재련 <b>25</b>" in html and "연마 <b>3</b>" in html and "Lv. <b>1815</b>" in html
+    assert '재련 </span>25</span>' in html and "<small>연마 3</small>" in html and '장비 레벨 </span>1815' in html
     assert "gear-tone-FE9600" in html
+
+
+def test_v11_tabs_group_skills_cores_and_gems():
+    from webapp.character_view import build_tabs
+    tabs = build_tabs(_fixture("armory_v11_detail.json")["dealer"])
+    assert [s["name"] for s in tabs["skills"]["main"]][-1] == "썸머솔트샷" and len(tabs["skills"]["sub"]) == 6
+    assert all(len(s["tripod_cells"]) == 3 for s in tabs["skills"]["main"])
+    assert [(g["system"], [c["core_name"] for c in g["cores"]]) for g in tabs["cores"]] == [("질서", ["해", "달", "별"]), ("혼돈", ["해", "달", "별"])]
+    sun = tabs["cores"][0]["cores"][0]
+    assert [o["point"] for o in sun["reached"]] == [10, 14, 17] and sun["next"]["point"] == 18 and len(sun["notes"]) == 3
+    row = next(r for r in tabs["gems"]["rows"] if r["skill"] == "샷건의 지배자")
+    assert (row["dmg"]["level"], row["dmg"]["damage"], row["cd"]["cooldown"], row["attack"]) == (11, "48%", "24%", 2.6)
+    assert round(sum(r["attack"] for r in tabs["gems"]["rows"]), 1) == 13.4 and not tabs["gems"]["loose"]
+
+
+def test_gem_table_keeps_unknown_effects_and_skill_less_gems():
+    from webapp.character_view import gem_table
+    t = gem_table([{"skill_name": "가", "kind": "피해", "level": 9, "effect_lines": ["피해량 40% 증가", "처음 보는 효과 3"]},
+                   {"skill_name": None, "kind": "기타", "level": 8, "name": "낯선 보석", "effect": "x"}])
+    assert t["rows"][0]["extra"] == ["처음 보는 효과 3"] and t["loose"][0]["name"] == "낯선 보석"
 
 
 def test_v11_detail_with_empty_sections_renders(client):

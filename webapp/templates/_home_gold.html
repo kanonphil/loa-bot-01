@@ -3,7 +3,7 @@
 {% if gold %}
 <div class="hm-gold-part" id="home-gold" data-pct="{{ [[gold.pct, 0] | max, 100] | min }}" data-earned="{{ gold.earned }}">
   <div class="hm-gold">
-    <div class="hm-sum"><h2>이번 주 골드</h2> <b class="num">{{ '{:,}'.format(gold.earned) }}</b> <small class="num">/ {{ '{:,}'.format(gold.total) }}</small></div>
+    <div class="hm-sum"><h2>이번 주 골드</h2> <b class="val">{{ '{:,}'.format(gold.earned) }}</b> <small class="num">/ {{ '{:,}'.format(gold.total) }}</small></div>
     <p class="hm-sub num is-detail">일반 {{ '{:,}'.format(gold.earned - gold.earned_bound) }} / {{ '{:,}'.format(gold.total - gold.total_bound) }} · 귀속 {{ '{:,}'.format(gold.earned_bound) }} / {{ '{:,}'.format(gold.total_bound) }} · 남은 횟수 {{ gold.left }}회</p>
   </div>
   <ul hidden>

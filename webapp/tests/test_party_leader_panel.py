@@ -432,3 +432,56 @@ def test_guest_invite_submit_uses_same_invite_endpoint(client):
     assert without_toast(resp.headers["location"]) == "/parties/p1"
     import json as _json
     assert _json.loads(invite_route.calls[0].request.content) == {"discord_id": "111", "target_discord_id": "555", "slot_number": 2}
+
+
+# ── 초대로 맡아 둔 자리 · 취소 · 다시 맡기 ─────────────────────
+
+INVITES_URL = "http://bot-server.internal/api/internal/parties/p1/invites"
+
+
+def _detail_with_invites(client, invites, discord_id="111"):
+    with respx.mock:
+        log_in(client, discord_id=discord_id)
+        respx.get(PARTY_DETAIL_URL).mock(return_value=httpx.Response(200, json=PARTY))
+        respx.get(COMMENTS_URL).mock(return_value=httpx.Response(200, json=[]))
+        respx.get(RAIDS_URL).mock(return_value=httpx.Response(200, json=RAIDS))
+        respx.get(PROFICIENCY_URL).mock(return_value=httpx.Response(200, json=[]))
+        respx.get(SUPPORT_CLASSES_URL).mock(return_value=httpx.Response(200, json=["홀리나이트"]))
+        respx.get(INVITABLE_USERS_URL).mock(return_value=httpx.Response(200, json={"success": True, "users": [], "available_slots": [4]}))
+        respx.get(INVITES_URL).mock(return_value=httpx.Response(200, json={"invites": invites}))
+        return client.get("/parties/p1").text
+
+
+def test_leader_sees_held_seat_with_cancel_and_waiting_invites(client):
+    body = _detail_with_invites(client, [
+        {"slot_number": 3, "held": True, "hold_minutes": 42, "discord_id": "333", "name": "건슬"},
+        {"slot_number": 4, "held": False, "hold_minutes": 0, "discord_id": "444", "name": "스카"},
+    ])
+    assert 'class="pt-slot is-held" data-slot="3"' in body and "자리 보장 42분 남음" in body and "건슬" in body
+    assert body.count('action="/parties/p1/invite/cancel"') == 2 and body.count('action="/parties/p1/invite/hold"') == 1
+    assert "답을 기다리는 초대" in body and "스카" in body
+    assert 'data-invite-slot="4"' in body  # 보장이 끝난 자리는 다시 초대할 수 있다
+
+
+def test_member_sees_held_seat_without_name_or_cancel(client):
+    body = _detail_with_invites(client, [{"slot_number": 3, "held": True, "hold_minutes": 42}], discord_id="222")
+    assert "맡아 둔 자리" in body and "invite/cancel" not in body
+
+
+def test_cancel_and_hold_again_post_to_bot(client):
+    for action in ("cancel", "hold"):
+        with respx.mock:
+            log_in(client, discord_id="111")
+            route = respx.post(f"http://bot-server.internal/api/internal/parties/p1/invite/{action}").mock(
+                return_value=httpx.Response(200, json={"success": True}))
+            resp = client.post(f"/parties/p1/invite/{action}", data={"target_discord_id": "333"})
+        assert resp.status_code == 303 and without_toast(resp.headers["location"]) == "/parties/p1"
+        import json as _json
+        assert _json.loads(route.calls[0].request.content) == {"discord_id": "111", "target_discord_id": "333"}
+
+
+def test_held_seat_is_not_counted_as_free():
+    from webapp.party_logic import group_layout, mark_held
+    groups = group_layout(PARTY, 4)
+    rest = mark_held(groups, [{"slot_number": 3, "held": True, "hold_minutes": 60}, {"slot_number": 4, "held": False}])
+    assert groups[0]["free"] == 1 and [i["slot_number"] for i in rest] == [4]

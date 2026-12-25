@@ -19,6 +19,8 @@ ACTIONS = [
     ("edit-difficulty", {"difficulty": "하드", "proficiency": "숙련"}),
     ("invite", {"target_discord_id": "222", "slot_number": "2"}),
     ("invite-guest", {"target_discord_id": "222", "slot_number": "2"}),
+    ("invite/cancel", {"target_discord_id": "222"}),
+    ("invite/hold", {"target_discord_id": "222"}),
 ]
 
 

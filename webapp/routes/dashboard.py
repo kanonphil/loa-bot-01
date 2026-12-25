@@ -17,8 +17,8 @@ from starlette.responses import JSONResponse
 from webapp import config, party_logic
 from webapp.raid_entry import GOLD_RAIDS_PER_WEEK, difficulty_gold
 from webapp.auth.dependencies import get_current_user
-from webapp.clients import bot_client, bot_home
-from webapp.format import KST, _parse, is_overdue_party, next_reset, party_view, period_view
+from webapp.clients import bot_client, bot_home, bot_invites
+from webapp.format import KST, _parse, invite_log_view, is_overdue_party, next_reset, party_view, period_view
 from webapp.raid_check import eligible_characters, extreme_raids
 from webapp.routes.invites import _build_invite_views
 from webapp.templating import templates
@@ -26,7 +26,7 @@ from webapp.templating import templates
 router = APIRouter()
 
 PARTY_ROWS = 5             # 공대 카드 탭마다 보여줄 줄 수
-EVENT_LIMIT = 3
+EVENT_LIMIT = 4
 NOTICE_DAYS = 3            # 홈 맨 위 공지는 올라온 지 이만큼 지나면 내린다
 TILES_PER_ROW = 3          # 숙제 칸은 한 줄에 3개 — 고른 레이드가 그보다 적으면 "+ 레이드 고르기" 빈 칸
 
@@ -441,6 +441,7 @@ def build_events(overview: dict, now: datetime | None = None) -> dict | None:
         end = _parse(ev.get("end"))
         if end and end < now:
             continue
+        start = _parse(ev.get("start"))
         days = (end.date() - now.date()).days if end else None
         rows.append({
             "title": ev.get("title") or "",
@@ -448,6 +449,8 @@ def build_events(overview: dict, now: datetime | None = None) -> dict | None:
             "dday": ("오늘" if days == 0 else f"D-{days}") if days is not None else "",
             "until": f"{end.month}/{end.day} {end.strftime('%H:%M')}까지" if end else "",
             "end_md": f"{end.month}/{end.day}" if end else "",
+            "start_md": f"{start.month}/{start.day}" if start else "",
+            "pct": min(100, max(0, round((now - start) / (end - start) * 100))) if start and end and end > start else None,
             "soon": days is not None and days <= 3,
             "key": end or datetime.max.replace(tzinfo=KST),
         })
@@ -492,10 +495,11 @@ def build_prices(prices: dict) -> list[dict] | None:
 # ── 컨텍스트 ─────────────────────────────────────────────
 
 async def _dashboard_context(discord_id: str) -> dict:
-    summary, all_parties, invites, overview, prices = await asyncio.gather(
+    summary, all_parties, invites, invite_log, overview, prices = await asyncio.gather(
         _safe(bot_home.get_raid_check_summary(discord_id), None),
         _safe(bot_client.list_parties(config.DISCORD_GUILD_ID), None),
         _safe(_build_invite_views(discord_id), []),
+        bot_invites.get_invite_log(discord_id),
         bot_home.get_loa_overview(discord_id),
         bot_home.get_loa_prices(),
     )
@@ -525,8 +529,9 @@ async def _dashboard_context(discord_id: str) -> dict:
         "gold": build_gold(summary),
         "reset": build_reset(),
         "invites": invites,
+        "invite_log": invite_log_view(invite_log),
         "overdue_parties": overdue_mine,
-        "todo_count": len(invites) + len(overdue_mine),
+        "todo_count": len(overdue_mine),
         "schedule": schedule[:PARTY_ROWS],
         "schedule_count": len(schedule),
         "opportunities": joinable[:PARTY_ROWS],

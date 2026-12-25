@@ -3,9 +3,9 @@
 {% from "_subtabs.html" import subtabs with context %}
 {% block head %}<link rel="stylesheet" href="/static/pages/exp.css?v={{ static_version }}">{% endblock %}
 {% block page_top %}<h1>원정대</h1>{% if characters %}<span class="ui-chip">캐릭터 {{ characters|length }}</span>{% endif %}{% endblock %}
-{% block page_desc %}내 캐릭터의 아이템 레벨·전투력과 이번 주 진행을 봅니다.{% endblock %}
+{% block page_desc %}내 캐릭터의 아이템 레벨·전투력과 이번 주 골드를 봅니다.{% endblock %}
 {% block content %}
-<div class="page-content exp-page">
+<div class="page-content page-wide exp-page">
 {{ subtabs("exp") }}
 
 {% if not characters %}
@@ -16,22 +16,18 @@
 {% else %}
 
 <div class="exp-listhead">
-  <h2 class="exp-h">내 캐릭터</h2><span class="ui-chip">{{ characters|length }}</span>
-  {% if character_groups|length == 1 and character_groups[0].last_sync %}<span class="exp-meta">마지막 동기화 <time title="{{ character_groups[0].last_sync_at|kst_time }}">{{ character_groups[0].last_sync }}</time></span>{% endif %}
-  {% if order_edit %}<button type="button" class="btn sm exp-order-open" data-order-open aria-controls="exp-order" aria-expanded="false">순서·골드 캐릭터 정하기</button>{% endif %}
-  <form method="post" action="/expedition/sync" class="exp-sync" data-sync-form>
-    <span class="exp-meta" data-sync-note role="status" aria-live="polite">아이템 레벨은 매일 04시에 자동으로 갱신됩니다.</span>
-    <button type="submit" class="btn" data-busy-text="동기화 중">전체 동기화</button>
-  </form>
-</div>
-
-{% if characters|length > 5 %}
-<div class="toolbar">
+  {% if characters|length > 5 %}
   <input type="search" class="field search-field js-list-filter" placeholder="캐릭터명 또는 직업으로 검색" aria-label="캐릭터 검색" autocomplete="off"
          data-filter-target="#expedition-groups" data-filter-item=".exp-char" data-filter-text=".exp-char-main"
          data-filter-no-result="#expedition-search-noresult">
+  {% endif %}
+  {% if character_groups|length == 1 and character_groups[0].last_sync %}<span class="exp-meta">마지막 동기화 <time title="{{ character_groups[0].last_sync_at|kst_time }}">{{ character_groups[0].last_sync }}</time></span>{% endif %}
+  <form method="post" action="/expedition/sync" class="exp-sync" data-sync-form>
+    <span class="exp-meta" data-sync-note role="status" aria-live="polite">매일 04시에 자동으로 갱신됩니다.</span>
+    {% if order_edit %}<button type="button" class="btn exp-order-open" data-order-open aria-controls="exp-order" aria-expanded="false">순서·골드 캐릭터 정하기</button>{% endif %}
+    <button type="submit" class="btn pri" data-busy-text="동기화 중">전체 동기화</button>
+  </form>
 </div>
-{% endif %}
 
 <div id="expedition-groups" class="exp-groups">
 {% for group in character_groups %}
@@ -47,19 +43,18 @@
     {% for c in group.characters %}
     <li class="ui-card exp-char">
       <a class="exp-char-main" href="/characters/{{ c.character_name | urlencode }}">
-        <span class="exp-char-name-row"><span class="exp-char-name trunc">{{ c.character_name }}</span>{% if order_edit and order_edit.representative == c.character_name %}<span class="exp-order-tag">대표</span>{% endif %}{% if c.is_gold %}<span class="exp-order-tag is-gold">골드</span>{% endif %}</span>
-        <span class="exp-meta">{{ c.character_class or "—" }} &middot; <span class="num">{% if c.item_level is not none %}{{ c.item_level | ilvl }}{% else %}—{% endif %}</span></span>
+        <span class="exp-char-name-row"><span class="exp-char-name">{{ c.character_name }}</span><span class="exp-tags">{% if order_edit and order_edit.representative == c.character_name %}<span class="exp-order-tag">대표</span>{% endif %}{% if c.is_gold %}<span class="exp-order-tag is-gold">골드</span>{% endif %}</span></span>
+        <span class="exp-meta">{{ c.character_class or "—" }}</span>
       </a>
       <dl class="exp-char-stats">
-        <div><dt>전투력</dt><dd class="num">{{ c.combat_power | cp }}</dd></div>
-        <div><dt>7일 변화</dt>
-          <dd class="num">{% if c.cp_growth_7d is not none %}{% set g = c.cp_growth_7d|float -%}
-            {%- if g > 0 %}<span class="exp-up">▲ +{{ "{:,.2f}".format(g) }}</span>{% elif g < 0 %}<span class="exp-down">▼ −{{ "{:,.2f}".format(g|abs) }}</span>{% else %}<span class="exp-meta">변화 없음</span>{% endif %}
-          {%- else %}—{% endif %}</dd></div>
-        {% if c.week_gold %}<div><dt>주간 골드</dt><dd class="num exp-gold">{{ '{:,}'.format(c.week_gold) }}</dd></div>{% endif %}
+        <div><dt>아이템 레벨</dt><dd class="val">{% if c.item_level is not none %}{{ c.item_level | ilvl }}{% else %}–{% endif %}</dd></div>
+        <div><dt>전투력</dt><dd class="val">{{ c.combat_power | cp }}</dd></div>
+        <div><dt>주간 골드</dt><dd class="val">{% if c.week_gold %}{{ '{:,}'.format(c.week_gold) }}{% else %}–{% endif %}</dd></div>
       </dl>
       {% if c.power_note %}<p class="exp-stale">{{ c.power_note }}</p>{% endif %}
       <div class="exp-char-foot">
+        <span class="exp-meta num">7일 {% if c.cp_growth_7d is not none %}{% set g = c.cp_growth_7d|float -%}
+          {%- if g > 0 %}<span class="exp-up">▲ {{ "{:,.0f}".format(g) }}</span>{% elif g < 0 %}<span class="exp-down">▼ {{ "{:,.0f}".format(g|abs) }}</span>{% else %}변화 없음{% endif %}{% else %}–{% endif %}</span>
         <span class="exp-meta">{% if c.synced_ago %}동기화 {{ c.synced_ago }}{% else %}동기화 기록 없음{% endif %}</span>
         <form method="post" action="/expedition/remove" class="exp-push"
               data-confirm-title="{{ c.character_name }} 캐릭터를 원정대에서 삭제할까요?" data-confirm="레이드 체크 기록은 남고, 공대 참여 목록에서만 빠집니다." data-confirm-ok="삭제" data-confirm-danger>
@@ -82,6 +77,7 @@
     <p class="exp-meta" id="exp-order-help">끌어서 순서를 바꾸고, 골드 칸에 넣으면 골드 캐릭터가 됩니다. 휴대폰은 캐릭터를 누른 뒤 놓을 자리(다른 캐릭터나 칸 제목)를 누르세요. 키보드는 Enter로 집고 ↑↓로 옮긴 뒤 Enter로 놓습니다.</p>
     <p class="exp-meta">맨 위 캐릭터가 대표 캐릭터(랭킹·사용자 목록)가 되고, 이 순서는 숙제표와 공대 참여 캐릭터 목록에도 그대로 쓰입니다. 골드 캐릭터를 하나도 정하지 않으면 이번 주 골드는 지금처럼 모든 캐릭터를 셉니다. 6개를 모두 정하면 나머지 캐릭터는 귀속 골드만 셉니다.</p>
   </div>
+  <div class="exp-order-zones">
   <div class="exp-order-zone is-gold" data-zone="gold">
     <div class="exp-order-zone-head"><span>골드 캐릭터</span><span class="num" data-gold-count>{{ order_edit.gold_count }}/{{ order_edit.gold_limit }}</span></div>
     <ol class="exp-order-list" data-list="gold" aria-label="골드 캐릭터"></ol>
@@ -91,6 +87,7 @@
     <div class="exp-order-zone-head"><span>나머지</span><span class="exp-meta">골드 캐릭터가 없으면 맨 위가 대표</span></div>
     <ol class="exp-order-list" data-list="rest" aria-label="나머지 캐릭터"></ol>
     <p class="exp-order-empty" data-empty="rest">모든 캐릭터가 골드 칸에 있습니다.</p>
+  </div>
   </div>
   <p class="exp-order-msg" role="status" aria-live="polite" data-order-msg></p>
   <form method="post" action="/expedition/order" class="exp-order-bar" data-order-form>

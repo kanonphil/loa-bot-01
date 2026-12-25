@@ -101,8 +101,8 @@
       <p>{{ detail.character_class }}{% if detail.ark_passive.title %} · {{ detail.ark_passive.title }}{% endif %}{% if detail.server_name %} · {{ detail.server_name }}{% endif %}{% if detail.guild_name %} · {{ detail.guild_name }}{% endif %}</p>
       <p>전투 {{ detail.character_level }} · 원정대 {{ detail.expedition_level }} · 명예 {{ detail.honor_point }}{% if detail.town_level %} · 영지 {{ detail.town_level }}{% endif %}</p>
     </div>
-    <div class="cd-num"><span>아이템 레벨</span><b class="num">{{ detail.item_level | ilvl }}</b></div>
-    <div class="cd-num is-cp"><span>전투력</span><b class="num">{{ detail.combat_power | cp }}</b>{% if cp_chart and cp_chart.delta > 0 %}<small class="exp-up">▲ {{ "{:,.0f}".format(cp_chart.delta) }} · 90일</small>{% endif %}</div>
+    <div class="cd-num"><span>아이템 레벨</span><b class="val">{{ detail.item_level | ilvl }}</b></div>
+    <div class="cd-num is-cp"><span>전투력</span><b class="val">{{ detail.combat_power | cp }}</b>{% if cp_chart and cp_chart.delta > 0 %}<small class="exp-up">▲ {{ "{:,.0f}".format(cp_chart.delta) }} · 90일</small>{% endif %}</div>
     {% if cp_chart %}<svg class="cd-spark" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="전투력 기록 {{ cp_chart.first_date }}부터 {{ cp_chart.last_date }}까지"><polygon class="exp-cp-area" points="{{ cp_chart.area }}"/><polyline class="exp-cp-line" points="{{ cp_chart.line }}" vector-effect="non-scaling-stroke" fill="none"/></svg>{% endif %}
     {% if can_sync %}<form method="post" action="/characters/{{ character_name }}/sync" class="cd-sync">
       <button type="submit" class="btn pri" data-busy-text="동기화 중…">동기화</button>{% if synced_ago %}<span class="exp-meta">{{ synced_ago }}</span>{% endif %}
@@ -119,12 +119,14 @@
 
     {% macro slot_row(p, max) %}
     <details class="cd-row{% if max == 25 and (p.slot.level or 0) * 2 <= 15 %} is-low{% endif %}" data-gear>
-      <summary>
+      <summary class="cd-gear">
         {% if p.item.icon %}<img src="{{ p.item.icon }}" alt="" class="cd-icon char-grade-{{ p.item.grade }}">{% else %}<span></span>{% endif %}
         <span class="cd-name"><b>{{ p.type }}{% if p.is_new %} <span class="equip-new-tag">새 부위{% if p.item.item_level %} · {{ p.item.item_level }}{% endif %}</span>{% endif %}</b><span class="char-grade-text-{{ p.item.grade }}">{{ p.item.name }}</span></span>
-        <span class="cd-stage">{% if p.group == "재련" %}<span>재련 <b>{{ p.slot.level }}</b></span>{% elif p.group == "마력 주입" %}<span>위상 <b>{{ p.slot.level }}</b></span>{% elif p.slot.level %}<span>단계 <b>{{ p.slot.level }}</b></span>{% endif %}{% if max and p.slot.level is not none %}<i><u style="width: {{ [(p.slot.level or 0) * 100 // max, 100] | min }}%"></u></i>{% endif %}</span>
-        <span class="cd-item">{% if p.item.item_level %}<span class="num">Lv. <b>{{ p.item.item_level }}</b></span>{% endif %}{% if p.item.polish_level %}<small>연마 <b>{{ p.item.polish_level }}</b></small>{% endif %}</span>
-        <span class="cd-fx">{% if p.group == "재련" %}{% for line in p.slot.effects[:1] %}<span>{{ line }}</span>{% endfor %}{% else %}{% for m in p.slot.magic_effects %}<em{% if m.color %} class="gear-tone-{{ m.color[1:] }}"{% endif %} data-tip="{{ m.text }}">{{ m.text.split(' ')[-1] }}</em>{% else %}{% if p.slot.phase_effect %}<span>{{ p.slot.phase_effect }}</span>{% endif %}{% endfor %}{% endif %}</span>
+        <span class="cd-n is-stage val"><span class="sr-only">{% if p.group == "재련" %}재련{% elif p.group == "마력 주입" %}위상{% else %}단계{% endif %} </span>{{ p.slot.level if p.slot.level else (0 if max else "") }}</span>
+        <span class="cd-n val"><span class="sr-only">장비 레벨 </span>{{ p.item.item_level or "" }}{% if p.item.polish_level %}<small>연마 {{ p.item.polish_level }}</small>{% endif %}</span>
+        {% if p.group == "재련" %}<span class="cd-fx is-one">{% if p.slot.effects %}{{ p.slot.effects[0].split(' ')[-1] }}{% else %}<span class="cd-none">–</span>{% endif %}</span>
+        {% elif p.slot.magic_effects %}<span class="cd-fx">{% for m in p.slot.magic_effects %}<em{% if m.color %} class="gear-tone-{{ m.color[1:] }}"{% endif %} data-tip="{{ m.text }}">{{ m.text.split(' ')[-1] }}</em>{% endfor %}</span>
+        {% else %}<span class="cd-fx is-one">{% if p.slot.phase_effect %}<span class="cd-none" data-tip="{{ p.slot.phase_effect }}">{{ p.slot.phase_effect.split(' ')[-1] }}</span>{% elif max %}<span class="cd-none">–</span>{% endif %}</span>{% endif %}
       </summary>
       <div class="cd-more">
         {% for line in p.slot.effects %}<span class="acc-effect-line">{{ line }}</span>{% endfor %}
@@ -140,10 +142,12 @@
       <div class="cd-grid">
         <section class="ui-card cd-card">
           <h2>재련 8칸 <small>장비를 바꿔도 남음 · 누르면 상세</small></h2>
+          <div class="cd-gear cd-th" aria-hidden="true"><span></span><span>부위</span><span class="r">재련</span><span class="r">레벨</span><span class="r">증폭력</span></div>
           {% for p in detail.equipment %}{{ slot_row(p, 25) }}{% else %}<p class="dash-empty">장비 정보가 없습니다.</p>{% endfor %}
         </section>
         <section class="ui-card cd-card">
-          <h2>마력 주입 8칸 <small>위상 최대 11</small></h2>
+          <h2>마력 주입 8칸 <small>위상 최대 11 · 누르면 상세</small></h2>
+          <div class="cd-gear cd-th" aria-hidden="true"><span></span><span>부위</span><span class="r">위상</span><span class="r">레벨</span><span class="r">증폭 효과</span></div>
           {% for p in detail.extra_equipment if p.type in ("성물", "인장") %}{{ slot_row(p, 11) }}{% endfor %}
           {% for p in detail.accessories %}{{ slot_row(p, 11) }}{% endfor %}
           {% for p in detail.extra_equipment if p.type == "팔찌" %}{{ slot_row(p, 11) }}{% endfor %}
@@ -161,8 +165,8 @@
           {% if detail.profile_stats %}
           <section class="ui-card cd-card">
             <h2>전투 특성</h2>
-            <dl class="cd-stats">{% for s in detail.profile_stats.combat or [] %}<div><dt>{{ s.type }}</dt><dd class="num">{{ s.value }}</dd></div>{% endfor %}
-              {% if detail.profile_stats.attack_power %}<div><dt>공격력</dt><dd class="num">{{ detail.profile_stats.attack_power }}</dd></div>{% endif %}{% if detail.profile_stats.max_hp %}<div><dt>생명력</dt><dd class="num">{{ detail.profile_stats.max_hp }}</dd></div>{% endif %}</dl>
+            <dl class="cd-stats">{% for s in detail.profile_stats.combat or [] %}<div><dt>{{ s.type }}</dt><dd class="val">{{ s.value }}</dd></div>{% endfor %}
+              {% if detail.profile_stats.attack_power %}<div><dt>공격력</dt><dd class="val">{{ detail.profile_stats.attack_power }}</dd></div>{% endif %}{% if detail.profile_stats.max_hp %}<div><dt>생명력</dt><dd class="val">{{ detail.profile_stats.max_hp }}</dd></div>{% endif %}</dl>
           </section>
           {% endif %}
           <section class="ui-card cd-card">
@@ -189,7 +193,7 @@
           {% for st in detail.ark_passive.styles or [] %}<div class="cd-style">{% if st.icon %}<img src="{{ st.icon }}" alt="">{% endif %}<span>{{ st.name }}</span></div>{% else %}<p class="dash-empty">아크 패시브 정보가 없습니다.</p>{% endfor %}
           {% if detail.ark_passive.stats %}
           <h2 class="cd-sub">전투 특성 포인트</h2>
-          <dl class="cd-stats">{% for s in detail.ark_passive.stats %}<div><dt>{{ s.name }}</dt><dd class="num">{{ s.point }}P</dd></div>{% endfor %}</dl>
+          <dl class="cd-stats">{% for s in detail.ark_passive.stats %}<div><dt>{{ s.name }}</dt><dd class="val">{{ s.point }}P</dd></div>{% endfor %}</dl>
           {% endif %}
         </section>
         <section class="ui-card cd-card">
@@ -524,6 +528,8 @@
     </div>
 {% endif %}
 
+    {% if v11 %}{% include "_char_tabs.html" %}{% else %}
+    {# 2부 이전 캐시 — 동기화하면 위의 새 화면으로 바뀐다 #}
     <!-- ── 스킬 ── -->
     <div class="armory-panel" data-armory-panel="skill">
       {% if detail.total_skill_point %}
@@ -680,6 +686,7 @@
       </div>
       {% endif %}
     </div>
+    {% endif %}
   </div>
 </div>
 

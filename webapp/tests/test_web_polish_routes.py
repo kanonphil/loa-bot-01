@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 import respx
 
-from webapp.format import KST, invite_expiry_view, period_view
+from webapp.format import KST, invite_hold_view, period_view
 from webapp.tests.conftest import log_in
 
 B = "http://bot-server.internal/api/internal"
@@ -43,12 +43,15 @@ def test_period_view_counts_days_and_warns_near_end():
     assert period_view(None, now) is None
 
 
-def test_invite_expiry_view_counts_down_from_naive_utc():
+def test_invite_hold_view_uses_bot_value_or_falls_back_to_invited_at():
     now = datetime(2026, 5, 20, 10, 30, tzinfo=timezone.utc)
-    assert invite_expiry_view("2026-05-20T10:00:00", now=now) == {"label": "만료까지 30분", "tone": "", "minutes": 30}
-    assert invite_expiry_view("2026-05-20T09:40:00", now=now)["tone"] == "warn"  # 10분 남음
-    assert invite_expiry_view("2026-05-20T08:00:00", now=now)["label"] == "곧 만료"
-    assert invite_expiry_view(None) is None
+    view = invite_hold_view({"held": True, "hold_minutes": 30})
+    assert (view["held"], view["label"], view["pct"]) == (True, "자리 보장 30분", 50)
+    assert invite_hold_view({"held": False, "hold_minutes": 0, "free_slots": 0})["label"] == "빈 자리 없음"
+    # 봇이 아직 옛 버전이면 초대한 시각(naive UTC)에서 1시간
+    assert invite_hold_view({"invited_at": "2026-05-20T10:00:00"}, now)["minutes"] == 30
+    assert invite_hold_view({"invited_at": "2026-05-20T08:00:00"}, now)["held"] is False
+    assert invite_hold_view({})["held"] is False
 
 
 # ── 이용 가이드 ────────────────────────────────────────────

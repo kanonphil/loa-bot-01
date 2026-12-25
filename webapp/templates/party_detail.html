@@ -167,6 +167,20 @@
             </div>
             {% endif %}
           </div>
+          {% elif s.held %}
+          {# 초대로 맡아 둔 자리 — 누구를 불렀는지는 파티장·관리자에게만 온다(봇) #}
+          <div class="pt-slot is-held" data-slot="{{ s.slot_number }}">
+            <span class="pt-n">{{ s.local_number }}</span>
+            <span class="pt-held"><b>{{ s.held.name or "맡아 둔 자리" }}</b><span class="pt-meta num">자리 보장 {{ s.held.hold_minutes }}분 남음</span><span class="ui-gauge is-warn" role="presentation"><i style="--p: {{ s.held.pct }}%"></i></span></span>
+            {{ ui.chip("초대 중", "warn") }}
+            {% if is_leader and s.held.discord_id %}
+            <form method="post" action="/parties/{{ mid }}/invite/cancel"
+                  data-confirm-title="{{ s.held.name }}님의 초대를 취소할까요?" data-confirm="자리가 바로 열리고, 초대 DM의 수락·거절 버튼이 닫힙니다." data-confirm-ok="초대 취소" data-confirm-danger>
+              <input type="hidden" name="target_discord_id" value="{{ s.held.discord_id }}">
+              <button type="submit" class="btn sm" data-busy-text="취소 중">취소</button>
+            </form>
+            {% endif %}
+          </div>
           {% else %}
           <div class="pt-slot is-empty" data-slot="{{ s.slot_number }}"{% if not is_leader and not joined and multi_group and not ended and g.free %} data-pick-group="{{ g.group_number }}" tabindex="0" role="button" aria-label="{{ g.group_number }}파티 빈 자리 선택"{% endif %}>
             <span class="pt-n">{{ s.local_number }}</span>빈 자리
@@ -179,6 +193,19 @@
         </div>
         {% endfor %}
       </div>
+
+      {% if is_leader and waiting_invites %}
+      <section class="ui-card pt-waiting" aria-labelledby="waiting-h">
+        <h2 class="pt-h" id="waiting-h">답을 기다리는 초대</h2>
+        <p class="pt-meta">자리 보장은 끝났지만 공대 시작 전까지 수락할 수 있습니다. 빈 자리가 있을 때 먼저 들어온 순서입니다.</p>
+        {% for i in waiting_invites %}
+        <div class="pt-waitrow"><b>{{ i.name }}</b>
+          <form method="post" action="/parties/{{ mid }}/invite/hold"><input type="hidden" name="target_discord_id" value="{{ i.discord_id }}"><button type="submit" class="btn sm" data-busy-text="처리 중" data-tip="빈 자리를 다시 1시간 맡아 둡니다">자리 다시 맡기</button></form>
+          <form method="post" action="/parties/{{ mid }}/invite/cancel" data-confirm-title="{{ i.name }}님의 초대를 취소할까요?" data-confirm="초대 DM의 수락·거절 버튼이 닫힙니다." data-confirm-ok="초대 취소" data-confirm-danger><input type="hidden" name="target_discord_id" value="{{ i.discord_id }}"><button type="submit" class="btn sm" data-busy-text="취소 중">초대 취소</button></form>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
 
       {% if is_leader %}
       {# 자리 배치 모드 — party-arrange.js가 위 자리표(data-slot)와 아래 JSON으로 그린다 #}
@@ -315,7 +342,7 @@
           {% for u in invitable_users %}<option value="{{ u.discord_id }}">{{ u.representative or u.discord_id }}</option>{% endfor %}
         </select>
       </label>
-      <span class="pt-meta">상대가 1시간 안에 응답하면 이 자리가 채워집니다.</span>
+      <span class="pt-meta">자리를 1시간 동안 맡아 둡니다. 그 뒤에도 공대 시작 전까지 빈 자리가 있으면 수락할 수 있습니다.</span>
       <div class="pt-pop-actions"><button type="button" class="btn sm" data-pop-close>닫기</button><button type="submit" class="btn sm pri" data-busy-text="발송 중">초대 보내기</button></div>
     </form>
     {% else %}

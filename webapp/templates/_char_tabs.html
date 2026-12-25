@@ -1,0 +1,97 @@
+{# 캐릭터 상세의 스킬·아크 그리드·보석 탭(2부 데이터). 묶는 규칙은 webapp/character_view.py. #}
+{% macro level(v) %}{% if v is not none and v is defined %}<span class="val">{{ v }}</span>{% else %}<span class="cd-none">–</span>{% endif %}{% endmacro %}
+{% macro skill_icon(src) %}{% if src %}<img src="{{ src }}" alt="" class="cd-sicon">{% else %}<span class="cd-sicon"></span>{% endif %}{% endmacro %}
+
+<div class="armory-panel" data-armory-panel="skill">
+  {% set sk = tabs.skills %}
+  <section class="ui-card cd-card">
+    <div class="cd-cardhead"><h2>주력 스킬 <small>레벨 10 이상이거나 보석을 낀 스킬 {{ sk.main | length }}개</small></h2>
+      {% if detail.total_skill_point %}<span class="cd-sp"><small>스킬 포인트</small> <b class="val">{{ detail.using_skill_point or "?" }}</b> <small class="num">/ {{ detail.total_skill_point }}</small></span>{% endif %}</div>
+    {% if sk.main %}
+    <div class="cd-sk cd-th" aria-hidden="true"><span></span><span>스킬</span><span class="r">레벨</span><span class="cd-tp"><span>트라이포드 1</span><span>2</span><span>3</span></span><span class="cd-gp"><span>피해 보석</span><span>쿨감 보석</span></span></div>
+    {% for s in sk.main %}
+    <div class="cd-sk">
+      {{ skill_icon(s.icon) }}
+      <span class="cd-sname"><b>{{ s.name }}</b>{% if s.rune %} <span class="char-rune-badge char-grade-text-{{ s.rune.grade }}" data-tip="{{ s.rune.effect or '' }}">{{ s.rune.name }}</span>{% endif %}</span>
+      <span class="r">{{ level(s.level) }}</span>
+      <span class="cd-tp">{% for t in s.tripod_cells %}<span>{{ t.name if t else "–" }}</span>{% endfor %}</span>
+      <span class="cd-gp"><span data-l="피해">{{ level(s.gem_damage) }}</span><span data-l="쿨감">{{ level(s.gem_cooldown) }}</span></span>
+    </div>
+    {% endfor %}
+    {% else %}<p class="dash-empty">사용 중인 스킬 정보가 없습니다.</p>{% endif %}
+  </section>
+  {% if sk.sub %}
+  <section class="ui-card cd-card cd-mt">
+    <h2>보조 스킬 <small>{{ sk.sub | length }}개</small></h2>
+    <div class="cd-sub2">
+      {% for s in sk.sub %}
+      <div class="cd-sk1">{{ skill_icon(s.icon) }}<span class="cd-sname"><b>{{ s.name }}</b><small>{% for t in s.tripod_cells if t %}{{ t.name }}{% if not loop.last %} · {% endif %}{% endfor %}</small></span><span class="r">{{ level(s.level) }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="armory-panel" data-armory-panel="arkgrid">
+  {% if detail.ark_grid.effects %}
+  <section class="ui-card cd-card">
+    <h2>활성화된 효과</h2>
+    <div class="cd-stripe">
+      {% for e in detail.ark_grid.effects %}
+      <div data-tip="{{ e.text }}"><small>{{ e.name or e.text }}</small>{% if e.value_text %}<b class="val">{{ e.value_text }}</b>{% endif %}{% if e.level is not none %}<small class="num">Lv. {{ e.level }}</small>{% endif %}</div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% for g in tabs.cores %}
+  <h2 class="cd-gtitle">{{ g.system }} 코어</h2>
+  <div class="cd-cores">
+    {% for c in g.cores %}
+    <article class="ui-card cd-card cd-core">
+      <div class="cd-corehead">
+        {% if c.icon %}<img src="{{ c.icon }}" alt="" class="cd-icon char-grade-{{ c.grade }}">{% else %}<span class="cd-icon"></span>{% endif %}
+        <span class="cd-sname"><small>{{ c.system }}{% if c.core_name %} {{ c.core_name }}{% endif %}{% if c.willpower %} · 의지력 {{ c.willpower }}{% endif %}</small><b class="char-grade-text-{{ c.grade }}">{{ c.flavor or c.name }}</b></span>
+        <b class="val cd-point">{{ c.point }}P</b>
+      </div>
+      {% if c.steps %}<div class="cd-track" role="img" aria-label="{{ c.steps | length }}단계 중 {{ c.steps | selectattr('on') | list | length }}단계 달성">{% for st in c.steps %}<span class="num{% if st.on %} is-on{% endif %}">{{ st.point }}</span>{% endfor %}</div>{% endif %}
+      {% for o in c.reached %}<div class="cd-opt">{% if o.point is not none %}<b class="num">{{ o.point }}P</b>{% else %}<span></span>{% endif %}<span>{{ o.text }}</span></div>{% endfor %}
+      {% if c.next %}<div class="cd-opt is-next"><b class="num">{{ c.next.point }}P</b><span>다음 단계: {{ c.next.text }}</span></div>{% endif %}
+      {% if c.notes %}<details class="cd-rest"><summary>운명 효과 {{ c.notes | length }}줄 보기</summary>{% for line in c.notes %}<p>{{ line }}</p>{% endfor %}</details>{% endif %}
+      {% if not c.reached and not c.next %}{% for line in c.option_lines or [] %}<div class="cd-opt"><span></span><span>{{ line }}</span></div>{% endfor %}{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p class="dash-empty">아크그리드 정보가 없습니다.</p>{% endfor %}
+</div>
+
+<div class="armory-panel" data-armory-panel="gem">
+  {% set gm = tabs.gems %}
+  {% if detail.gems %}
+  <section class="ui-card cd-card">
+    <div class="cd-stripe is-few">
+      {% if detail.gem_summary and detail.gem_summary.base_attack_total %}<div><small>기본 공격력 총합</small><b class="val">{{ detail.gem_summary.base_attack_total }}</b></div>{% endif %}
+      {% if detail.gem_summary and detail.gem_summary.support_total %}<div><small>지원 효과 총합</small><b class="val">{{ detail.gem_summary.support_total }}</b></div>{% endif %}
+      <div><small>피해 보석</small><b class="val">{{ gm.damage_count }}개</b></div>
+      <div><small>쿨감 보석</small><b class="val">{{ gm.cooldown_count }}개</b></div>
+    </div>
+  </section>
+  {% macro cells(side, keys, label) %}<span class="cd-gg" data-l="{{ label }}">{% if side %}<span class="val"{% if side.name %} data-tip="{{ side.name }}"{% endif %}><small>Lv.</small> {{ side.level }}</span>{% for k in keys %}{{ level(side.get(k)) }}{% endfor %}{% else %}<span class="cd-none">–</span>{% endif %}</span>{% endmacro %}
+  {% set dmg_keys = ["damage", "stagger", "support"] if gm.has_support else ["damage", "stagger"] %}
+  <section class="ui-card cd-card cd-mt{% if gm.has_support %} is-sup{% endif %}">
+    <h2>스킬별 보석 <small>같은 스킬의 피해·쿨감 보석을 한 줄로</small></h2>
+    <div class="cd-gw cd-th" aria-hidden="true"><span></span><span>스킬</span><span class="cd-gg"><span>피해 보석</span><span>피해량</span><span>무력화</span>{% if gm.has_support %}<span>지원 효과</span>{% endif %}</span><span class="cd-gg"><span>쿨감 보석</span><span>재사용 감소</span><span>시전 속도</span></span><span class="r">기본 공격력</span></div>
+    {% for r in gm.rows %}
+    <div class="cd-gw">
+      {{ skill_icon(r.icon) }}
+      <span class="cd-sname"><b>{{ r.skill }}</b>{% for line in r.extra %}<small>{{ line }}</small>{% endfor %}</span>
+      {{ cells(r.dmg, dmg_keys, "피해") }}
+      {{ cells(r.cd, ["cooldown", "cast"], "쿨감") }}
+      <span class="r cd-total">{% if r.attack is not none %}<span class="val">{{ "%.1f" | format(r.attack) }}%</span>{% else %}<span class="cd-none">–</span>{% endif %}</span>
+    </div>
+    {% endfor %}
+    {% for g in gm.loose %}
+    <div class="cd-gw is-loose">{{ skill_icon(g.icon) }}<span class="cd-sname"><b>Lv. {{ g.level }} {{ g.name }}</b><small>{{ (g.effect_lines or ([g.effect] if g.effect else [])) | join(' · ') }}</small></span></div>
+    {% endfor %}
+  </section>
+  {% else %}<p class="dash-empty">장착된 보석이 없습니다.</p>{% endif %}
+</div>

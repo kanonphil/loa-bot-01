@@ -121,6 +121,19 @@ def group_layout(party: dict, party_split: int | None) -> list[dict]:
     return groups
 
 
+def mark_held(groups: list[dict], invites: list[dict]) -> list[dict]:
+    """초대로 맡아 둔 자리를 자리표에 표시하고(slot["held"]), 자리 보장이 끝나 초대만 유효한 것은 돌려준다.
+    맡아 둔 자리는 빈 자리 수(free)에서도 뺀다 — 봇이 다른 사람을 그 자리에 넣지 않는다."""
+    held = {i.get("slot_number"): i for i in invites if i.get("held")}
+    for g in groups:
+        for s in g["slots"]:
+            if not s["filled"] and s["slot_number"] in held:
+                invite = held[s["slot_number"]]
+                s["held"] = {**invite, "pct": min(100, round((invite.get("hold_minutes") or 0) / 60 * 100))}
+                g["free"] -= 1
+    return [i for i in invites if not i.get("held")]
+
+
 def pick_group(groups: list[dict], role: str) -> int | None:
     """참여할 파티 그룹을 자동으로 고른다. 서포터는 서포터가 없는 파티를 먼저, 딜러는 서포터가 이미
     있는 파티를 먼저 채워 파티마다 서포터 한 명이 들어갈 자리를 남긴다."""

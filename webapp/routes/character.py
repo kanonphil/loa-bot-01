@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from starlette.responses import RedirectResponse
 
 from webapp.auth.dependencies import get_current_user
+from webapp.character_view import build_tabs
 from webapp.clients import bot_client, bot_exp
 from webapp.flash import redirect_with_toast
 from webapp.templating import templates
@@ -88,6 +89,7 @@ async def character_detail(
             "can_sync": can_sync,
             "cp_chart": cp_chart,
             "synced_ago": time_ago(detail.get("synced_at")),
+            "tabs": build_tabs(detail),
             "back_href": back_href,
             "back_label": back_label,
         },

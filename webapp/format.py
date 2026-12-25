@@ -163,23 +163,44 @@ def period_view(available_until: str | None, now: datetime | None = None) -> dic
     return {"label": f"운영 종료 D-{days}", "tone": "warn" if days <= 3 else "", "days": days, "is_past": False}
 
 
-def invite_expiry_view(invited_at: str | None, ttl_minutes: int = 60, now: datetime | None = None) -> dict | None:
-    """초대는 봇이 invited_at(naive UTC, CURRENT_TIMESTAMP) 기준 1시간 뒤 자동 만료된다 —
-    받은 사람이 그 안에 답해야 한다는 걸 화면에서 알려주기 위한 카운트다운."""
-    if not invited_at:
-        return None
-    try:
-        sent = datetime.fromisoformat(invited_at)
-    except (TypeError, ValueError):
-        return None
-    if sent.tzinfo is None:
-        sent = sent.replace(tzinfo=timezone.utc)
-    now = now or datetime.now(timezone.utc)
-    remaining = sent + timedelta(minutes=ttl_minutes) - now
-    minutes = int(remaining.total_seconds() // 60)
-    if minutes <= 0:
-        return {"label": "곧 만료", "tone": "warn", "minutes": 0}
-    return {"label": f"만료까지 {minutes}분", "tone": "warn" if minutes <= 15 else "", "minutes": minutes}
+INVITE_HOLD_MINUTES = 60
+INVITE_STATUS = {"accepted": ("수락", "ok"), "declined": ("거절", ""), "cancelled": ("취소됨", ""), "expired": ("시간 지남", "")}
+
+
+def invite_hold_view(invite: dict, now: datetime | None = None) -> dict:
+    """받은 초대의 자리 상태. 보낸 뒤 1시간은 자리를 맡아 두고(held), 그 뒤에는 공대 시작 전까지
+    빈 자리가 있으면 수락할 수 있다. pct는 남은 보장 시간 막대."""
+    minutes = invite.get("hold_minutes")
+    if minutes is None:  # 봇이 아직 값을 안 주면 초대한 시각으로 계산한다
+        try:
+            sent = datetime.fromisoformat(invite.get("invited_at") or "")
+        except ValueError:
+            sent = None
+        if sent is None:
+            return {"held": False, "minutes": 0, "pct": 0, "label": "", "tone": ""}
+        if sent.tzinfo is None:
+            sent = sent.replace(tzinfo=timezone.utc)
+        left = sent + timedelta(minutes=INVITE_HOLD_MINUTES) - (now or datetime.now(timezone.utc))
+        minutes = max(0, int(left.total_seconds() // 60))
+    if invite.get("held", minutes > 0):
+        return {"held": True, "minutes": minutes, "pct": min(100, round(minutes / INVITE_HOLD_MINUTES * 100)),
+                "label": f"자리 보장 {minutes}분" if minutes else "자리 보장 곧 끝남", "tone": "warn"}
+    free = invite.get("free_slots")
+    label = "자리 보장 끝남" if free is None else (f"빈 자리 {free}" if free > 0 else "빈 자리 없음")
+    return {"held": False, "minutes": 0, "pct": 0, "label": label, "tone": ""}
+
+
+def invite_log_view(rows: list[dict]) -> list[dict]:
+    """지난 초대 한 줄씩 — 레이드, 공대 날짜, 결과."""
+    out = []
+    for r in rows:
+        label, tone = INVITE_STATUS.get(r.get("status"), (r.get("status") or "", ""))
+        when = _parse(r.get("scheduled_datetime"))
+        out.append({
+            **r, "label": label, "tone": tone,
+            "day": f"{when.month}/{when.day}" if when else (r.get("scheduled_time") or "").split(" ")[0],
+        })
+    return out
 
 
 def is_overdue_party(party: dict, now: datetime | None = None) -> bool:

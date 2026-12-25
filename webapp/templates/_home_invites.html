@@ -1,0 +1,52 @@
+{# 받은 초대 — 답을 기다리는 초대(위)와 지난 초대(아래). 넓은 화면은 공대 카드 밑, 좁은 화면은 대기 중이면 숙제보다 위(home.css).
+   자리 보장(1시간)이 끝난 초대도 공대 시작 전까지는 빈 자리가 있으면 수락할 수 있다. #}
+<section class="ui-card hc-inv{% if invites %} is-wait{% endif %}" id="invites" aria-labelledby="invites-title">
+  <div class="hc-head"><h2 class="ui-card-title" id="invites-title">받은 초대</h2>{% if invites %}{{ ui.chip("대기 " ~ (invites | length), "warn") }}{% endif %}</div>
+  {% for inv in invites %}
+  {% set first = inv.qualifying[0] if inv.qualifying else none %}
+  <div class="iv{% if inv.hold.held %} is-held{% endif %}">
+    <div class="iv-top"><b>{{ inv.raid_name }} {{ inv.difficulty }}</b>{% if inv.hold.label %}{{ ui.chip(inv.hold.label, inv.hold.tone) }}{% endif %}</div>
+    <p class="meta">{{ inv.schedule.when }} · {{ inv.proficiency }}{% if inv.leader_name %} · {{ inv.leader_name }}{% endif %}</p>
+    {% if inv.hold.held %}<div class="ui-gauge is-warn iv-gauge" role="presentation"><i style="--p: {{ inv.hold.pct }}%"></i></div>
+    {% else %}<p class="meta">자리 보장은 끝났지만 시작 전까지 수락할 수 있습니다.</p>{% endif %}
+    {% if first %}
+    <form method="post" action="/invites/{{ inv.message_id }}/accept" class="inv-form" data-supports='{{ inv.character_is_support | tojson }}'>
+      <p class="iv-who"><span data-inv-char>{{ first.name }}</span> <span class="meta">(으)로 참여</span></p>
+      <div class="iv-btns">
+        <button type="submit" class="btn sm pri" data-busy-text="수락 중">수락</button>
+        {% if inv.qualifying | length > 1 or inv.character_is_support[first.name] %}
+        <button type="button" class="btn sm" data-inv-toggle aria-expanded="false">{{ '캐릭터 바꾸기' if inv.qualifying | length > 1 else '역할 바꾸기' }}</button>
+        {% endif %}
+        <button type="submit" class="btn sm" form="decline-{{ inv.message_id }}">거절</button>
+      </div>
+      <div class="inv-pick" hidden>
+        <select name="character_name" class="field js-themed-select" aria-label="참여 캐릭터">
+          {% for q in inv.qualifying %}<option value="{{ q.name }}">{{ q.name }} ({{ q['class'] }}, {{ q.level | ilvl }})</option>{% endfor %}
+        </select>
+        <select name="role" class="field js-themed-select" aria-label="역할">
+          <option value="dps">딜러</option>
+          <option value="support">서포터</option>
+        </select>
+      </div>
+    </form>
+    {% else %}
+    <p class="iv-why">{{ inv.cannot_accept_reason or "참여 가능한 캐릭터가 없습니다." }}</p>
+    <div class="iv-btns"><button type="submit" class="btn sm" form="decline-{{ inv.message_id }}">거절</button></div>
+    {% endif %}
+    <form id="decline-{{ inv.message_id }}" method="post" action="/invites/{{ inv.message_id }}/decline" hidden
+          data-confirm-title="{{ inv.raid_name }} {{ inv.difficulty }} 초대를 거절할까요?" data-confirm="거절한 초대는 되돌릴 수 없습니다." data-confirm-ok="거절" data-confirm-danger></form>
+  </div>
+  {% endfor %}
+  {% macro past(r) %}<div class="iv-row"{% if r.leader_name or r.character_name %} title="{{ r.leader_name or '' }}{% if r.character_name %} · {{ r.character_name }}(으)로 참여{% endif %}"{% endif %}><b>{{ r.raid_name }} {{ r.difficulty }}</b><span class="meta num">{{ r.day }}</span>{{ ui.chip(r.label, r.tone) }}</div>{% endmacro %}
+  {% if invite_log %}
+  <div class="iv-log">
+    <h3 class="meta">지난 초대</h3>
+    {% for r in invite_log[:3] %}{{ past(r) }}{% endfor %}
+    {% if invite_log | length > 3 %}
+    <details class="iv-more"><summary>{{ invite_log | length - 3 }}건 더 보기</summary>{% for r in invite_log[3:] %}{{ past(r) }}{% endfor %}</details>
+    {% endif %}
+  </div>
+  {% elif not invites %}
+  <p class="hc-muted">최근 30일 동안 받은 초대가 없습니다.</p>
+  {% endif %}
+</section>

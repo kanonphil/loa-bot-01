@@ -9,7 +9,7 @@ from starlette.responses import JSONResponse, RedirectResponse
 
 from webapp import config, party_events, party_logic
 from webapp.auth.dependencies import AdminModeOff, get_current_user, require_admin
-from webapp.clients import bot_client, bot_party
+from webapp.clients import bot_client, bot_invites, bot_party
 from webapp.flash import redirect_with_toast
 from webapp.format import KST, _parse, party_view, period_view
 from webapp.raids import picker_groups, party_difficulties
@@ -378,6 +378,8 @@ async def _detail_context(
         "comments": bot_client.get_party_comments(message_id),  # 리더 여부와 무관하게 누구나 볼 수 있다.
         "raids": bot_client.get_raids(),
     }
+    if not ended:
+        calls["pending_invites"] = bot_invites.get_party_invites(message_id, discord_id)
     if joined and my_slot and my_slot["role"] != "support" and not ended:
         calls["support_classes"] = bot_client.get_support_classes()
     if can_join_view:
@@ -418,6 +420,7 @@ async def _detail_context(
     period = period_view(raid_info["available_until"]) if raid_info.get("available_until") else None
     diff_info = (raid_info.get("difficulties") or {}).get(party["difficulty"], {})
     groups = party_logic.group_layout(party, diff_info.get("party_split"))
+    waiting_invites = party_logic.mark_held(groups, fetched.get("pending_invites") or [])
     party_logic.mark_power(groups, party, diff_info)
     comp = party_logic.composition(party)
 
@@ -458,6 +461,7 @@ async def _detail_context(
         "invitable_slots": invitable_slots,
         "comments": comments,
         "groups": groups,
+        "waiting_invites": waiting_invites,
         "multi_group": len(groups) > 1,
         "comp": comp,
         "requirement": party_logic.requirement(party, raids),
@@ -559,7 +563,23 @@ async def invite(
     user: dict = Depends(leader_or_admin_mode),
 ):
     result = await bot_client.create_invite(message_id, user["discord_id"], target_discord_id, slot_number)
-    return _redirect_with_result(message_id, result, "초대를 보내지 못했습니다.", "초대를 보냈습니다. 상대가 1시간 안에 응답하면 슬롯이 채워집니다.")
+    return _redirect_with_result(message_id, result, "초대를 보내지 못했습니다.", "초대를 보냈습니다. 자리는 1시간 동안 맡아 둡니다.")
+
+
+@router.post("/parties/{message_id}/invite/cancel")
+async def cancel_invite(
+    message_id: str, target_discord_id: str = Form(...), user: dict = Depends(leader_or_admin_mode),
+):
+    result = await bot_invites.cancel_invite(message_id, user["discord_id"], target_discord_id)
+    return _redirect_with_result(message_id, result, "초대를 취소하지 못했습니다.", "초대를 취소했습니다.")
+
+
+@router.post("/parties/{message_id}/invite/hold")
+async def hold_invite_seat(
+    message_id: str, target_discord_id: str = Form(...), user: dict = Depends(leader_or_admin_mode),
+):
+    result = await bot_invites.hold_again(message_id, user["discord_id"], target_discord_id)
+    return _redirect_with_result(message_id, result, "자리를 맡아 두지 못했습니다.", "자리를 다시 1시간 맡아 두었습니다.")
 
 
 @router.get("/parties/{message_id}/guest-invite")

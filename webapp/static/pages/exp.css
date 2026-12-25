@@ -3,14 +3,14 @@
    화면 배치만 둔다. 값은 전부 토큰(--sp-* --r-* --fs-* --ctrl-h)만 쓴다. 클래스는 exp- 접두어. */
 
 /* ── 공통 배치 ─────────────────────────────────────────── */
-.exp-page { --page-gap: var(--sp-3); display: flex; flex-direction: column; gap: var(--page-gap); }
+.exp-page { --page-gap: var(--sp-4); display: flex; flex-direction: column; gap: var(--page-gap); }
 .exp-caption { margin: 0; line-height: 1.6; }
 .exp-meta { font-size: var(--fs-meta); line-height: 1.5; color: var(--text-muted); }
 .exp-meta code, .exp-page code { font-family: var(--font-mono); font-size: var(--fs-meta); }
 .exp-push { margin-left: auto; }
 .exp-warn-text { color: var(--warn); }
 
-.exp-card { gap: var(--sp-3); padding: var(--sp-4); }
+.exp-card { gap: var(--sp-3); padding: var(--card-pad); }
 .exp-card > p { margin: 0; }
 .exp-h { margin: 0; font-size: var(--fs-card); font-weight: 650; letter-spacing: -0.01em; }
 .exp-sub { margin: 0; font-size: var(--fs-body); font-weight: 650; }
@@ -35,15 +35,17 @@
 .exp-groups { display: flex; flex-direction: column; gap: var(--sp-4); }
 .exp-group { display: flex; flex-direction: column; gap: var(--sp-2); }
 .exp-group-head { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--ctrl-h-sm); }
-.exp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.exp-char { gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+.exp-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.exp-char { gap: 14px; padding: var(--card-pad); }
+.exp-tags { display: flex; gap: 4px; margin-left: auto; flex: none; }
+.exp-listhead .search-field { width: 280px; }
 .exp-char-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: inherit; text-decoration: none; }
-.exp-char-name { font-size: var(--fs-card); font-weight: 650; letter-spacing: -0.01em; }
+.exp-char-name { min-width: 0; font-size: var(--fs-card); font-weight: 650; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 @media (hover: hover) { .exp-char-main:hover .exp-char-name { color: var(--accent); } }
 .exp-char-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
 .exp-char-stats dt { font-size: var(--fs-label); color: var(--text-muted); }
-.exp-char-stats dd { margin: 2px 0 0; font-size: var(--fs-body); font-weight: 600; }
-.exp-char-foot { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--ctrl-h-sm); }
+.exp-char-stats dd { margin: 2px 0 0; font-size: 18px; line-height: 1.35; letter-spacing: -0.3px; }
+.exp-char-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-4); min-height: var(--ctrl-h-sm); }
 .exp-char-foot form { margin: 0; }
 .exp-up { color: var(--ok); }
 .exp-down { color: var(--danger); }
@@ -138,8 +140,10 @@
   .exp-calc { grid-template-columns: 1fr; }
   .exp-acc-grid { grid-template-columns: 1fr; align-items: stretch; }
   .exp-acc-grid .btn { width: 100%; }
-  .exp-sync { flex-direction: row-reverse; justify-content: space-between; width: 100%; margin-left: 0; }
-  .exp-sync .exp-meta { flex: 1; min-width: 0; }
+  .exp-listhead .search-field { width: 100%; }
+  .exp-sync { flex-wrap: wrap; gap: var(--sp-2); width: 100%; margin-left: 0; }
+  .exp-sync .exp-meta { flex: 1 0 100%; }
+  .exp-sync .btn { flex: 1; }
   .exp-setrow:has(.exp-addrow) { flex-direction: column; align-items: stretch; }
   .exp-addrow-end { flex-wrap: wrap; }
   .exp-addrow-end .themed-select { flex: 1 1 140px; width: auto; }
@@ -204,6 +208,8 @@
 .exp-order-zone.is-gold .exp-order-zone-head { color: var(--gold); }
 .exp-order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .exp-order-list:empty { display: none; }
+.exp-order-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; }
+@media (max-width: 760px) { .exp-order-zones { grid-template-columns: minmax(0, 1fr); } }
 .exp-order-empty { margin: 0; font-size: 12.5px; color: var(--text-muted); padding: var(--sp-2) 0; text-align: center; }
 .exp-order-item {
   display: flex;
@@ -269,8 +275,8 @@
 @media (min-width: 901px) { .equip-grid.is-v11 { grid-template-rows: auto 1fr; } }
 
 /* ── 주간 골드 · 전투력 확인 · 접어 둔 관리 ── */
-.exp-page .exp-char-stats { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
-.exp-gold { color: var(--gold); }
+/* 세 칸 고정 — 값이 없어도(–) 자리를 지켜 카드끼리 숫자 위치가 같다 */
+.exp-page .exp-char-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 0; }
 .exp-stale { margin: 0; font-size: var(--fs-meta); color: var(--warn); }
 .exp-manage > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--text-muted); font-weight: 600; }
 .exp-manage > summary::before { content: "\25B8"; font-size: 11px; }

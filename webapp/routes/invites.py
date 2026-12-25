@@ -1,4 +1,4 @@
-"""내게 온 파티 초대 — 디스코드는 DM으로 바로 수락/거절 버튼이 오지만, 웹은 홈의 "할 일"에서
+"""내게 온 파티 초대 — 디스코드는 DM으로 바로 수락/거절 버튼이 오지만, 웹은 홈의 "받은 초대"에서
 받는다(옛 /invites 주소는 홈으로 보낸다). 게스트(API 미등록) 초대는 웹 로그인이 불가하므로
 디스코드 DM에서만 응답한다."""
 from fastapi import APIRouter, Depends, Form
@@ -8,7 +8,7 @@ from webapp.flash import redirect_result, redirect_with_toast
 
 from webapp.auth.dependencies import get_current_user
 from webapp.clients import bot_client
-from webapp.format import invite_expiry_view, schedule_view
+from webapp.format import invite_hold_view, schedule_view
 
 router = APIRouter()
 
@@ -23,7 +23,7 @@ async def _build_invite_views(discord_id: str) -> list[dict]:
         views.append({
             **inv,
             "schedule": schedule_view(inv.get("scheduled_datetime"), inv.get("scheduled_time")),
-            "expiry": invite_expiry_view(inv.get("invited_at")),
+            "hold": invite_hold_view(inv),
             "qualifying": qualifying,
             "character_is_support": {q["name"]: q["class"] in support_classes for q in qualifying},
             "can_accept": bool(qualifying) and (eligibility or {}).get("can_join", False),
@@ -34,8 +34,8 @@ async def _build_invite_views(discord_id: str) -> list[dict]:
 
 @router.get("/invites")
 async def my_invites_page(user: dict = Depends(get_current_user)):
-    """초대 전용 화면은 없앴다 — 홈의 "할 일"에서 바로 수락/거절한다. 옛 주소·알림 링크는 홈으로."""
-    return RedirectResponse("/main#todo", status_code=303)
+    """초대 전용 화면은 없앴다 — 홈의 "받은 초대"에서 바로 수락/거절한다. 옛 주소·알림 링크는 홈으로."""
+    return RedirectResponse("/main#invites", status_code=303)
 
 
 @router.post("/invites/{message_id}/accept")

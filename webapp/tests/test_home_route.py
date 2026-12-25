@@ -271,7 +271,9 @@ def test_home_todo_has_invite_accept_and_overdue_actions(client):
     overdue = party("p9", ME, status="full", when=PAST)
     resp = get_home(client, invites=[INVITE], parties=[overdue])
     body = resp.text
-    assert 'id="todo"' in body and "2건" in body
+    # 받은 초대는 옆 칸의 전용 카드, 할 일에는 일정이 지난 내 공대만
+    assert 'id="todo"' in body and "1건" in body and "대기 1" in body
+    assert body.index('id="todo"') < body.index('id="hw"') < body.index('id="invites"')
     assert 'action="/invites/700/accept"' in body and 'id="decline-700"' in body
     assert 'action="/parties/p9/clear"' in body and 'action="/parties/p9/cancel"' in body
     assert "data-confirm-title" in body
@@ -371,7 +373,7 @@ def test_old_pages_redirect_to_home(client):
         raid_check = client.get("/raid-check")
         invites = client.get("/invites")
     assert raid_check.status_code == 303 and raid_check.headers["location"] == "/main"
-    assert invites.status_code == 303 and invites.headers["location"] == "/main#todo"
+    assert invites.status_code == 303 and invites.headers["location"] == "/main#invites"
 
 
 def test_home_has_no_temporary_link_row(client):
@@ -523,13 +525,47 @@ def test_latest_notice_shows_when_no_maintenance():
     assert build_notice({"notices": items[:1]}, now) is None and build_notice({}, now) is None
 
 
-def test_home_notice_yields_to_maintenance_and_invites_come_before_homework(client):
+def test_home_notice_yields_to_maintenance(client):
     notice = {"title": "새 공지 <b>", "date": NOW.isoformat(), "link": "https://a/1"}
     ov = {**OVERVIEW, "notices": [notice]}
     assert "data-notice=" not in get_home(client, overview=httpx.Response(200, json=ov)).text  # 점검 배너가 우선
     body = get_home(client, overview=httpx.Response(200, json={**ov, "maintenance": None}), invites=[INVITE]).text
     assert 'data-notice="https://a/1"' in body and "새 공지 &lt;b&gt;" in body
-    assert body.index('id="todo"') < body.index('id="hw"')
+
+
+# ── 받은 초대 ─────────────────────────────────────────────
+
+def test_home_invite_card_shows_hold_then_open_seats(client):
+    held = get_home(client, invites=[{**INVITE, "held": True, "hold_minutes": 42, "free_slots": 3, "leader_name": "리퍼짱"}]).text
+    assert "자리 보장 42분" in held and "--p: 70%" in held and "리퍼짱" in held and "hc-inv is-wait" in held
+    after = get_home(client, invites=[{**INVITE, "held": False, "hold_minutes": 0, "free_slots": 2}]).text
+    assert "빈 자리 2" in after and "시작 전까지 수락할 수 있습니다" in after
+    assert 'action="/invites/700/accept"' in after
+
+
+def test_home_invite_log_shows_three_then_folds(client):
+    rows = [{"message_id": str(i), "raid_name": "세르카", "difficulty": "하드", "scheduled_datetime": "2026-12-27T21:00:00+09:00",
+             "status": s, "character_name": None, "leader_name": "리퍼짱"} for i, s in enumerate(["accepted", "declined", "cancelled", "expired"])]
+    with respx.mock:
+        log_in(client)
+        mock_home()
+        respx.get(f"{B}/my-invite-log").mock(return_value=httpx.Response(200, json=rows))
+        body = client.get("/main").text
+    assert all(f">{label}<" in body for label in ("수락", "거절", "취소됨", "시간 지남"))
+    assert "1건 더 보기" in body and "12/27" in body and "hc-inv is-wait" not in body
+
+
+def test_home_invite_card_survives_old_bot_without_log(client):
+    assert "최근 30일 동안 받은 초대가 없습니다." in get_home(client).text
+
+
+def test_events_carry_period_progress():
+    from webapp.routes.dashboard import build_events
+    now = datetime(2026, 12, 25, 12, 0, tzinfo=NOW.tzinfo)
+    ev = {"title": "출석", "start": (now - timedelta(days=9)).isoformat(), "end": (now + timedelta(days=3)).isoformat()}
+    row = build_events({"events": [ev, {"title": "기간 없음"}]}, now)["rows"]
+    assert (row[0]["start_md"], row[0]["pct"], row[0]["soon"]) == ("12/16", 75, True)
+    assert row[1]["pct"] is None
 
 
 # ── 난이도 저장(▾) ────────────────────────────────────────

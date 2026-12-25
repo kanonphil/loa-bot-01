@@ -388,3 +388,33 @@
     if (d && d.successful && !d.xhr.getResponseHeader("X-Toast-Type")) form.reset();
   });
 })();
+
+// ── 선택 표시가 옆으로 미끄러지는 탭·세그먼트 ──
+//   .hc-seg(보기 전환)와 .armory-tabs(캐릭터 상세 탭)에서 지금 고른 버튼의 자리를 --x·--wd로 적어 두면
+//   CSS가 그 자리로 옮긴다. 스크립트가 없으면 버튼 자체의 선택 색이 그대로 보인다(.has-thumb가 없을 때).
+(function () {
+  var GROUPS = ".hc-seg, .armory-tabs";
+  function place(g) {
+    var on = g.querySelector('[aria-pressed="true"], .is-active');
+    if (!on || !on.offsetWidth) return; // 아직 안 보이는 화면
+    g.style.setProperty("--x", on.offsetLeft + "px");
+    g.style.setProperty("--wd", on.offsetWidth + "px");
+    if (g.classList.contains("has-thumb")) return;
+    g.classList.add("has-thumb");
+    // 처음 자리잡을 때는 움직이지 않게, 그다음 프레임부터 전환을 켠다
+    requestAnimationFrame(function () { requestAnimationFrame(function () { g.classList.add("is-sliding"); }); });
+  }
+  function placeAll() { [].forEach.call(document.querySelectorAll(GROUPS), place); }
+  window.uiPlaceThumbs = placeAll;
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest(GROUPS)) requestAnimationFrame(placeAll);
+  });
+  window.addEventListener("resize", placeAll);
+  document.addEventListener("DOMContentLoaded", function () {
+    placeAll();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeAll);
+    // 실시간 갱신(party-live.js)이 .page-content를 통째로 바꿔 끼우면 다시 맞춘다
+    var main = document.getElementById("main");
+    if (main && window.MutationObserver) new MutationObserver(placeAll).observe(main, { childList: true });
+  });
+})();

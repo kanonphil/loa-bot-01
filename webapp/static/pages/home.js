@@ -44,6 +44,21 @@
     setMore(!!p.more);
     setLeft(!!p.left);
     bindScrubTouch();
+    bindRail();
+    if (window.uiPlaceThumbs) window.uiPlaceThumbs();
+  }
+  // 옆 칸(공대·받은 초대)은 페이지와 함께 움직이다가 머리줄 아래에서 멈춘다. 화면보다 길면 아래 끝이 보이는 곳에서
+  // 멈춘다 — 안쪽에 스크롤을 하나 더 만들지 않으려고.
+  function placeRail() {
+    var rail = document.querySelector(".home-rail");
+    if (rail) rail.style.setProperty("--rail-top", Math.min(88, window.innerHeight - rail.offsetHeight - 24) + "px");
+  }
+  function bindRail() {
+    placeRail();
+    var rail = document.querySelector(".home-rail");
+    if (!rail || rail.__sized || !window.ResizeObserver) return;
+    rail.__sized = true;
+    new ResizeObserver(placeRail).observe(rail);
   }
   // 휴대폰 문지르기 중에는 화면이 스크롤되지 않게 — 문서 전체가 아니라 숙제표에만 non-passive로 붙인다
   // (.page-content가 통째로 바뀌면 #hw도 새것이라 그때마다 다시 붙인다).
@@ -77,6 +92,7 @@
 
   if (window.__homeInit) return;
   window.__homeInit = true;
+  window.addEventListener("resize", placeRail);
   // 막대가 차오르는 건 페이지를 처음 열 때 한 번만(실시간 갱신 때마다 다시 차오르면 산만하다)
   var firstGauge = document.getElementById("gold-gauge");
   if (firstGauge) firstGauge.classList.add("is-first");
@@ -155,6 +171,10 @@
       if (lbl) lbl.textContent = diff + " 클리어";
       syncDiffLabels(el, diff);
       if (el.classList.contains("hw-tile")) renderTileGold(el);
+    });
+    // 끝낸 레이드의 "모집 중" 표시는 숨긴다
+    all("[data-rec-raid]").forEach(function (a) {
+      if (a.dataset.recChar === char && a.dataset.recRaid === raid) a.hidden = !!doneDiff;
     });
     syncRaidRow(raid);
   }

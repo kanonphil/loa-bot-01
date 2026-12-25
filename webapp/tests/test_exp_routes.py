@@ -39,7 +39,7 @@ def test_expedition_shows_combat_power_and_growth_from_ranking(client):
         _mock_expedition(RANKING)
         resp = client.get("/expedition")
     assert "2,812.45" in resp.text
-    assert "▲ +41.20" in resp.text  # 색뿐 아니라 부호·기호로도 구분
+    assert "▲ 41" in resp.text  # 색뿐 아니라 부호·기호로도 구분
     assert "동기화 " in resp.text and "2,790.10" not in resp.text  # 남의 캐릭터는 내 목록에 안 나온다
 
 
